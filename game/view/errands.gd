@@ -217,7 +217,7 @@ static func stop(s: Dictionary, p: Dictionary, cell: int, road:=-1) -> Vector2:
 		return place if place.is_finite() else roadside(lane,cell,seat,animal,s)
 	if p.site==cell:
 		return station(s,p)
-	if cell==G.HOME: return Doors.entry(s,cell)
+	if cell==G.home(s): return Doors.entry(s,cell)
 	if s.sites.has(cell):
 		return Doors.entry(s,cell)
 	return FIELD
@@ -265,7 +265,7 @@ static func point(s: Dictionary, p: Dictionary, u: float) -> Vector2:
 	return Way.street(path,u,from,to,shoulder,rails)
 
 static func locate(s: Dictionary, p: Dictionary, alpha: float) -> Vector2:
-	if p.phase=="collect": return Lens.pos(p.get("pickup",G.HOME))+Doors.entry(s,p.get("pickup",G.HOME))
+	if p.phase=="collect": return Lens.pos(p.get("pickup",G.home(s)))+Doors.entry(s,p.get("pickup",G.home(s)))
 	if p.phase=="idle": return Lens.pos(p.home)+stop(s,p,p.home)
 	if out(s,p):return Residents.Doorstep.motion(s,p.site,alpha,Lens.turn).pos
 	if p.phase=="ready" and p.has("return_step"):return Lens.pos(p.site)+Residents.Places.place(s,p,alpha,Lens.turn)
@@ -375,7 +375,7 @@ static func collect(on, items: Array) -> void:
 			facing=Brigade.facing(Lens.from_map(Patrol.motion(s,trip,alpha+.05))-loc)
 			beat=Way.beat(trip.trail,Patrol.ahead(s,trip,alpha),false,cycle)
 		elif p.phase=="collect":
-			Doors.open_gate(on,p.get("pickup",G.HOME),1.0)
+			Doors.open_gate(on,p.get("pickup",G.home(s)),1.0)
 			continue
 		var stepping:=drift.length_squared()>1.
 		if stepping:

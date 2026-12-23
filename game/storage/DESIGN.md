@@ -38,6 +38,8 @@ Verify the temporary file, move the current valid copy to `.bak`, then rename th
 
 ## Compatible additions
 
+**Decision · 2026-12-23.** Validate all references to the founding household, its crew routes and tool desk against the settlement’s Hall address. Only competing settlements on a shared map can use a different address.
+
 **Decision · 2026-12-20.** Store additional halls in the ordered `landings` list. Reject mixed fields, duplicate or unlisted Halls and a repeated founding plot. Check each local tool pickup, mule home and reserve route against the resulting roots on both islands.
 
 **Decision · 2026-12-22.** A guard has a `rank` from 0 to 4 and counts `wins` and `medals` beside it. Save version 19 drops experience points and drills; the owner does not need older saves.

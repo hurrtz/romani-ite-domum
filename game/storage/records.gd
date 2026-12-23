@@ -123,14 +123,15 @@ static func base(s: Variant) -> bool:
 		var coast := G.generate(s.seed,s.options,s.has("original_coast"))
 		if coast.size()!=s.land.size() or not s.land.has_all(coast.keys()):
 			return false
+	if not s.get("home",G.HOME) is int or (s.has("home") and s.get("mode")!="army"):return false
 	if s.has("second"):return false
 	if s.has("landings"):
 		if not s.landings is Array or s.landings.is_empty():return false
-		var roots:={G.HOME:true}
+		var roots:={G.home(s):true}
 		for hall in s.landings:
 			if not hall is int or roots.has(hall) or not s.sites.has(hall):return false
 			roots[hall]=true
-	if not s.sites.has(G.HOME):
+	if not s.sites.has(G.home(s)):
 		return false
 	var monuments:={}
 	for cell in s.sites:

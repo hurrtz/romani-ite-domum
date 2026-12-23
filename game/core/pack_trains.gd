@@ -5,7 +5,7 @@ const G = Residents.G
 
 static func start(s: Dictionary) -> void:
 	s.mules=[]
-	for i in s.team: add(s)
+	for i in s.team: add(s,G.home(s))
 
 static func add(s: Dictionary,hall:=G.HOME) -> void:
 	s.mules.append({"id":s.mules.size(),"home":hall,"site":-1,"phase":"idle","path":[],

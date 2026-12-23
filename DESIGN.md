@@ -22,6 +22,8 @@ flowchart LR
 - Rendering projects square land cells onto a 2:1 isometric plane. World pixels and interface type have separate scales.
 - Build tools and tests run outside the playable scene. Keep generated art needed by the game in version control.
 
+**Decision · 2026-12-23.** Keep one owner of the island clock and terrain in Land battle. Each town runs the ordinary settlement simulation with its own founding Hall, workforce, stocks and orders. Separate the grid origin from the Hall that owns a worker. This costs more than a scripted village but lets human and computer players pay for construction and transport alike.
+
 ## Model layers
 
 `Village` owns topology, then `Economy` adds work and delivery, and `Charter` adds goals and exchange. `Voyage` and `Guild` specialize the same charter rules for the local player and optional competitor. All long-lived economic changes go through this model. See [the simulation design](game/core/DESIGN.md).

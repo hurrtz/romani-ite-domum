@@ -264,7 +264,7 @@ static func vacate(town,cell:int) -> void:
 		elif not p.has("perish"):Residents.move_in(s,p,hub)
 	for g in s.guards:
 		if g.station!=cell:continue
-		if g.has("sea"):g.station=G.HOME
+		if g.has("sea"):g.station=G.home(s)
 		else:shelter(town,g,cell)
 
 # A soldier whose building is gone, or who was on the way to it, walks on

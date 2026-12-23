@@ -2,6 +2,8 @@
 
 ## Space
 
+**Decision · 2026-12-23.** Keep the centre of the triangular grid fixed. [Grid.home](grid.gd) identifies the first Hall of the current settlement. Omit the address for the player, chapters and solo race towns, preserving their records. A second player uses the same absolute coordinates for warehouses, soldiers, crews and hiring, including implicit journeys that used to assume the centre.
+
 `grid.gd` maps signed offsets from the Hall to row-major keys on a 135 × 135 rhombus of the triangle lattice. Land is inset from the perimeter so neighbor offsets cannot wrap. The renderer and simulation share `elevation` and the projection pair. A point is land when any of its six triangles is dry at its centre.
 
 **Decision · 2026-12-21.** Lay the [lattice](grid.gd) out as Settlers II does. Every edge is 64 ground pixels and the ground is drawn at a 2:1 squash, so at the first bearing the rows run straight across the screen with the rows above and below half an edge to the side. A camera turn rotates the ground by a quarter turn. Islands, ridges, berths and landmarks are shaped on the ground, so they keep their proportions; the island is drawn at 0.7 of its former size and its heights keep that proportion. Buildings keep their pictures, which now cover as many points as a Settlers II building of the same width. The art's four walls stay on the 2:1 diagonals: four edges lie 15 degrees from a wall and the two along a row use the front wall. Saves begin a new folder.

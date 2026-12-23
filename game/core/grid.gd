@@ -516,11 +516,14 @@ static func path(start: int, end: int, walkable: Dictionary, goals := {}, freigh
 			parent[n] = here
 	return []
 
+static func home(s:Dictionary) -> int:
+	return s.get("home",HOME)
+
 static func hall(s:Dictionary, cell:int) -> bool:
-	return cell==HOME or (s.has("landings") and cell in s.landings)
+	return cell==home(s) or (s.has("landings") and cell in s.landings)
 
 static func halls(s:Dictionary) -> Array:
-	return [HOME]+s.landings if s.has("landings") else [HOME]
+	return [home(s)]+s.landings if s.has("landings") else [home(s)]
 
 # Every place that takes in and gives out goods and people: the Halls and
 # the finished storehouses (Settlers II warehouses, warehouses.gd).

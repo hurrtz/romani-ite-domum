@@ -12,6 +12,8 @@ Keep landscape, island size, natural resources and starting supplies with the se
 
 **Decision · 2026-12-20.** Start fresh island slots under `saves/triangles` in each profile. Reject all pre-triangle islands and backups. Keep the journal and preferences across this change.
 
+**Decision · 2026-12-23.** Keep opponents, orders and their shared ground in the same island save. Each worker returns to a warehouse of their own town. Earlier saves remain playable without opponents.
+
 ## Session lifecycle
 
 **Decision · 2026-12-18.** A new Free play island saves the founders at the Harbour Hall. Starting a new game or installing a new build never clears the player's saves automatically.

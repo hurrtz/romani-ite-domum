@@ -71,7 +71,7 @@ static func watch(s: Dictionary, g: Dictionary, id: int) -> void:
 	p.duty="watch"
 	p.role=p.trade
 	p.seat=g.id
-	p.site=G.HOME
+	p.site=G.home(s)
 	p.path=[]
 	p.position=0.0
 	p.since=s.tick
@@ -210,7 +210,7 @@ static func send(town, id: int, role: String, duty: String, cell: int, seat: int
 	if role in Trades.KIT and p.trade!=role:
 		# A helper takes the tool from the stock of the warehouse they live in.
 		assert(p.trade=="" and unclaimed(s,Trades.KIT[role])>0)
-		if p.home!=G.HOME:p.pickup=p.home
+		if p.home!=G.home(s):p.pickup=p.home
 		p.phase="collect"
 		p.since=s.tick
 	else:
@@ -282,7 +282,7 @@ static func recall(town, p: Dictionary) -> void:
 				path.pop_back()
 				from=path.back()
 	elif p.phase=="collect":
-		from=p.get("pickup",G.HOME)
+		from=p.get("pickup",G.home(s))
 	p.erase("pickup")
 	if from!=goal:
 		var rest:Array=town.route(from,goal)
@@ -340,7 +340,7 @@ static func equip(town,p:Dictionary) -> void:
 	s.equipment[kit]-=1
 	p.tool=kit
 	p.trade=p.role
-	leave(s,p,"out",town.route(p.get("pickup",G.HOME),p.site))
+	leave(s,p,"out",town.route(p.get("pickup",G.home(s)),p.site))
 	p.erase("pickup")
 
 static func next_batch(s:Dictionary,b:Dictionary) -> void:

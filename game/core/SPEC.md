@@ -68,6 +68,8 @@ The Hall exchanges a specified number of free goods on its shelves for one reque
 
 ## Starting choices
 
+**Decision · 2026-12-23.** A Land battle gives each player a founding Hall with the chosen stock, the same complement of people and a distinct claim. The five existing communities keep their specialties. Planned civilizations never take part.
+
 - **Landscape** sets the coast, vegetation and terrain (2026-12-21): desert on the savanna, swamp in the wetlands, snow on high mountains and lava on the savanna's, all kept ten points from the Hall. Choose Meadow, Fjords, Savanna, Wetlands or Strait. The starting harbour is on the eastern shore in each. Keep access to timber, stone, game and coastal trades. The two towns racing each other must see identical terrain. The five chapters introduce the landscapes in this order.
 - **Size** changes the coastline while keeping a navigable bay and the same claim distances. [Large](large_islands_test.gd) in Free Play gives at least five times as many connected land plots as the earlier Large setting on the same shore and seed. Keep the land of older saves, hand-set campaign openings and Small and Medium islands. Scale wildlife on new Large islands with both land and resources.
 - **Decision · 2026-12-20.** In Free play group new granite into outcrops with adjoining faces. Keep the starter quarry and reduce scattered stone even at high abundance. Clearing a face never moves the others. Campaign districts retain the quarries and passes used by their routes.

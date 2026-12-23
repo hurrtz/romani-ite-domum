@@ -12,7 +12,7 @@ static func valid_team(s: Dictionary, team: Variant, kind: String, site: int) ->
 	var path: Array = team.route
 	if team.positions.size()!=size-int(not returning) or path.size()<3 or path.size()>s.land.size():
 		return false
-	if path.front()!=G.HOME or (not returning and path.back()!=site):
+	if path.front()!=G.home(s) or (not returning and path.back()!=site):
 		return false
 	var length := float(path.size()-1)
 	var ahead: float = length+(GAP*(size-1)+.0001 if returning else 0)

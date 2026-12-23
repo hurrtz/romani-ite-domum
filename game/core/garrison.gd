@@ -50,7 +50,7 @@ static func full_name(s: Dictionary, g: Dictionary) -> String:
 static func start(s: Dictionary) -> void:
 	s.guards = []
 	for i in START_GUARDS:
-		recruit(s)
+		recruit(s,G.home(s))
 
 static func upgrade(s: Dictionary) -> void:
 	start(s)
@@ -61,7 +61,7 @@ static func upgrade(s: Dictionary) -> void:
 			prepare(b)
 			if b.ready and not b.closing:
 				if sent == s.guards.size():
-					recruit(s)
+					recruit(s,G.home(s))
 				s.guards[sent].station = cell
 				sent += 1
 

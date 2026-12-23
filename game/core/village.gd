@@ -286,7 +286,7 @@ func on_watch(cell:int,change_cell:=-1,staff:=0) -> int:
 
 # Claims count edges as in RttR, so each one is a hexagon (G.within).
 func hall_reach(hall:int) -> int:
-	return int(HALL_RADIUS) if hall==G.HOME else LANDING_RADIUS
+	return int(HALL_RADIUS) if hall==G.home(s) else LANDING_RADIUS
 
 # Where ships can sail. The coast never changes.
 func waters() -> PackedByteArray:

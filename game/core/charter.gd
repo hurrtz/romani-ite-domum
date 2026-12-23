@@ -61,7 +61,7 @@ func advance() -> void:
 	super.advance()
 	if s.tick % 5 == 0:
 		while not s.ribbon and progress(s.chapter) >= MILESTONES[s.chapter].goal:
-			notice("Town",G.HOME,"The charter: “%s” is done."%MILESTONES[s.chapter].title,"light" if s.chapter == MILESTONES.size()-1 else "milestone")
+			notice("Town",G.home(s),"The charter: “%s” is done."%MILESTONES[s.chapter].title,"light" if s.chapter == MILESTONES.size()-1 else "milestone")
 			s.chapter += 1
 			s.ribbon = s.chapter == MILESTONES.size()
 			if s.ribbon:
@@ -179,9 +179,9 @@ func barter(good:String) -> String:
 	var terms:=Book.offer(good)
 	if not terms:return "Choose a trade good"
 	var payment:String=terms.keys().front()
-	if available(G.HOME,payment)<terms[payment]:
+	if available(G.home(s),payment)<terms[payment]:
 		return "Keep "+Book.label(terms)+" free at the Hall"
-	var hall:Dictionary=s.sites[G.HOME]
+	var hall:Dictionary=s.sites[G.home(s)]
 	consume(hall,terms)
 	receive(hall,{good:1})
 	return ""

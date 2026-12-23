@@ -105,7 +105,7 @@ static func valid(s: Dictionary) -> bool:
 				return false
 			if not graph.owner.has(Sections.edge(q.path[i-1],q.path[i])):
 				return false
-			if i+1 < q.path.size() and not (s.roads.has(q.path[i]) or q.path[i] == G.HOME):
+			if i+1 < q.path.size() and not (s.roads.has(q.path[i]) or q.path[i] == G.home(s)):
 				return false
 		if not q.aboard:
 			if q.cursor != 0:

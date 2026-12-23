@@ -503,8 +503,8 @@ func dispatch() -> void:
 				return
 	# Harnesses for waiting road teams are useful now. Ordinary orders
 	# (including a merchant who ordered one) still have the first claim.
-	if s.made.has("harness") and s.team>s.get("rigged",0)+hall_stock("harness")+incoming(G.HOME,"harness"):
-		request(source_for(G.HOME,"harness"),G.HOME,"harness")
+	if s.made.has("harness") and s.team>s.get("rigged",0)+hall_stock("harness")+incoming(G.home(s),"harness"):
+		request(source_for(G.home(s),"harness"),G.home(s),"harness")
 		if s.freight.size()>=capacity:
 			return
 	Garrison.pay(self,capacity)

@@ -92,6 +92,8 @@ Each flag holds eight goods. Set them down before the next crew collects them. K
 
 **Decision · 2026-12-18.** In an undecided race the player may explicitly stake both founding Halls on a guard challenge. The losing island becomes a read-only record of the defeat. The winner must send a scout and ship before the stores and treasures in the ruins can change hands. Each settlement still owns its own workshops, residents, equipment and outlying depots. All modes remain local single-player games.
 
+**Decision · 2026-12-23.** Land battle is a Free play opening on one island. Choose one to four independent opponents, each with a civilization or Random and its own Easy, Medium or Hard command. Everyone starts with one Hall. Work, expansion, combat and weather use the same ground and time. Keep the peaceful openings, separate Harbour race, campaign and existing saves.
+
 ## After the lighthouse
 
 **Decision · 2026-12-16.** Add a voluntary shipbuilding project after the charter. Build beyond the original boundary and send a vessel on the Long Crossing. This gives the player a reason to run a longer supply network while keeping the first seven goals and the race finish within reach of a small village.

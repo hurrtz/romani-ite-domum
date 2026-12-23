@@ -29,11 +29,11 @@ static func valid(s: Dictionary) -> bool:
 			return false
 		if h.positions.size()!=size_of(b.kind)-1 or h.route.size()<3 or h.route.size()>s.roads.size()+2:
 			return false
-		if h.route.front()!=G.HOME or h.route.back()!=cell:
+		if h.route.front()!=G.home(s) or h.route.back()!=cell:
 			return false
 		var cells := {}
 		for key in h.route:
-			if not key is int or (key!=G.HOME and key!=cell and not s.roads.has(key)) or cells.has(key):
+			if not key is int or (key!=G.home(s) and key!=cell and not s.roads.has(key)) or cells.has(key):
 				return false
 			cells[key] = true
 		for i in range(1,h.route.size()):

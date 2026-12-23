@@ -26,7 +26,7 @@ static func route(s: Dictionary, graph, p: Dictionary) -> bool:
 		if not boat or p.phase!="back" or not p.row_to is int or p.row_to<2 or p.row_to>=p.path.size():return false
 		if not s.land.has(p.path[0]) or not s.land.has(p.path[p.row_to]):return false
 	if p.has("pace") and (not p.pace is float or not is_finite(p.pace) or p.pace<=0.):return false
-	if p.has("pickup") and (not p.pickup is int or p.pickup==G.HOME or not G.hub(s,p.pickup) or p.phase not in ["fetch","collect"]):return false
+	if p.has("pickup") and (not p.pickup is int or p.pickup==G.home(s) or not G.hub(s,p.pickup) or p.phase not in ["fetch","collect"]):return false
 	if p.has("return_hall"):
 		if animal or p.phase!="back" or p.get("tool","")=="" or p.get("role")!=p.get("trade"):return false
 		if p.get("duty") not in ["build","shop","field","recovery"] or not p.return_hall is int or not G.hub(s,p.return_hall):return false
@@ -49,7 +49,7 @@ static func route(s: Dictionary, graph, p: Dictionary) -> bool:
 		return false
 	match p.phase:
 		"fetch":
-			if p.path.front()!=p.home or p.path.back()!=p.get("pickup",G.HOME): return false
+			if p.path.front()!=p.home or p.path.back()!=p.get("pickup",G.home(s)): return false
 		"back":
 			# A wanderer who found no road ends his last walk and dies.
 			if p.has("perish"):
@@ -67,10 +67,10 @@ static func route(s: Dictionary, graph, p: Dictionary) -> bool:
 			if not Village.Sea.edge(s,p.path[i-1],n):return false
 		elif not s.land.has(n) and not (boat and p.phase=="post" and Village.Sea.channel(s,n)):return false
 		if i==0: continue
-		if i<p.path.size()-1 and s.sites.has(n) and s.sites[G.HOME].has("facing"):return false
+		if i<p.path.size()-1 and s.sites.has(n) and s.sites[G.home(s)].has("facing"):return false
 		var prev: int=p.path[i-1]
 		if not G.adjacent(prev,n):return false
-		if not p.has("detour") and not graph.owner.has(G.edge(prev,n)) and (p.phase!="back" or s.sites[G.HOME].has("facing")): return false
+		if not p.has("detour") and not graph.owner.has(G.edge(prev,n)) and (p.phase!="back" or s.sites[G.home(s)].has("facing")): return false
 	return true
 
 static func resident(s: Dictionary, graph, id: int, p, claims: Dictionary) -> bool:
@@ -124,7 +124,7 @@ static func resident(s: Dictionary, graph, id: int, p, claims: Dictionary) -> bo
 	# On the way from one warehouse to the next.
 	if p.duty=="move":return p.phase=="back" and p.role==p.trade and p.seat==0
 	if p.phase=="watch":
-		return p.duty=="watch" and p.role==p.trade and p.trade in [Trades.WATCH,Trades.BOW] and p.site==G.HOME
+		return p.duty=="watch" and p.role==p.trade and p.trade in [Trades.WATCH,Trades.BOW] and p.site==G.home(s)
 	if p.duty=="flag":
 		return p.role==Trades.CARRIER and p.seat<3 and p.phase in ["out","ready","carry","post","back"]
 	if p.duty=="voyage":
@@ -180,7 +180,7 @@ static func households(s: Dictionary, assigned: Dictionary) -> bool:
 		for key in ["weapon","next_weapon"]:
 			if b.has(key) and (b.kind!="barracks" or not b.ready or b[key] not in Book.WEAPONS):return false
 		if b.has("hiring") or b.has("builders"): return false
-		if b.has("founding") and (not is_same(b.founding,true) or not b.ready or (b.kind not in Book.RESIDENTS and (cell!=G.HOME or b.kind!="hall"))):return false
+		if b.has("founding") and (not is_same(b.founding,true) or not b.ready or (b.kind not in Book.RESIDENTS and (cell!=G.home(s) or b.kind!="hall"))):return false
 		var beds:=Residents.capacity(b)
 		if (beds>0 or b.has("family")) and b.ready:
 			if not b.get("family") is Array or b.kind not in ["hall","store","harbour"]:return false
@@ -331,7 +331,7 @@ static func valid(s: Dictionary,legacy:=false) -> bool:
 		if s.cuts.is_empty(): return false
 		for cell in s.cuts:
 			if not cell is int or not s.roads.has(cell) or not is_same(s.cuts[cell],true): return false
-	if s.sites[G.HOME].has("facing"):
+	if s.sites[G.home(s)].has("facing"):
 		for b in s.sites.values():
 			for task in ["harvest","hunt","tending"]:
 				if b.has(task) and b[task].trail.slice(1).any(func(n):return s.sites.has(n)):return false
