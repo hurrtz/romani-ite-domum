@@ -5,7 +5,9 @@ const Map:=preload("cartography.gd")
 const Sim:=preload("../core/voyage.gd")
 const Options:=Sim.Options
 const Peoples:=Sim.Communities
+const Frontier=Sim.Frontier
 const OPENINGS:={
+	"battle":"Settle one island with up to four opponents. Defend your Hall and take theirs.",
 	"village":"The Hall is well stocked and the charter names the first goals.",
 	"shore":"The Hall starts with fewer goods.",
 	"race":"Gullhaven settles a coast of its own. Light the headland first, or take its Hall.",
@@ -16,6 +18,8 @@ const WIDE:=472.
 var paper:=Map.new()
 var preview:=Sim.new()
 var clock:=0.
+var choosing:=false
+var seats:=[]
 var typing:=false
 var digits:=""
 
@@ -25,6 +29,11 @@ func begin(_words:Array) -> void:
 	game.next_mode=last.get("mode","village")
 	game.next_culture=last.get("culture",0)
 	game.next_options=last.get("options",Options.STANDARD).duplicate()
+	game.next_options.erase("opponents")
+	seats=last.get("lineup",[]).duplicate(true)
+	var count:=maxi(1,seats.size())
+	while seats.size()<4:seats.append(Frontier.DEFAULT[0].duplicate())
+	game.next_opponents=seats.slice(0,count)
 	refresh()
 
 func gone() -> bool:
@@ -32,20 +41,32 @@ func gone() -> bool:
 
 # The very island that will be settled.
 func refresh() -> void:
-	preview.begin_free(game.next_seed,game.next_mode,game.next_culture,game.next_options)
+	var options:Dictionary=game.next_options.duplicate()
+	if game.next_mode=="battle":options.opponents=game.next_opponents.size()
+	preview.start_at_hall(game.next_seed,game.next_culture,options,game.next_mode=="shore")
+	preview.s.mode=game.next_mode
 
 func title() -> String:
-	return "New island"
+	return "Opponents" if choosing else "New island"
 
 func size(_on) -> Vector2:
 	return Vector2(RIGHT+WIDE,560)
 
 func draw(on) -> void:
+	if choosing:
+		opponents(on)
+		return
 	var s:Dictionary=preview.s
 	var sheet:=Rect2(box.position,Map.PIXELS)
 	on.field(sheet.grow(3))
 	paper.paper(on,sheet,s,Vector2.INF,true)
 	paper.boundary(on,sheet,preview)
+	if s.mode=="battle":
+		var camps:Array=[G.HOME]+s.camps
+		for seat in camps.size():
+			var p:=Map.pos(sheet,camps[seat],Options.scale_of(s))
+			on.draw_circle(p,6,on.INK)
+			on.draw_circle(p,4,Color(Frontier.COLOURS[seat]))
 	on.write("Island",at(2,0).x,at(0,304).y,16,on.INK,on.heavy)
 	var plate:=area(60,284,110,30)
 	var hot:bool=on.register(plate,".type","Type a number with up to six digits")
@@ -57,7 +78,7 @@ func draw(on) -> void:
 	on.write("Beginning",at(RIGHT,0).x,at(0,14).y,15,on.DIM,on.heavy)
 	var i:=0
 	for key in OPENINGS:
-		on.button(area(RIGHT+i*158,20,156,30),Sim.MODES[key],".mode/"+key,s.mode==key,OPENINGS[key])
+		on.button(area(RIGHT+i*118.5,20,116.5,30),Sim.MODES[key],".mode/"+key,s.mode==key,OPENINGS[key],true,14)
 		i+=1
 	i=0
 	for row in ROWS:
@@ -80,6 +101,37 @@ func draw(on) -> void:
 	on.planned(area(0,478,box.size.x,28))
 	if game.save_issue:on.write(game.save_issue,at(170,0).x,at(0,540).y,14,on.WARN)
 	on.button(area(0,518,150,36),"Back","close/"+key)
+	if s.mode=="battle":on.button(area(box.size.x-190,518,190,36),"Opponents",".setup",true,"",true,18)
+	else:on.button(area(box.size.x-190,518,190,36),"Set sail","begin",true,"",true,18)
+
+func opponents(on) -> void:
+	var count:int=game.next_opponents.size()
+	on.write("Opponents",at(0,0).x,at(0,26).y,20,on.INK,on.heavy)
+	for i in 4:on.button(area(112+i*46,0,42,36),str(i+1),".count/%d"%(i+1),count==i+1)
+	on.write("You lead "+Peoples.NAMES[game.next_culture],at(320,0).x,at(0,26).y,19,on.INK,on.display,on.R,636)
+	on.write("Defend your Hall and capture every opposing Hall on the island.",at(0,0).x,at(0,63).y,18,on.INK)
+	on.write("Civilization",at(72,0).x,at(0,95).y,16,on.DIM,on.heavy)
+	on.write("Difficulty",at(700,0).x,at(0,95).y,16,on.DIM,on.heavy)
+	for i in count:
+		var y:=103+i*80
+		var order:Dictionary=seats[i]
+		var colour:=Color(Frontier.COLOURS[i+1])
+		on.field(area(0,y,60,67))
+		if order.culture>=0:Pen.miniature(on,"hall",order.culture,area(4,y+3,52,48))
+		else:on.centered("?",area(0,y,60,52),30,on.INK,on.display)
+		on.draw_rect(area(4,y+55,52,8),on.INK)
+		on.draw_rect(area(5,y+56,50,6),colour)
+		for j in 6:
+			var c:=j-1
+			var label:String=Peoples.NAMES[c] if c>=0 else "Random"
+			var hint:String=Peoples.DESCRIPTIONS[c] if c>=0 else "Draw a remaining civilization when you set sail."
+			on.button(area(72+j*102,y+11,100,44),label,".nation/%d/%d"%[i,c],order.culture==c,hint,true,14)
+		for level in 3:
+			on.button(area(700+level*87,y+11,85,44),Frontier.LEVELS[level],".level/%d/%d"%[i,level],order.level==level,"",true,16)
+	on.write("Hard opponents fortify sooner and send larger armies. All towns start with the same stores.",at(0,0).x,at(0,453).y,16,on.INK)
+	on.planned(area(0,478,box.size.x,28))
+	on.button(area(0,518,150,36),"Back",".island")
+	if game.save_issue:on.write(game.save_issue,at(170,0).x,at(0,540).y,14,on.WARN)
 	on.button(area(box.size.x-190,518,190,36),"Set sail","begin",true,"",true,18)
 
 func act(words:Array) -> void:
@@ -89,6 +141,20 @@ func act(words:Array) -> void:
 		return
 	typing=false
 	match words[0]:
+		".setup":
+			choosing=true
+			return
+		".island":choosing=false
+		".count":
+			game.next_opponents=seats.slice(0,clampi(int(words[1]),1,4))
+			return
+		".nation",".level":
+			var i:=int(words[1])
+			var value:=int(words[2])
+			if i in range(game.next_opponents.size()):
+				if words[0]==".nation" and value in range(-1,Peoples.NAMES.size()):seats[i].culture=value
+				if words[0]==".level" and value in range(3):seats[i].level=value
+			return
 		".roll":game.next_seed=randi_range(0,999999)
 		".mode":game.next_mode=words[1]
 		".people":

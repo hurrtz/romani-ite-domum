@@ -77,3 +77,5 @@ The title offers Continue, Campaign, New island, Load, Options and Quit. [New is
 ## Checks
 
 [Windows and input](windows_test.gd), [roads](roads_test.gd), [every button of every page](pages_test.gd), [villages, ships, the neighbour and the post](affairs_test.gd). `scripts/menus` takes a picture of each window.
+
+**Decision · 2026-12-23.** New island → Land battle → Opponents selects one to four rivals. Each row has an independent difficulty and a civilization or Random. Explicit repeats are allowed. Random draws from the remaining playable civilizations only on Set sail. The island chart marks the different starts with each side’s colour. Back preserves every choice. [Menu playthrough](opponents_test.gd).

@@ -22,7 +22,7 @@ func open(game) -> void:
 			var town:Dictionary=record.state
 			current={"name":record.get("name","Island"),"day":record.get("day",1),"backup":record.get("recovered",false),
 				"port":town.campaign.port if town.has("campaign") else -1,
-				"mode":town.get("mode","village"),"culture":town.culture,"options":town.options}
+				"lineup":town.get("orders_of_battle",[]),"mode":town.get("mode","village"),"culture":town.culture,"options":town.options}
 	game.hud.close_all()
 	game.drop_tools()
 	game.press_reset()

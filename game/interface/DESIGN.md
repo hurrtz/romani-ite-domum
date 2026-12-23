@@ -46,3 +46,5 @@ flowchart LR
 **Decision · 2026-12-16.** A visit shows the neighbour's town through the same pages. The home camera waits, and a save taken meanwhile restores the home camera and both towns.
 
 **Decision · 2026-12-23.** The [community list](../core/communities.gd) keeps planned names separate from the numbered playable cultures. Draw them with the standard disabled button so the title never requests an unavailable Hall image and existing culture numbers in saves remain stable.
+
+The [New island page](fresh.gd) keeps four draft rows so that decreasing and increasing the count preserves the player’s choices. The preview generates terrain and claims using only the number of active rows. The game passes those rows to the voyage on embarkation. Continue uses the resolved civilizations in the save. A new voyage starts from the original choices, so Random draws again.

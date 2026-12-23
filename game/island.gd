@@ -52,6 +52,7 @@ var write_protected := false
 var next_seed := 144
 var next_culture := 0
 var next_mode := "village"
+var next_opponents:=Sim.Frontier.DEFAULT.duplicate(true)
 var next_options := G.Options.STANDARD.duplicate()
 var watching := false
 var own_center := HOME_CAMERA
@@ -294,7 +295,7 @@ func embark(town) -> bool:
 
 func begin_island() -> void:
 	var town := Sim.new()
-	town.begin_free(next_seed,next_mode,next_culture,next_options)
+	town.begin_free(next_seed,next_mode,next_culture,next_options,next_opponents)
 	embark(town)
 
 func begin_chapter(port: int, people: int) -> bool:
