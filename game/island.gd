@@ -336,7 +336,24 @@ func save_frame() -> void:
 	print("Captured ", img.get_size(), " ", capture, " result ", result)
 	get_tree().quit(result)
 
+# Godot 4.8 cycles RID validators after 0x7ffffffe allocations. Some Metal
+# objects live for the whole session. Keep redraws out of their initial range
+# on later cycles by consuming only bare IDs, never allocating GPU buffers.
+const RID_PERIOD := 0x7ffffffe
+const RID_MARGIN := 65536
+
+static func reserve_startup_ids() -> void:
+	var current := rid_allocate_id()
+	var phase := current % RID_PERIOD
+	if phase >= RID_PERIOD - RID_MARGIN:
+		for i in RID_PERIOD - phase + RID_MARGIN:
+			rid_allocate_id()
+	elif current >= RID_PERIOD and phase < RID_MARGIN:
+		for i in RID_MARGIN - phase:
+			rid_allocate_id()
+
 func _process(delta: float) -> void:
+	reserve_startup_ids()
 	# A still capture has already advanced the requested number of ticks.
 	# Loading time must not affect its carriers, weather or animation phase.
 	if not capture.is_empty():
