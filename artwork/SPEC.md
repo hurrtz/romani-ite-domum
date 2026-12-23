@@ -229,6 +229,8 @@ Give each of the 14 new products a silhouette that can be read on a flag. Keep t
 
 **Decision · 2026-12-17.** Give the settlement’s central store a visible trading wing, a broad footprint and a bell tower above the other roofs. Preserve the entrance square, streets, bell and storage behaviour. Fit the [four original PixelLab elevations](harbour/manifest.json) with [individual roof, glass, lantern, flag, chimney, bell and door measurements](harbour.mjs). Use the same light and snow treatment as the surrounding homes. Leave closed walls and a working balcony on the back.
 
+**Decision · 2026-12-23** (owner). Aurelia's Hall is a principia, the headquarters of a Roman fort: a basilica with a buttressed granary along its side, a columned porch with the eagle in its gable and the bell in a small arch on the ridge. The porch has no columns in the middle, so the door and whoever uses it stay in view. The four other peoples keep their Halls.
+
 Keep each [winter roof](winter.mjs) anchored to the previous building grid so that making room for the Hall does not move the snow on a neighbouring cottage. Use the local origin for landmarks. [Check](../game/view/hall_test.gd) the outline against the actual game at play scale, click high and low on the structure and inspect the open doorway, reverse view, lights and winter roof.
 
 ## Harbours by the sea

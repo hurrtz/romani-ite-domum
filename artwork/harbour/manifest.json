@@ -5,12 +5,28 @@
   "requests": [
     {
       "piece": "aur",
-      "image": "59c01fc2-e17f-5a12-8301-aadbd441d121",
-      "job": "83b19b0e-6649-4c8a-9d56-a1ce2141f765",
-      "date": "2026-12-19",
-      "seed": 92001,
+      "image": "5956384a-e1b5-5000-b17c-742dc96ddf6a",
+      "job": "2a3d5523-8341-4a6b-a4b5-80d856c3c89c",
+      "date": "2026-12-23",
+      "seed": 96202,
       "width": 448,
-      "height": 480
+      "height": 480,
+      "method": "PixelLab Pro, a Roman principia with the earlier Hall as style and view reference",
+      "edits": [
+        {
+          "part": "porch without its two middle columns",
+          "job": "8b991015-061a-465a-a694-c1021e635ad3",
+          "seed": 96401
+        },
+        {
+          "part": "bell arch on the front gable",
+          "job": "4e68547e-5571-494d-ba45-d36fe7c2f436",
+          "seed": 96412
+        },
+        {
+          "part": "one jar and two crates behind the outer buttress removed"
+        }
+      ]
     },
     {
       "piece": "saffron",
