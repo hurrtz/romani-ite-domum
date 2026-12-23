@@ -16,6 +16,15 @@ A day lasts 150 simulation seconds. Seasons change every two days. Rain becomes 
 
 **Decision · 2026-12-23** (owner). [Shadows](shade.gd) follow the sun. It rises in the east, stands in the south at noon and sets in the west, so shadows point west in the morning, north and short at noon and east and long in the evening. They lie farther north in winter, fade in rain and are gone at night. North is the top of the chart, so they turn with the view. Buildings, building sites, trees, shrubs, boulders, people, animals, flags and mountains cast one on the ground. It does not climb a wall or darken a person.
 
+**Decision · 2026-12-23** (owner). Weather belongs to the island. Rain, snow, leaves and fog stay with the ground while the view moves, stop with the game's clock and return unchanged with a saved game. They never change production, routes or what is in sight.
+
+- One wind blows for everything. It comes from the west-north-west on the map and turns with the view. A gust lays trees and smoke over, slants rain, carries snowflakes, combs the meadow in light bands and roughens the water. Between two gusts the air is quiet.
+- A gust picks up leaves in autumn, petals in spring, a few seeds in summer, loose snow in winter and dust on dry, bare ground. Dust and loose snow stay behind walls and people; leaves fly in front.
+- Rain falls near and far and starts and ends drop by drop. Some showers are heavier than others. Drops splash on land and draw rings on the water. The ground turns darker, puddles gather on roads and bare earth, never on a mountain, and dry within half a minute of the clock.
+- Snow falls in flakes of three sizes that sway on their way down. A shower that begins as rain ends as rain.
+- On some mornings, most often in autumn, fog lies over the water, along the shore and in hollows. It rises before sunrise and is gone by the middle of the morning. Hills stay clear, and buildings, flags and people always show through it. A new island starts with a clear first morning.
+- The veil over undiscovered land is slow fog with light on its billows. It hides exactly what it hid before.
+
 ## Watching a shift
 
 Show one entrance, facing its flag, in the preview, as the walls rise and after completion. For a rear entrance the door is out of sight. Keep the lamp glow, visible leaves, bell, chimney smoke, roof flags, washing line, snow and windmill hub aligned with the chosen side.

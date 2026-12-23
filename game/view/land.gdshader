@@ -27,6 +27,11 @@ uniform vec4 profile[8];
 uniform float year;
 uniform float snow;
 uniform float shower;
+// Rain only: how much falls, the seconds of this shower, and how wet the
+// ground is, which lasts longer than the rain (weather.gd).
+uniform float rainfall;
+uniform float moment;
+uniform float wet;
 uniform float elapsed;
 uniform vec4 tint : source_color;
 
@@ -34,6 +39,7 @@ const int FJORDS = 1;
 const int SAVANNA = 2;
 const int WETLANDS = 3;
 const int STRAIT = 4;
+#include "wind.gdshaderinc"
 // core/terrain.gd codes.
 const int T_MEADOW = 1;
 const int T_MOUNTAIN = 2;
@@ -497,6 +503,76 @@ vec3 highland(vec3 base, vec2 w, vec2 incline, float detail, float grain, float 
 	return base;
 }
 
+// How little grows here, from the colours of the painted ground: earth is
+// redder than any grass and stone and shingle are greyer.
+float barren(vec3 c) {
+	vec2 q = c.rb/max(c.g,.01);
+	return max(smoothstep(1.22,1.42,q.x),smoothstep(.55,.72,q.y)*smoothstep(.72,.86,q.x));
+}
+
+// A gust combs the meadow in light bands and roughens the water in dark
+// ones. They run with it at half its speed.
+vec3 combed(vec3 base, vec2 w, float shore, float blades) {
+	float clock = wind_clock(w);
+	float push = gust(clock);
+	if (push <= 0.) { return base; }
+	float n = floor(clock/pace.x);
+	vec2 along = vec2(dot(w,towards)-pace.z*(clock-n*pace.x),dot(w,vec2(-towards.y,towards.x))*2.);
+	float band = noise_at(along*vec2(.021,.013)+n*vec2(17.,5.))*.68+noise_at(along*vec2(.055,.026))*.32;
+	if (shore < 0.) { return base*(1.-push*smoothstep(.46,.70,band)*vec3(.17,.11,.07)); }
+	float green = (1.-barren(base))*(1.-snow);
+	float bright = smoothstep(.47,.74,band+(blades-.5)*.22);
+	return base*(1.+push*green*(bright*vec3(.27,.24,.14)-.05));
+}
+
+// Rain darkens the ground, most where nothing grows, and leaves shallow
+// puddles there that mirror the grey sky.
+vec3 soaked(vec3 base, vec2 w, vec2 v, float detail) {
+	float bare = barren(base);
+	bare *= 1.-smoothstep(.72,.95,min(base.r,min(base.g,base.b)))*snow;
+	base *= 1.-wet*(.09+.15*bare)*vec3(1.05,.95,.78);
+	float pool = noise_at(w*vec2(.031,.066)+41.)*.72+detail*.28;
+	pool = step(.665-.05*wet,pool)*bare*smoothstep(.15,.7,wet);
+	if (pool > .1) {
+		// None on a mountain: there the water runs off.
+		int kind = terrain_at(w);
+		if (kind == T_MOUNTAIN || kind == T_SNOW || kind == T_LAVA) { pool = 0.; }
+	}
+	float gleam = noise_at(v*vec2(.06,.31)+7.);
+	base = mix(base,vec3(.50,.60,.69)+.24*step(.66,gleam),pool*.46);
+	return base+wet*(1.-bare)*step(.80,rand_at(floor(v)+9.))*step(.62,gleam)*vec3(.10,.12,.10);
+}
+
+// Where the drops strike: a little crown on land, a ring on the water.
+// One place in each brick of a wall, never two at a time.
+vec3 struck(vec3 base, vec2 v, bool afloat) {
+	vec2 brick = vec2(19.,11.);
+	float line = floor(v.y/brick.y);
+	float push = floor(rand_at(vec2(line,3.))*19.);
+	vec2 o = vec2(floor((v.x+push)/brick.x),line);
+	vec3 own = dice(int(o.x),int(o.y),11);
+	float turn = moment/(afloat ? .42 : .17)+own.x*7.;
+	float n = floor(turn);
+	float u = turn-n;
+	vec3 now = dice(int(o.x),int(o.y),int(n)+100);
+	if (now.z > rainfall*.8) { return base; }
+	if (afloat) {
+		vec2 q = v-(o*brick-vec2(push,0.)+brick*(.33+.34*now.xy));
+		float r = length(q*vec2(1.,2.));
+		float ring = 1.+5.*u;
+		if (abs(r-ring) < .55) { return base+(1.-u)*(q.y < 0. ? vec3(.24,.25,.23) : vec3(.10,.12,.12)); }
+		return base;
+	}
+	vec2 at = floor((o*brick-vec2(push,0.)+brick*(.15+.7*now.xy))*2.);
+	ivec2 k = ivec2(floor(v*2.)-at);
+	int x = abs(k.x);
+	bool on = false;
+	if (u < .22) { on = x == 0 && (k.y == 0 || k.y == -1); }
+	else if (u < .46) { on = (x == 1 && k.y == -1) || (x == 2 && k.y == -2) || (x == 0 && k.y == 0); }
+	else if (u < .72) { on = (x == 3 && k.y == -1) || (x == 2 && k.y == 0) || (x == 1 && k.y == 1); }
+	return on ? mix(base,vec3(.84,.92,.97),u < .46 ? .62 : .36) : base;
+}
+
 void vertex() {
 	earth = textureLod(height_map,UV,0.);
 	// Central differences smooth the light across natural slopes.
@@ -530,6 +606,7 @@ void fragment() {
 	float shore = elevation + .17*(slope-.5) + .055*(detail-.5);
 	float apron = smoothstep(2.6,7.8,distance(p,vec2(4.0,0.0)));
 	vec3 pigment;
+	float turf = .5;
 	if (shore >= 0.0) {
 		// One pixel east and south on the unprojected coast. Inland
 		// grass never uses this direction.
@@ -539,6 +616,7 @@ void fragment() {
 			facing = grad/max(.002,length(grad));
 		}
 		float blades = paint(GRASS,v,span).a;
+		turf = blades;
 		pigment = bank(w,shore,grain,detail,slope,facing,apron,blades,v,span);
 		// Preserve the terrace without exposing the diagonal of every
 		// underlying triangle through the compacted soil.
@@ -549,7 +627,11 @@ void fragment() {
 	} else {
 		pigment = sea(w,shore,grain,detail,apron);
 	}
-	float cloud = noise_at(w * vec2(0.0033, 0.006) + vec2(elapsed*0.026, elapsed*0.012));
+	pigment = combed(pigment,w,shore,turf);
+	if (wet > 0. && shore >= 0.) { pigment = soaked(pigment,w,v,detail); }
+	if (rainfall > .01) { pigment = struck(pigment,v,shore < 0.); }
+	// The clouds go with the wind.
+	float cloud = noise_at(w * vec2(0.0033, 0.006) - vec2(elapsed*0.026, elapsed*0.012));
 	pigment *= 1.0 - 0.125 * smoothstep(0.63, 0.93, cloud);
 	pigment *= vec3(1.0 - 0.12 * shower, 1.0 - 0.055 * shower, 1.0);
 	COLOR = vec4(pigment * tint.rgb, 1.0);

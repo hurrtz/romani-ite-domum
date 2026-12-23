@@ -9,6 +9,8 @@ const Calendar = preload("../core/calendar.gd")
 const Life = preload("life.gd")
 const Weather = preload("weather.gd")
 const Shade = preload("shade.gd")
+const Haze = preload("haze.gd")
+const Breeze = preload("breeze.gd")
 const Terrain = preload("land.gdshader")
 
 var ground:=preload("terrain_mesh.gd").new()
@@ -17,6 +19,8 @@ var roads := Paths.new()
 var shade := Shade.new()
 var life := Life.new()
 var weather := Weather.new()
+var haze := Haze.new()
+var vapour := Haze.vapour()
 var surface := ShaderMaterial.new()
 var last_turn:=-1
 const BEARINGS:=[Vector4(1,0,0,1),Vector4(0,-2,.5,0),Vector4(-1,0,0,-1),Vector4(0,2,-.5,0)]
@@ -29,9 +33,13 @@ func _ready() -> void:
 	add_child(ground)
 	add_child(roads)
 	add_child(shade)
+	add_child(weather.litter.dust)
+	add_child(haze)
 	life.shade=shade
 	add_child(life)
+	add_child(haze.above)
 	add_child(weather)
+	mist.material.set_shader_parameter("vapour",vapour)
 	add_child(mist)
 
 static func snow_cover(seconds: float) -> float:
@@ -67,13 +75,19 @@ func render(town, center: Vector2, zoom: float, size: Vector2, fraction: float) 
 	var light := weather.update_time(town,seconds,Rect2(-position/scale,size/scale))
 	surface.set_shader_parameter("tint",light)
 	surface.set_shader_parameter("shower",weather.precipitation)
+	surface.set_shader_parameter("rainfall",0. if weather.snowing else weather.precipitation*weather.plenty)
+	surface.set_shader_parameter("moment",Weather.cycle(town.s.seed,seconds).y)
+	surface.set_shader_parameter("wet",weather.wet)
+	Breeze.tell(surface,town.s.seed,seconds)
 	roads.modulate = light
 	life.modulate = light
 	life.night = weather.night
 	roads.refresh(town,surface,ground.version)
-	shade.refresh(seconds,weather.night,weather.precipitation,weather.area)
+	shade.refresh(seconds,weather.night,maxf(weather.precipitation,weather.fog*.6),weather.area)
 	surface.set_shader_parameter("sunfall",Vector3(shade.reach.x,shade.reach.y,shade.strength))
 	life.refresh(town, bounds, fraction)
 	weather.sight = life.sight
 	weather.field_mask = life.field_mask
-	mist.refresh(town,ground,seconds,weather.night)
+	weather.stir(ground,BEARINGS[Lens.turn],zoom,life.frost)
+	haze.refresh(town,ground,seconds,weather.fog,light,BEARINGS[Lens.turn],vapour)
+	mist.refresh(town,ground,seconds,weather.night,weather.precipitation)

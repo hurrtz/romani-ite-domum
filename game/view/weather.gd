@@ -9,11 +9,26 @@ const Visits = preload("visits.gd")
 const Gateway = preload("gateway.gd")
 const Anchors = preload("../art/sockets.gd")
 const Pen = preload("brush.gd")
+const Breeze = preload("breeze.gd")
+const Showers = preload("showers.gd")
+const Litter = preload("litter.gd")
+
+# Every 122 seconds it rains for the last 22, or snows in winter.
+const CYCLE := 122.
+const STARTS := 100.
 
 var sim
 var seconds := 0.0
 var night := 0.0
 var precipitation := 0.0
+# How much falls at the strongest moment of this shower, .55 to 1.
+var plenty := 1.
+var snowing := false
+var wet := 0.0
+var fog := 0.0
+var light := Color.WHITE
+var showers := Showers.new()
+var litter := Litter.new()
 var area: Rect2
 var sight := Rect2()
 var field_mask := Rect2()
@@ -26,6 +41,8 @@ func _ready() -> void:
 	material = blend
 	soften(bloom,Color(1.0,0.59,0.17))
 	soften(halo,Color(0.25,0.72,1.0))
+	add_child(litter)
+	add_child(showers)
 
 func soften(light: GradientTexture2D, tone: Color) -> void:
 	light.gradient = Gradient.new()
@@ -38,6 +55,49 @@ func soften(light: GradientTexture2D, tone: Color) -> void:
 	light.fill_from = Vector2(0.5,0.5)
 	light.fill_to = Vector2(1.0,0.5)
 
+# The weather is a function of the seed and the clock alone. Nothing of
+# it is saved.
+static func season_at(seconds: float) -> int:
+	return floori(seconds/Calendar.DAY/2.)%4
+
+# The number of the present cycle and the seconds since it began.
+static func cycle(island: int, seconds: float) -> Vector2:
+	var t := seconds+island%45
+	var n := floorf(t/CYCLE)
+	return Vector2(n,t-n*CYCLE)
+
+static func falling(phase: float) -> float:
+	return smoothstep(STARTS,STARTS+4.,phase)*(1.0-smoothstep(CYCLE-4.,CYCLE,phase))
+
+static func abundance(island: int, number: int) -> float:
+	return lerpf(.55,1.,(hash(Vector3i(island,number,71))&255)/255.)
+
+# A shower that begins as rain ends as rain, even into the first winter
+# morning.
+static func frozen(island: int, number: int) -> bool:
+	return season_at(maxf(0.,number*CYCLE+STARTS-island%45))==3
+
+# The ground is wet soon after the first drops and dries slowly.
+static func wetness(island: int, seconds: float) -> float:
+	var now := cycle(island,seconds)
+	var number := int(now.x)
+	if now.y>=STARTS:
+		return 0. if frozen(island,number) else smoothstep(STARTS+1.,STARTS+8.,now.y)
+	if number<1 or frozen(island,number-1):return 0.
+	return 1.-smoothstep(3.,34.,now.y)
+
+# Fog rises before sunrise and is gone by the middle of the morning.
+# Autumn mornings are nearly always foggy, summer mornings seldom.
+static func morning_fog(island: int, seconds: float) -> float:
+	var turn := seconds/Calendar.DAY+.5
+	var day := floori(turn)
+	if day<1:return 0.
+	var phase := turn-day-.5
+	var n := hash(Vector3i(island,day,29))&255
+	var odds: int = [150,80,230,120][season_at(day*Calendar.DAY)]
+	if n>=odds:return 0.
+	return lerpf(1.,.62,float(n)/odds)*smoothstep(-.19,-.05,phase)*(1.-smoothstep(.015,.105,phase))
+
 func update_time(model, t: float, bounds: Rect2) -> Color:
 	sim = model
 	seconds = t
@@ -46,11 +106,23 @@ func update_time(model, t: float, bounds: Rect2) -> Color:
 	night = smoothstep(0.5,0.66,phase) * (1.0 - smoothstep(0.8,0.99,phase))
 	var dusk := smoothstep(0.34,0.5,phase) * (1.0-smoothstep(0.51,0.66,phase))
 	dusk += smoothstep(0.83,0.94,phase) * (1.0-smoothstep(0.94,1.0,phase))*0.6
-	var wet_phase := fmod(seconds + sim.s.seed % 45,122.0)
-	precipitation = smoothstep(100.0,104.0,wet_phase)*(1.0-smoothstep(118.0,122.0,wet_phase))
+	var island: int = sim.s.seed
+	var shower := cycle(island,seconds)
+	precipitation = falling(shower.y)
+	plenty = abundance(island,int(shower.x))
+	snowing = frozen(island,int(shower.x))
+	wet = wetness(island,seconds)
+	fog = morning_fog(island,seconds)*(1.-.8*precipitation)
 	queue_redraw()
 	var color := Color.WHITE.lerp(Color("ffbe8b"),dusk)
-	return color.lerp(Color("7b85ae"),night).lerp(Color("becfdf"),precipitation*0.47)
+	light = color.lerp(Color("7b85ae"),night).lerp(Color("becfdf"),precipitation*0.47)
+	return light
+
+# All that moves through the air, after the light of this moment is known.
+func stir(ground, bearing: Vector4, zoom: float, snow: float) -> void:
+	var shower := cycle(sim.s.seed,seconds)
+	showers.refresh(sim,seconds,area,precipitation*plenty,shower,snowing,light,bearing,zoom)
+	litter.refresh(sim,ground,seconds,area,sim.season(),snow,wet,light,bearing)
 
 func glow(p: Vector2, width: float, energy: float, light := bloom) -> void:
 	var radius := Vector2(width,width)
@@ -123,14 +195,3 @@ func _draw() -> void:
 			var p := Vector2(sin(i*42.1)*720.0,cos(i*17.24)*380.0)
 			p += Vector2(sin(seconds*0.8+i)*10,cos(seconds+i*0.4)*7)
 			draw_circle(p,1.2,Color(1.0,0.88,0.28,night*maxf(0.0,sin(seconds*1.52+i))))
-	if precipitation > 0.01:
-		var snow: bool = sim.season()==3
-		var particles := 420 if snow else 800
-		var velocity := Vector2(-60,280) if not snow else Vector2(-11,44)
-		for i in particles:
-			var p := Vector2(i*307.13,i*i*23.49) + velocity * (seconds*(0.78+fmod(i*1.42,0.51)))
-			var pt := area.position + p.posmodv(area.size)
-			if snow:
-				draw_circle(pt+Vector2(5*sin(i+seconds),0),1.85,Color(0.92,0.99,1.0,0.52*precipitation))
-			else:
-				draw_line(pt,pt+Vector2(-1.5,7.0),Color(0.65,0.8,1.0,0.26*precipitation),1.0)

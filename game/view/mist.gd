@@ -2,6 +2,7 @@ extends MeshInstance2D
 
 const G=preload("../core/grid.gd")
 const Vision=preload("../core/vision.gd")
+const Breeze=preload("breeze.gd")
 var mask:=Image.create(G.SIDE,G.SIDE,false,Image.FORMAT_RG8)
 var texture_map:=ImageTexture.create_from_image(mask)
 var previous
@@ -13,9 +14,10 @@ func _init() -> void:
 	material.shader=preload("mist.gdshader")
 	material.set_shader_parameter("chart",texture_map)
 	material.set_shader_parameter("side",float(G.SIDE))
+	material.set_shader_parameter("towards",Breeze.TOWARDS)
 	z_index=2
 
-func refresh(town,ground,seconds:float,night:float) -> void:
+func refresh(town,ground,seconds:float,night:float,rain:float) -> void:
 	visible=not town.revealed
 	if not visible:return
 	if mesh!=ground.mesh:
@@ -23,6 +25,7 @@ func refresh(town,ground,seconds:float,night:float) -> void:
 		material.set_shader_parameter("height_map",ground.heights)
 	material.set_shader_parameter("elapsed",seconds)
 	material.set_shader_parameter("night",night)
+	material.set_shader_parameter("rain",rain)
 	var s:Dictionary=town.s
 	if previous==town and revision==town.sight_revision and (next_tick<0 or s.tick<next_tick):return
 	previous=town

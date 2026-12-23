@@ -1,11 +1,14 @@
 extends RefCounted
 
 const Lens=preload("lens.gd")
+const Breeze=preload("breeze.gd")
 
 const Pen = preload("brush.gd")
 const ANCHORS = Pen.Measurements
 const PLUMES = preload("../art/plumes_atlas.gd")
 enum Kind { HEARTH, KITCHEN, FURNACE, STEAM }
+# Smoke drifts downwind. A gust lays it over by this much of its height.
+const BENT := .8
 const FLUES := {
 	"oven": Kind.KITCHEN, "inn": Kind.KITCHEN, "pantry": Kind.KITCHEN,
 	"butcher": Kind.KITCHEN, "kitchen": Kind.KITCHEN, "cheese": Kind.KITCHEN,
@@ -55,7 +58,12 @@ static func chimney(on, cell: int, p: Vector2, culture: int, kind: String) -> vo
 		return
 	var tone: int = FLUES.get(kind,Kind.HEARTH)
 	var t: float = on.elapsed
+	var way := signf(Breeze.heading().x)
+	var gust := Breeze.force(on.model.s.seed,p,t)
 	for flue in ANCHORS.FLUES[key]:
 		var f := posmod(int(t*13.0)+cell*7+int(flue.x)*3,64)
 		var strength := level*(.94+.06*sin(cell*.7+t*2.83))
-		Pen.Frames.draw(on,PLUMES,tone*64+f,p+flue*Pen.direction(culture,kind,side),1.0,Color(1.0,1.0,1.0,strength))
+		var mouth: Vector2 = (p+flue*Pen.direction(culture,kind,side)).round()
+		Pen.Frames.matrix(on,Transform2D(Vector2(way,0),Vector2(-way*BENT*gust,1.-.25*gust),mouth))
+		Pen.Frames.draw(on,PLUMES,tone*64+f,Vector2.ZERO,1.0,Color(1.0,1.0,1.0,strength))
+	Pen.Frames.transform(on,Vector2.ZERO)

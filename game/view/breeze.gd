@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Lens = preload("lens.gd")
+
 # Every now and then a gust crosses the island and the trees lean with
 # it, one after the other. Between gusts they stand still. The wind
 # follows the town's clock: it rests while the game is paused, and a
@@ -7,6 +9,7 @@ extends RefCounted
 const EVERY := 26.
 const LASTS := 5.5
 const SPEED := 260.
+# On the map, so that it turns with the view like the shadows.
 const TOWARDS := Vector2(.91,.41)
 # Sideways pixels per pixel of height at the strongest moment.
 const LEAN := .055
@@ -21,14 +24,34 @@ static func strength(island:int, gust:int) -> float:
 	var n:=hash(Vector2i(island,gust))&255
 	return 0. if n<CALM else lerpf(.55,1.,(n-CALM)/191.)
 
-# How far a tree rooted at p leans now, as a shear.
-static func lean(island:int, p:Vector2, seconds:float, tree:int, species:int) -> float:
-	var clock:=seconds-p.dot(TOWARDS)/SPEED
+# How hard it blows at p in the view, 0 between two gusts.
+static func force(island:int, p:Vector2, seconds:float) -> float:
+	var clock:=seconds-Lens.to_map(p).dot(TOWARDS)/SPEED
 	var gust:=floori(clock/EVERY)
 	var age:=clock-gust*EVERY
 	if age>=LASTS:return 0.
-	var force:=strength(island,gust)
-	if not force:return 0.
 	var swell:=sin(PI*age/LASTS)
+	return strength(island,gust)*swell*swell
+
+# The same way on the screen: right of the first view, left of the third.
+static func heading() -> Vector2:
+	return Lens.from_map(TOWARDS)
+
+# How far a tree rooted at p leans now, as a shear.
+static func lean(island:int, p:Vector2, seconds:float, tree:int, species:int) -> float:
+	var push:=force(island,p,seconds)
+	if not push:return 0.
+	var way:=heading().x/TOWARDS.x
+	var age:=fposmod(seconds-Lens.to_map(p).dot(TOWARDS)/SPEED,EVERY)
 	var phase:=(hash(tree)&63)*TAU/256.
-	return LEAN*force*GIVE.get(species,1.)*swell*swell*(.6+.4*sin(age*TAU/ROCKING+phase))
+	return way*LEAN*push*GIVE.get(species,1.)*(.6+.4*sin(age*TAU/ROCKING+phase))
+
+# Hand the gusts around this moment to a shader that includes
+# wind.gdshaderinc. The first is the one before the last.
+static func tell(material:ShaderMaterial, island:int, seconds:float) -> void:
+	var first:=floori(seconds/EVERY)-1
+	material.set_shader_parameter("forces",Vector4(strength(island,first),strength(island,first+1),
+		strength(island,first+2),strength(island,first+3)))
+	material.set_shader_parameter("since",seconds-first*EVERY)
+	material.set_shader_parameter("pace",Vector3(EVERY,LASTS,SPEED))
+	material.set_shader_parameter("towards",TOWARDS)
