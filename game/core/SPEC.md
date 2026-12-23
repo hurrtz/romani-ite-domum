@@ -320,3 +320,9 @@ One good can receive an early dispatch and early pickup on alternate turns. Keep
 ## Boat roads
 
 **Decision · 2026-12-20.** Build a freight crossing between two owned shore flags. The far end can gain a new legal flag. Require two or more links, continuous open water inside the claim, and room around each buoy. Buoys mark bends and cannot hold parcels. Each crossing has one Hall rower. Hand off loads at the flag on either shore. Keep household journeys and mules on land. Each trading district still needs foot access to a Hall. [Test the bay](waterways_test.gd) in both directions and remove a loaded crossing.
+
+### Land battle
+
+**Decision · 2026-12-24.** Every commander spends the same wares, employs the same people and needs the same roads, tools, plots, working buildings and posted soldiers. Easy provides more time to develop a town. Hard builds a watchtower early, maintains fuller garrisons and commits a larger share to battle. A commander may see the starting positions on the island chart but needs sight of a Hall or finished garrison before attacking. Rivals can fight one another.
+
+Choose an enemy military building to send soldiers from reachable garrisons. Military settings still determine the available share. Each column walks to the gate. A Hall fields up to six reserve guards, as in the Harbour race. A garrison fields those present. Rank and bow support contribute to strength. The first side to win three rounds takes the field. Survivors return, and the winners earn wins. Losing a garrison costs its territory. Losing the founding Hall eliminates that side. The last player may keep building. [Autonomous play and mid-battle recovery](invasion_test.gd).

@@ -39,3 +39,5 @@ A victory opens the next island and stamps the finished one. Keep the fastest fi
 ## Profile continuity
 
 **Decision · 2026-12-20.** Romani ite domum opens each existing profile in place. The regular game keeps `Alderwake` and Preview keeps `Alderwake Preview` in Application Support. Never mix, rename or copy these folders when packaging. Exercise the [release executable](../launch_check.gd) in an isolated home and check the title, version, application directory and initial settlement.
+
+**Decision · 2026-12-24.** A saved Land battle resumes on the same tick with the same resolved seats, surviving Halls, victories, marching columns, routes and defenders. Reject overlapping settlements, unknown soldiers, mismatched targets or inconsistent clocks. [Mid-battle reload](../core/invasion_test.gd).

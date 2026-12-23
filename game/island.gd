@@ -596,7 +596,7 @@ func pick(point: Vector2) -> int:
 	return best if best>=0 else ground
 
 func read_only() -> bool:
-	return watching or (sim.s.has("siege") and (sim.s.siege.stage=="duel" or Sim.Siege.fallen(sim.s)))
+	return watching or sim.s.has("lost") or (sim.s.has("siege") and (sim.s.siege.stage=="duel" or Sim.Siege.fallen(sim.s)))
 
 # Every button is a command. One that begins with a full stop is meant for
 # the window it stands in; one about a place goes to interface/orders.gd.

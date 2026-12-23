@@ -86,6 +86,8 @@ func status(cell: int) -> String:
 	var staffing := Assignments.status(b)
 	if staffing:
 		return staffing
+	if s.get("under_attack")==cell:return "Under attack"
+	if s.get("march",{}).get("columns",{}).has(cell):return Expedition.status(s.march)
 	if Garrison.committed(s,cell):
 		if s.mission.stage == "packing":
 			var cargo := missing(cell)

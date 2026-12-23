@@ -49,7 +49,7 @@ func valid(envelope: Dictionary) -> bool:
 	for s in towns:
 		if not Village.Vision.valid(s) or (not s.has("home") and not Village.Relief.valid(s)) or not Village.Entrances.valid(s) or not island(s) or not Settlement.valid(s):
 			return false
-	return battle or Challenge.valid(towns)
+	return Battle.valid(towns) if battle else Challenge.valid(towns)
 
 func island(s: Dictionary) -> bool:
 	if s.has("shells") or not s.has("options"):

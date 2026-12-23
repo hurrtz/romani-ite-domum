@@ -493,6 +493,7 @@ func field_trips() -> Dictionary:
 		if p.has("detour") or p.has("footpath"):trips[-G.COUNT*3-trips.size()]=p.path
 	for flag in s.get("patrols",{}):trips[-G.COUNT-flag]=s.patrols[flag].trail
 	for path in Garrison.origins(s.mission).values():trips[path.post]=path.route
+	for path in s.get("march",{}).get("columns",{}).values():trips[path.post]=path.route
 	if s.has("raid"):trips[-G.COUNT*2]=s.raid.route
 	return trips
 

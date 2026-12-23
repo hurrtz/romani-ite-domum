@@ -2,6 +2,7 @@ extends "charter.gd"
 
 const Lanterns = preload("lanterns.gd")
 const Guild = preload("guild.gd")
+const Invasion=preload("invasion.gd")
 const Army=preload("army.gd")
 var borders:=[]
 const MODES := {"battle":"Land battle", "village":"Guided village", "shore":"Bare shore", "race":"Harbour race"}
@@ -74,7 +75,7 @@ func restore(state: Dictionary) -> void:
 	s.mode = s.get("mode","village")
 	reindex()
 	rival = null
-	if s.mode=="battle":
+	if s.get("mode")=="battle":
 		for record in s.foes:
 			var army:=Army.new()
 			army.s=record
@@ -95,6 +96,7 @@ func update_borders(force:=false) -> void:
 	borders=players.map(func(t):return t.revision)
 
 func advance() -> void:
+	if s.has("lost"):return
 	if s.has("siege"):
 		if s.siege.stage=="duel":
 			Siege.fight(self)
@@ -105,8 +107,16 @@ func advance() -> void:
 		return
 	var result := winner()
 	super.advance()
-	if rivals:
+	if s.get("mode")=="battle":
+		var players:=[self]+rivals
 		for army in rivals:army.advance()
+		for army in rivals:
+			army.think(players)
+		update_borders()
+		for army in rivals:Invasion.raid(army,players)
+		for town in players.duplicate():
+			if town in players:Invasion.tick(self,town,players)
+			if s.has("lost"):break
 		update_borders()
 	if s.has("campaign"):
 		Lanterns.Gate.watch(self)
@@ -117,6 +127,8 @@ func advance() -> void:
 			notice("Town",G.HOME,"The harbour race ends in a draw." if draw else winner()+" has won the harbour race.","tie" if draw else "won" if s.ribbon else "lost")
 
 func winner() -> String:
+	if s.has("lost"):return "Your Hall fell"
+	if s.has("foes") and not rivals:return "You won"
 	if not rival:
 		return ""
 	if s.has("siege"):

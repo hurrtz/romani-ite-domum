@@ -87,10 +87,12 @@ static func origins(m:Dictionary) -> Dictionary:
 	return {m.post:m} if m else {}
 
 static func committed(s:Dictionary,cell:int) -> bool:
-	return s.mission.get("post")==cell or s.mission.get("columns",{}).has(cell)
+	return s.get("march",{}).get("columns",{}).has(cell) or s.mission.get("post")==cell or s.mission.get("columns",{}).has(cell)
 
 static func present(s:Dictionary,cell:int) -> Array:
 	var here:=roster(s,cell)
+	if s.get("march",{}).get("columns",{}).has(cell):
+		return here.filter(func(g):return g.id not in s.march.crew)
 	if committed(s,cell) and s.mission.stage!="packing" and not s.mission.has("rally"):
 		return here.filter(func(g):return g.id not in s.mission.crew)
 	return here
@@ -142,12 +144,13 @@ static func standby(town,cell:int) -> Array:
 	var hubs:Array=G.hubs(town.s).filter(func(hub):return town.open_trip(hub,cell))
 	if hubs.size()>1:hubs.sort_custom(func(a,b):return town.journey(a,cell).time<town.journey(b,cell).time)
 	var people:=[]
-	for hub in hubs:people.append_array(roster(town.s,hub))
+	for hub in hubs:
+		if not fighting(town.s,hub):people.append_array(roster(town.s,hub))
 	return people
 
 # Whoever is inside while a duel is on at the gate stays there.
 static func fighting(s: Dictionary, cell: int) -> bool:
-	return s.has("raid") and s.raid.post==cell and s.raid.stage=="fight"
+	return s.get("under_attack")==cell or (s.has("raid") and s.raid.post==cell and s.raid.stage=="fight")
 
 static func relief_issue(town, cell: int, outgoing: int, reserve: int) -> String:
 	var s: Dictionary = town.s
@@ -206,6 +209,7 @@ static func staffing_problem(town, cell: int, target: int) -> String:
 # it alone holds goes with it (charter.gd, forfeit).
 static func closing_problem(town,cell:int) -> String:
 	if town.s.sites[cell].has("captor"):return "This garrison is occupied"
+	if town.s.get("under_attack")==cell:return "Your garrison is under attack"
 	if committed(town.s,cell):return "Wait for the party to return"
 	if incoming(town.s,cell):return "Wait for the change of watch"
 	return ""
@@ -317,7 +321,7 @@ static func lesson(s: Dictionary, b: Dictionary) -> float:
 
 # While a party packs, its post keeps the coins of a gift or a trade.
 static func packing(s: Dictionary, cell: int) -> bool:
-	return committed(s,cell) and s.mission.stage=="packing"
+	return committed(s,cell) and s.mission.get("stage")=="packing"
 
 static func promote(town, cell: int, b: Dictionary) -> void:
 	var s: Dictionary = town.s
@@ -355,6 +359,7 @@ static func release(town,cell:int) -> void:
 static func assign(town) -> void:
 	var idle:={}
 	for hub in G.hubs(town.s):
+		if fighting(town.s,hub):continue
 		var here:=roster(town.s,hub)
 		if here:idle[hub]=here
 	for i in idle.size():

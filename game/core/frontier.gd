@@ -111,6 +111,9 @@ static func reconcile(players:Array) -> void:
 		for group in [s.roads,s.sites,s.get("burns",{}),town.entrances]:
 			for n in group:fixed[n]=true
 		for n in fixed:occupied[n]=i
+		for site in s.sites.values():
+			for task in ["harvest","cutting","tending","farming"]:
+				if site.has(task):occupied[site[task].trail.back()]=i
 		for n in s.landmarks:
 			if town.Landmarks.blocks(s,n):occupied[n]=i
 		for post in posts:
@@ -130,8 +133,12 @@ static func reconcile(players:Array) -> void:
 		for n in town.s.sites:town.enemies.erase(n)
 		town.s.foreign={}
 		for n in occupied:
-			if occupied[n]!=i:town.s.foreign[n]=true
+			if occupied[n]!=i:town.s.foreign[n]=not players[occupied[n]].s.roads.has(n)
 		town.excluded={}
 		for n in owners:
 			if owners[n]!=i:town.excluded[n]=true
-		town.set_claim(claims[i])
+		# Towns already refresh their own construction and harvest indexes.
+		# A change at a distant workshop need only invalidate the shared view.
+		if town.territory!=claims[i]:
+			town.set_claim(claims[i])
+		elif i==0:town.revision+=1
