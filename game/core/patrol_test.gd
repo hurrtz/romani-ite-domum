@@ -63,7 +63,7 @@ func sample() -> void:
 	for cell in signs:assert(G.hops(cell,FLAG)<=mini(Patrol.NARROW,first+2))
 	# A find earns a short cheer before the sign goes in.
 	assert(digs.min()==Patrol.DIG_TICKS and (found==0 or digs.max()==Patrol.DIG_TICKS+Patrol.CHEER_TICKS),str(digs))
-	if found:assert(sim.notices.any(func(n):return n.text.begins_with("Geologist found")))
+	if found:assert(sim.notices.any(func(n):return n.text.begins_with("The geologist found")))
 	# Signs are only information: building and flags ignore them, and they
 	# fade after 8,500 game frames.
 	var bad:=s.duplicate(true)
@@ -197,7 +197,7 @@ func ridge() -> void:
 	var ores:=signs.values().filter(func(sign):return sign.ore!="")
 	assert(signs.size()==Patrol.SIGNS and ores.size()>0)
 	for sign in ores:assert(sign.units>0 and sign.ore in Town.Geology.MINES)
-	assert(sim.notices.any(func(n):return n.text.begins_with("Geologist found")))
+	assert(sim.notices.any(func(n):return n.text.begins_with("The geologist found")))
 	print("PASS %d of %d signs beside a mountain name an ore"%[ores.size(),signs.size()])
 
 func no_tool() -> void:

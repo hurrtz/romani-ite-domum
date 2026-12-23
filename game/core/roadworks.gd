@@ -229,4 +229,3 @@ static func finish(town) -> void:
 	for pair in walking:Withdrawal.send_home(town,pair[0],pair[1])
 	for p in s.people.values()+s.mules:
 		if p.phase=="back" and crosses(cut,p.path):Withdrawal.remember(p,town.sections.owner)
-	town.notify("Road cleared  ·  Crews returning home","road")

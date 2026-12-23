@@ -62,7 +62,7 @@ func run() -> void:
 		assert(homecomings>=4 and set_down>=homecomings,str([c,homecomings,set_down]))
 		completed+=homecomings
 	assert(layer.has_all(["haul-0","haul-5","set-3","set-2","set-1"]),str(layer.keys()))
-	game.reset_tools()
+	game.drop_tools()
 	var sim=game.sim
 	var lodge:int=sim.of_kind("lodge")
 	var b:Dictionary=sim.s.sites[lodge]

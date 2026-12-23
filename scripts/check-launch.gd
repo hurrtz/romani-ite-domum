@@ -28,31 +28,34 @@ func run() -> void:
 		push_error(issue)
 		quit(1)
 		return
-	print("PASS headless export ",args[3]," ",args[2]," · title, Free play, campaign, first objective and all Harbour races")
+	print("PASS headless export ",args[3]," ",args[2]," · title, new island, every window, campaign and all Harbour races")
 	await game.shutdown()
 
 func exercise(game) -> String:
-	if not game.isolated or not game.front or game.modal!="title":return "Title did not open in isolation"
-	game.act("new")
-	if game.modal!="new":return "Free play did not open"
+	if not game.isolated or not game.front or game.hud.panes:return "Title did not open in isolation"
+	game.act("open/new")
+	if not game.hud.has("new"):return "New island did not open"
 	game.act("begin")
 	var town:Dictionary=game.sim.s
 	if game.front or town.sites.keys()!=[game.G.HOME] or town.sites[game.G.HOME].kind!="hall" or town.people.size()<100 or town.markers.size()!=1 or not town.links.is_empty():
 		return "Expected one Harbour Hall with its Settlers II staff and one flag"
 	for i in 63:game.sim.advance()
 	if town.tick!=63:return "The new settlement did not advance"
+	# Every kind of window has its script and pictures in the export.
+	for key in ["map","menu","mail","shares","haulage","tools","figures","made","stock","houses","output","army","fleet","charter","options","house/%d"%game.G.HOME]:
+		game.act("open/"+key)
+		if not game.hud.has(key):return "No window "+key
 	game.act("title")
-	game.act("campaign")
-	if game.modal!="campaign":return "Campaign did not open"
-	game.act("setsail")
-	game.act("logbook")
-	if game.front or game.modal!="logbook" or game.sim.s.campaign.port!=0:return "First chapter did not start"
+	game.act("open/route")
+	if not game.hud.has("route"):return "Campaign did not open"
+	game.act("setsail/0/0")
+	if game.front or not game.hud.has("letter") or game.sim.s.campaign.port!=0:return "First chapter did not start"
 	if not game.sim.s.land.has(game.sim.s.campaign.gate):return "The first chapter has no gate"
 	for culture in load("res://core/communities.gd").NAMES.size():
 		game.act("title")
-		game.act("new")
-		game.act("mode/race")
-		game.act("culture/"+str(culture))
+		game.act("open/new")
+		game.act(".mode/race","new")
+		game.act(".people/"+str(culture),"new")
 		game.act("begin")
 		if not game.sim.rival or game.sim.s.culture!=culture:return "Race did not start"
 		for i in 3870:game.sim.advance()

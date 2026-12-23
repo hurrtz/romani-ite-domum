@@ -1,0 +1,47 @@
+extends RefCounted
+
+# What a window says about a building.
+
+const G=preload("../core/grid.gd")
+const Book=preload("../core/catalog.gd")
+const Watch=preload("../core/garrison.gd")
+
+static func status(sim,cell:int) -> String:
+	var b:Dictionary=sim.s.sites[cell]
+	if b.get("ruined",false):return "In ruins"
+	if b.closing:return sim.Fire.status(sim.s,cell) if sim.s.get("burns",{}).has(cell) else "Everybody is leaving"
+	if G.hub(sim.s,cell):
+		var idle:int=sim.Residents.helpers(sim.s,cell)
+		return "1 helper" if idle==1 else "%d helpers"%idle
+	if b.has("lacking"):return "Needs "+sim.Residents.Trades.LABELS[b.lacking].to_lower()
+	return sim.status(cell)
+
+# Good or bad news, for the colour of the line.
+static func well(sim,cell:int) -> bool:
+	var b:Dictionary=sim.s.sites[cell]
+	if b.closing or b.paused or b.has("lacking") or b.has("captor") or not sim.connected(cell):return false
+	return sim.missing(cell,true).is_empty() or not b.ready
+
+# How far a building site has come, or -1.
+static func built(sim,b:Dictionary) -> float:
+	return -1. if b.ready or b.closing else b.progress/sim.work_seconds(b)
+
+# The places for goods in a building: [good, here, places]. A finished
+# workshop shows the shelf it fills, a site everything it is built from.
+static func shelf(sim,cell:int) -> Array:
+	var b:Dictionary=sim.s.sites[cell]
+	var rows:=[]
+	if b.closing or G.hub(sim.s,cell) or b.has("captor"):return rows
+	if b.ready and b.kind in Book.HOMES:
+		for food in Book.SUPPER:rows.append([food,sim.input_count(cell,food),2])
+		return rows
+	var room:Dictionary=sim.wanted(cell)
+	for good in room:
+		if b.ready and b.kind in Book.GARRISONS:continue
+		rows.append([good,mini(sim.input_count(cell,good),room[good]),room[good]])
+	return rows
+
+# The working time of the last minute, or -1 while nobody has worked.
+static func rate(sim,b:Dictionary) -> int:
+	if not b.ready or b.closing or b.kind not in Book.RECIPES:return -1
+	return sim.Reports.summary(b).percent

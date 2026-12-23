@@ -3,7 +3,7 @@ extends "../tests/play_scene.gd"
 const Shift = preload("../tests/shift.gd")
 const Errands = preload("errands.gd")
 const Painter = preload("colleagues.gd")
-const Inspection = preload("../interface/inspection.gd")
+const Facts = preload("../interface/facts.gd")
 const Modest = preload("../tests/modest.gd")
 
 func run() -> void:
@@ -35,13 +35,11 @@ func run() -> void:
 			var p:Dictionary=sim.s.people[id]
 			assert(p.phase=="out" and p.tool==sim.Trades.KIT[p.role])
 			assert(p.path==sim.route(G.HOME,site))
-		game.act("inspect/"+str(site))
+		game.world_click(site)
 		game.center=G.pos(site).lerp(G.pos(G.HOME),.48)
 		game.magnification=1.8
 		await frame(kind+"-walk")
-		assert(Inspection.status(sim,site)=="Crew arriving  ·  0 / %d here"%team.size())
-		var text:=Inspection.details(sim,site)
-		assert(game.hud.length_of(text,15)<=326,text)
+		assert(Facts.status(sim,site)=="Workers on the way, 0 of %d are here"%team.size())
 		# Settlers II: stopping production keeps the crew; they walk in
 		# and stay inside, and no tool goes back to the Hall.
 		b.paused=true
@@ -55,7 +53,7 @@ func run() -> void:
 			assert(sim.Assignments.count(b)==1 and not sim.Assignments.ready(b))
 			assert(stock==sim.s.equipment)
 			await frame(kind+"-permanent")
-			game.reset_tools()
+			game.drop_tools()
 			continue
 		assert(Shift.until(sim,func():return team.all(func(id):return sim.s.people[id].phase=="ready"),400))
 		b.paused=false
@@ -75,8 +73,8 @@ func run() -> void:
 			b.sale.pair=true
 		b.stock=sim.needs(b).duplicate()
 		b.progress=sim.work_seconds(b)*.6
-		game.act("watch")
+		game.act("watch/"+str(site))
 		await frame(kind+"-work")
-		game.reset_tools()
+		game.drop_tools()
 	print("PASS %d specialists collected new tools, workshop teams stayed through a pause and the instructor stayed"%workers)
 	await finish()

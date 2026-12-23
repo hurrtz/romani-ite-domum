@@ -75,8 +75,7 @@ func run() -> void:
 		# the village from normal supplies in workshop_town_test.
 		b.stock = sim.needs(b).duplicate()
 		Shift.staff(sim,cell)
-		game.selected = cell
-		game.close_up = zoom>game.DEFAULT_ZOOM
+		game.watched = cell if zoom>game.DEFAULT_ZOOM else -1
 		game.magnification = zoom
 		game.center = G.pos(cell)+Vector2(0,-12)
 		for index in STAGES.size():

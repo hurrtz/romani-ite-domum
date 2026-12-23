@@ -18,38 +18,11 @@ func surface(site:int) -> Array[float]:
 func approaches(site:int) -> Array:
 	var paths:=[]
 	for step in G.STEPS:
-		var leg:PackedVector2Array=game.plans.freight_line(game.sim,site+step,site)
-		var fresh:=preload("surface.gd").segment(game.sim.s,G.pos(site+step),G.pos(site))
-		assert(leg==fresh)
-		paths.append(leg)
+		paths.append(preload("surface.gd").segment(game.sim.s,G.pos(site+step),G.pos(site)))
 	return paths
-
-func deliveries() -> void:
-	var freight:={
-		1:{"path":[1,2,3,4],"cursor":1,"good":"log"},
-		2:{"path":[4,3,2],"cursor":0,"good":"water"},
-		3:{"path":[4,5],"cursor":0,"good":""},
-		4:{"path":[6,7],"cursor":1,"good":"fish"}
-	}
-	var near:=Vector2i(2,3)
-	var far:=Vector2i(3,4)
-	assert(game.plans.delivery_counts(freight)=={near:2,far:2})
-	freight[1].cursor+=1
-	assert(game.plans.delivery_counts(freight)=={near:1,far:2})
-	freight.erase(2)
-	assert(game.plans.delivery_counts(freight)=={far:1})
-	freight[1].cursor+=1
-	assert(game.plans.delivery_counts(freight).is_empty())
-	var ink:=Color("fff0a790")
-	var paper:=Color("283d32")
-	var repeated:=paper
-	for n in range(1,90):
-		repeated=repeated.blend(ink)
-		assert(paper.blend(game.plans.delivery_color(n)).is_equal_approx(repeated))
 
 func run() -> void:
 	start()
-	deliveries()
 	var sim=game.Sim.new()
 	sim.begin(144,"shore")
 	sim.s.sites[G.HOME].stock.merge({"stone":10,"board":10},true)
@@ -67,14 +40,12 @@ func run() -> void:
 	game.set_speed(0)
 	game.hidden_ui=true
 	await frame("survey")
-	game.tool="build"
 	var count:=0
 	for plot in sim.s.land:
 		var pixel:Vector2=game.world.to_global(R.pos(sim.s,plot))
-		assert(game.pick(pixel)==plot)
+		assert(game.Lens.nearest(sim.s,game.world.to_local(pixel))==plot)
 		if sim.s.rise[plot]>20:count+=1
 	assert(count>60)
-	game.tool=""
 	var hill:=G.pos(G.at(-3,-6))
 	var cursor:Vector2=game.screen(hill)
 	game.zoom_at(.65,cursor)
@@ -112,5 +83,5 @@ func run() -> void:
 	assert(Shift.until(sim,func():return sim.s.sites[site].ready))
 	await frame("saw")
 	assert(surface(site)==flat and surface(site+3)==neighbour)
-	print("PASS freight paths on surveyed, partially dug, resumed and flat terrain under a real crew, untouched neighbouring vertices")
+	print("PASS paths on surveyed, partially dug, resumed and flat terrain under a real crew, untouched neighbouring vertices")
 	await finish()

@@ -3,7 +3,6 @@ extends "../tests/play_scene.gd"
 const Errands = preload("errands.gd")
 const Brigade = preload("brigade.gd")
 const Plot = preload("construction.gd")
-const Check = preload("../interface/inspection.gd")
 const Shift = preload("../tests/shift.gd")
 var peak := 0.0
 var seams := 0
@@ -112,7 +111,6 @@ func run() -> void:
 				stayed=true
 			elif data.progress>0 and assembly.is_empty():
 				assert(n==total and data.graded==1.0)
-				assert(game.hud.length_of(Check.details(sim,site),15)<=326)
 				assembly=here.crew.duplicate()
 		assert(here.ready and reloaded and stayed==levelled and last.is_empty())
 		# Settlers II: a builder keeps his trade and tool after the job.

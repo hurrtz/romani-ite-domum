@@ -40,9 +40,8 @@ func run() -> void:
 				if b.output:
 					break
 				continue
-			if game.selected<0:
-				game.act("inspect/"+str(hut))
-				game.act("watch")
+			if game.watched<0:
+				game.act("watch/"+str(hut))
 			var sound:=Work.work(town,hut,before)
 			if sound:calls.append(sound)
 			var shot:=Tracker.job(town,hut,0)
@@ -80,7 +79,7 @@ func run() -> void:
 				assert(Tracker.arrow(shot.point,shot.cover,shot.side,Hunt.HIDDEN).is_equal_approx(shot.cover-Vector2(0,8)))
 				game.center=shot.pos+Vector2(39,-24)
 				await frame("release%d"%culture)
-				game.reset_tools()
+				game.drop_tools()
 				game.hidden_ui=true
 				await frame("shot%d"%culture)
 				await restore_shot("shot%d"%culture,"flight%d"%culture)
@@ -88,8 +87,7 @@ func run() -> void:
 				game.replace_game(town,game.center,3.2)
 				game.set_speed(0)
 				game.hidden_ui=false
-				game.act("inspect/"+str(hut))
-				game.act("watch")
+				game.act("watch/"+str(hut))
 			seen[shot.kind]=true
 			if n>Hunt.Phase.WRAP:
 				assert(shot.animal.is_empty() and b.output==0)
@@ -117,11 +115,11 @@ func run() -> void:
 				blocked=true
 			if n==Hunt.Phase.PURSUIT and key=="run":
 				game.hidden_ui=true
-				game.close_up=false
+				game.watched=-1
 				await frame("approach%d"%culture)
 				assert(Tracker.job(town,hut,0)==shot)
 				game.hidden_ui=false
-				game.close_up=true
+				game.watched=hut
 		assert(b.output>0 and photos.size()==Hunt.LABELS.size()+4,str([b.output,photos.keys()]))
 		assert(calls==["leaves","bow","cloth"],str(calls))
 		# A later delivery can change which animal is in range on opening
@@ -147,7 +145,7 @@ func run() -> void:
 				returning=true
 				break
 		assert(returning)
-		game.reset_tools()
+		game.drop_tools()
 		game.hidden_ui=true
 		game.center=Tracker.job(town,hut,0).pos
 		await frame("haul%d"%culture)

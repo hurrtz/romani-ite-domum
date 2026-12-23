@@ -123,8 +123,9 @@ export class Sheet {
     }
     if(edges.size)throw new Error(name+' reaches a frame edge at '+[...edges].slice(0,20))
   }
-  save(name, {retired} = {}) {
-    if(process.env.ALDER_CHECK_FRAMES) this.checkFrames(name, retired)
+  save(name, {retired, tile} = {}) {
+    // A texture that repeats runs to its edges on purpose.
+    if(process.env.ALDER_CHECK_FRAMES && !tile) this.checkFrames(name, retired)
     const header = Buffer.alloc(13)
     header.writeUInt32BE(this.width); header.writeUInt32BE(this.height, 4)
     header[8] = 8; header[9] = 6

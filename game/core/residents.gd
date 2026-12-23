@@ -395,7 +395,7 @@ static func advance(town) -> void:
 					s.sites[p.site].present |= 1<<p.seat
 					if s.sites[p.site].ready and s.sites[p.site].kind=="lookout":
 						town.update_sight()
-						town.notice("Land",p.site,"Lookout tower occupied")
+						town.notice("Land",p.site,"A scout has moved into the lookout tower.")
 	for id in lost:bury(town,id)
 
 # Settlers II: a lost figure that finds no road dies where it stands.
@@ -405,4 +405,3 @@ static func bury(town, id: int) -> void:
 	var hall: Dictionary=s.sites.get(p.home,{})
 	if hall.has("family"):hall.family.erase(id)
 	s.people.erase(id)
-	town.notify("A settler lost on the land has died","person")

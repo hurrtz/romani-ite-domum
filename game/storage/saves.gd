@@ -144,9 +144,9 @@ func summaries() -> Dictionary:
 			summary[slot] = "From another version" if outdated(slot) else ("Unreadable" if exists(slot) else "Empty")
 		else:
 			var day: int = data.get("day",1)
-			summary[slot] = "%s  ·  Day %d  ·  %s" % [data.get("name","Island"), day, data.get("date","")]
+			summary[slot] = "%s, day %d, %s" % [data.get("name","Island"), day, data.get("date","")]
 			if data.state.has("campaign"):
-				summary[slot] = "Chapter %s  ·  "%Lanterns.ROMAN[data.state.campaign.port]+summary[slot]
+				summary[slot] = "Chapter %s, "%Lanterns.ROMAN[data.state.campaign.port]+summary[slot]
 			if data.get("recovered",false):
-				summary[slot] += "  ·  Backup"
+				summary[slot] += ", backup"
 	return summary

@@ -1,5 +1,6 @@
 import {harbour,halls,outline} from './harbour.mjs'
 import {Bodies} from './bodies.mjs'
+import {Thumbnails,layout} from './thumbnails.mjs'
 import {monuments,civicFrames} from './monuments.mjs'
 import {frontier,frontierNames} from './frontier.mjs'
 import {businesses,district} from './district.mjs'
@@ -306,6 +307,7 @@ const retired=[51,...Array.from({length:stride-firstPit-4},(_,i)=>firstPit+4+i)]
 for(let profile=0;profile<layouts.length*2;profile++){
   const culture=profile%layouts.length
   heritage=kin(culture)
+  const thumbnails=profile<layouts.length?new Thumbnails(stride):null
   // The smoke point of each masonry flue needs to clear the final roof.
   exposedFlues.length=0
   s = new Masonry(width,height,columns,stride/columns,pivot)
@@ -354,8 +356,10 @@ for(let profile=0;profile<layouts.length*2;profile++){
     }
     if(rect[2]<=0 || rect[3]<=0) throw new Error('Empty elevation in frame '+id)
     bounds.push('\tRect2('+rect.join(', ')+'),')
+    thumbnails?.collect(s,id,left,edge,right,bottom)
   }
   heights.push(row)
+  thumbnails?.save('thumbs'+banks[culture])
   for(let id=0;id<stride;id++){
     const site=profile*stride+id
     const points=lamps.collect(s,site,id,sockets.get(site)??[])
@@ -388,4 +392,5 @@ writeFileSync('game/art/sockets.gd',
   heights.map(row=>'\t['+row.join(', ')+'],').join('\n')+'\n]\n\n'+
   'const BOUNDS := [\n'+bounds.join('\n')+'\n]\n')
 writeFileSync('game/art/bodies.gd',bodies.save())
+writeFileSync('game/art/thumbs.gd',layout)
 copyFileSync(new URL('./monuments/ruins.png',import.meta.url),'game/art/ruins.png')

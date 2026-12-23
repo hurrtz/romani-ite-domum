@@ -5,10 +5,9 @@ const Pen = preload("brush.gd")
 const Porches = preload("porches.gd")
 
 func focus(cell: int, label: String) -> void:
-	game.selected = cell
-	game.close_up = true
+	game.watched=cell
 	await frame(label+"-focus")
-	game.reset_tools()
+	game.drop_tools()
 
 func run() -> void:
 	start()

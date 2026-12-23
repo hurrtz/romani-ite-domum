@@ -70,14 +70,13 @@ func record() -> void:
 				continue
 			var phase: float = site.progress/town.work_seconds(site)
 			if phase >= seq[counter] and phase < seq[counter]+0.08:
-				game.selected = cell
-				game.close_up = true
+				game.watched=cell
 				await frame(kind+str(counter),G.pos(cell)+Vector2(0,-16),3.2)
 				counts[kind] = counter+1
 				duration += 1
 		if complete(counts):
 			break
-	game.reset_tools()
+	game.drop_tools()
 	await frame("town",Vector2(0,0),1.22)
 	assert(complete(counts),str([culture,counts]))
 	print("PASS ",duration," active workshop frames")

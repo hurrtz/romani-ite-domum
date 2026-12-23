@@ -80,14 +80,13 @@ func run() -> void:
 		game.hidden_ui=false
 		assert(Watch.set_staff(sim,site,3)!="")
 		for i in 10:sim.advance()
-		game.act("inspect/"+str(site))
-		game.act("watch")
+		game.act("watch/"+str(site))
 		await frame("picket"+str(culture))
-		hit("garrison")
+		game.world_click(site)
 		await frame("duty"+str(culture))
-		hit("staff/1")
-		assert(b.beds==2)
-		hit("close")
+		assert(game.hud.has("house/%d"%site))
+		game.hud.close_all()
+		assert(Watch.set_staff(sim,site,2)=="" and b.beds==2)
 		var discovery:=false
 		for cell in sim.s.landmarks:
 			if site in Atlas.posts(sim,cell) and sim.s.landmarks[cell].id<Atlas.CULTURE:
@@ -102,7 +101,7 @@ func run() -> void:
 		assert(Watch.set_staff(sim,site,0)=="One guard always stays")
 		assert(sim.retire(site)=="")
 		assert(sim.territory==initial and sim.on_watch(site)==0)
-		game.reset_tools()
+		game.drop_tools()
 		game.hidden_ui=true
 		game.center=G.pos(site)
 		game.magnification=3.2

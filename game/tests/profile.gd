@@ -62,11 +62,13 @@ func profile_village() -> void:
 	game.set_speed(4)
 	await measure("Two towns, visiting Gullhaven 4x")
 	game.magnification = 0.56
-	game.traffic = true
-	await measure("Island and traffic 4x")
-	game.act("ledger")
-	await measure("Ledger")
-	game.act("close")
+	game.sites = true
+	await measure("Island and building sites 4x")
+	game.sites = false
+	game.hud.open("stock")
+	game.hud.open("map")
+	await measure("Inventory and map")
+	game.hud.close_all()
 	Growth.expand(game.sim)
 	var town = game.shown()
 	await measure("Expanded island, %d plots, %d residents, %d road sections at 4x" % [town.s.sites.size(),town.population(),town.s.carriers.size()])

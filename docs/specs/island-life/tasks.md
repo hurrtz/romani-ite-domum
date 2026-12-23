@@ -38,7 +38,7 @@ Keep each new business useful even after finishing the charter. New build orders
 - [x] Harvest. A sand pit, an olive grove and an oil press.
 - [x] Watch. A single-person picket and a quartermaster offering another way to pack provisions.
 
-The [complete economy](../../../game/tests/workshop_town_test.gd) ships six special orders on top of feeding the terrace, fitting the mules and supplying the storehouse. The [four island runs](../../../game/tests/unification_test.gd) produce every good, including packs from the quartermaster. The [crew checks](../../../game/core/crews_test.gd), [handwork](../../../game/view/craft_test.gd), [household scenes](../../../game/view/porches_test.gd) and [handbook](../../../game/interface/handbook_test.gd) cover the operating trades.
+The [complete economy](../../../game/tests/workshop_town_test.gd) ships six special orders on top of feeding the terrace, fitting the mules and supplying the storehouse. The [four island runs](../../../game/tests/unification_test.gd) produce every good, including packs from the quartermaster. The [crew checks](../../../game/core/crews_test.gd), [handwork](../../../game/view/craft_test.gd), [household scenes](../../../game/view/porches_test.gd) and handbook cover the operating trades.
 
 ## The Lantern Route
 

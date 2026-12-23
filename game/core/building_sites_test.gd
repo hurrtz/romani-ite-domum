@@ -50,7 +50,7 @@ func objects() -> void:
 		# A building beside the point leaves room for nothing at all.
 		s.sites[c+d]={"kind":"house"}
 		assert(Town.Lots.capacity(s,c)==Size.NONE)
-		assert(Town.Lots.issue(s,c,"house")=="Only a flag fits · Too close to a building")
+		assert(Town.Lots.issue(s,c,"house")=="Only a flag fits. Too close to a building")
 		s.sites.erase(c+d)
 		# Granite and fire leave a flag. A tree or a sapling leaves a hut.
 		s.land[c+d]="rock"
@@ -69,7 +69,7 @@ func objects() -> void:
 	for d in G.RING:
 		s.sites[c+d]={"kind":"house"}
 		assert(Town.Lots.capacity(s,c)==Size.MEDIUM)
-		assert(Town.Lots.issue(s,c,"terrace").begins_with("Too close to a building · Medium"))
+		assert(Town.Lots.issue(s,c,"terrace").begins_with("Too close to a building. Medium"))
 		s.sites.erase(c+d)
 	assert(sim.capacity(c)==Size.SPECIAL)
 	print("PASS buildings, granite, fire, trees and saplings around a point")

@@ -93,7 +93,7 @@ static func launch(town,cell:int) -> void:
 	s.next_ship=id+1
 	s.ships.append({"id":id,"at":mooring(town,cell),"path":[],"position":0.,"phase":"idle","task":"",
 		"home":-1,"goal":-1,"until":0,"travelled":0,"cargo":ports().load_of()})
-	town.notice("Town",cell,"%s has been launched"%title(s,s.ships.back()),"launch")
+	town.notice("Town",cell,"%s has been launched."%title(s,s.ships.back()),"launch")
 	town.update_sight()
 
 static func title(s:Dictionary,ship:Dictionary) -> String:
@@ -336,7 +336,7 @@ static func arrive(town,ship:Dictionary) -> void:
 		else:turn_home(town,ship)
 	elif ship.task=="colony":
 		ship.phase="ready"
-		town.notice("Town",ship.goal,"%s has reached a harbour point"%title(s,ship),"discovery")
+		town.notice("Town",ship.goal,"%s has reached a harbour point."%title(s,ship),"discovery")
 	else:
 		ship.phase="look"
 		ship.until=s.tick+LOOK_TICKS
@@ -349,7 +349,7 @@ static func depart(town,ship:Dictionary) -> void:
 			else:turn_home(town,ship)
 		"colony":
 			ship.phase="ready"
-			town.notice("Town",ship.home,"%s is ready for an expedition"%title(s,ship),"discovery")
+			town.notice("Town",ship.home,"%s is ready for an expedition."%title(s,ship),"discovery")
 		"explore":explore(town,ship)
 
 # On to a harbour point out of sight, or home.
@@ -368,7 +368,7 @@ static func discharge(town,ship:Dictionary) -> void:
 	if not ports().is_port(s,cell):
 		turn_home(town,ship)
 		return
-	if ship.task=="explore":town.notice("Land",cell,"%s is back from its voyage"%title(s,ship))
+	if ship.task=="explore":town.notice("Land",cell,"%s is back from its voyage."%title(s,ship))
 	ports().unload(town,cell,ship.cargo)
 	rest(ship)
 	board(town,ship,cell)

@@ -33,14 +33,14 @@ func run() -> void:
 		for i in 220:
 			sim.advance()
 		assert(Watch.Guard.valid(sim.s))
-		game.act("inspect/"+str(site))
-		game.act("watch")
+		game.act("watch/"+str(site))
 		game.center = G.pos(site)+Vector2(12,-36)
 		await frame("citadel%d"%culture)
 		assert(onsite() == 7)
-		hit("garrison")
+		game.world_click(site)
 		await frame("muster%d"%culture)
-		hit("close")
+		assert(game.hud.has("house/%d"%site))
+		game.hud.close_all()
 		b.stock.coin = 1
 		sim.advance()
 		assert(b.has("promotion"))
@@ -59,9 +59,9 @@ func run() -> void:
 		for i in 31:
 			sim.advance()
 		await frame("sentry%d"%culture)
-		hit("garrison")
+		game.world_click(site)
 		await frame("away%d"%culture)
-		hit("close")
+		game.hud.close_all()
 		game.act("journey")
 		var members := []
 		game.Landscape.Life.Visits.collect(game.world.life,members)
@@ -85,7 +85,7 @@ func run() -> void:
 		assert(onsite()==7)
 		await frame("returned%d"%culture)
 		assert(not sim.field_trips().has(site))
-		game.reset_tools()
+		game.drop_tools()
 	print("PASS seven visible posts, one sentry, homecoming and captain across all four communities")
 	await finish()
 

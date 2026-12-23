@@ -53,7 +53,6 @@ static func work(town,b:Dictionary) -> void:
 	var hut:Dictionary=town.s.sites[b.skiff_for]
 	town.consume(b,COST)
 	hut.light_hull=hut.progress==0.
-	town.notice("Town",b.skiff_for,"Your new rowing boat is ready for the next trip")
 	cancel(b)
 
 static func valid(s:Dictionary) -> bool:

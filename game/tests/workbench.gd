@@ -105,7 +105,6 @@ func compare(kinds:Array) -> void:
 				game.replace_game(sim,G.pos(cell)+Vector2(0,-16),3.2)
 				game.set_speed(0)
 				game.hidden_ui=true
-				game.selected=cell
 				assert(sim.producing(cell) and b.facing==step)
 				var instant:=.304 if i%2==0 else .853
 				b.progress=sim.work_seconds(b)*instant
@@ -117,7 +116,7 @@ func compare(kinds:Array) -> void:
 						var key:=Vector3i(cell,id,Errands.Workers.SHOP)
 						assert(game.world.life.staff.feet[key]==point)
 				if i==n:
-					game.reset_tools()
+					game.drop_tools()
 					await frame(label+"-pause")
 					await restore_shot(label+"-pause",label+"-saved")
 				b.progress=0.

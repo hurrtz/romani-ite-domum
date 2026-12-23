@@ -114,7 +114,7 @@ static func extract(town,cell:int) -> void:
 				s.deposits[n]-=1
 				break
 	if not left(s,cell):
-		town.notice("Land",cell,LABEL[kind]+" worked out")
+		town.notice("Land",cell,LABEL[kind]+" worked out. The mine finds nothing more.")
 		town.revision+=1
 
 static func valid(s:Dictionary) -> bool:

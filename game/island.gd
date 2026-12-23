@@ -1,33 +1,19 @@
 extends Node2D
 
-const Lens=preload("view/lens.gd")
+# The running game: its clock, camera, saves and input. What is on the
+# screen besides the island belongs to interface/hud.gd.
 
-const Selling = preload("interface/selling.gd")
-const Storage = preload("interface/storage.gd")
-const Inquiries = preload("interface/inquiries.gd")
-const Census = preload("interface/census.gd")
-const Workforce = preload("interface/workforce.gd")
-const Priorities = preload("interface/priorities.gd")
-const Statistics = preload("interface/statistics.gd")
-const Shipment = preload("interface/shipment.gd")
-const Skipper = preload("interface/skipper.gd")
-const Quay = preload("interface/quay.gd")
-const Logbook = preload("interface/logbook.gd")
-const Campaign = preload("interface/campaign.gd")
-const Welcome = preload("interface/welcome.gd")
+const Lens=preload("view/lens.gd")
 const Frames = preload("view/frames.gd")
 const Daybreak = preload("view/daybreak.gd")
-const FreePlay = preload("interface/free_play.gd")
-const Chart = preload("interface/chart.gd")
-const Handbook = preload("interface/handbook.gd")
-const Recipes = preload("interface/recipes.gd")
 const Orders = preload("interface/orders.gd")
-const Crossing = preload("core/crossing.gd")
 const Sound = preload("audio/sound.gd")
 const Sim = preload("core/voyage.gd")
 const G = preload("core/grid.gd")
 const Book = preload("core/catalog.gd")
 const Landscape = preload("view/landscape.gd")
+const Shipping = preload("view/shipping.gd")
+const Gateway = preload("view/gateway.gd")
 const Saves = preload("storage/saves.gd")
 const Journal = preload("storage/journal.gd")
 const Plans = preload("view/plans.gd")
@@ -35,22 +21,12 @@ const Hud = preload("interface/hud.gd")
 const HOME_CAMERA := Vector2(16, 25)
 const DEFAULT_ZOOM := 1.6
 const GAME_SECONDS_PER_SECOND := 1./preload("core/calendar.gd").REAL_SECONDS
+# Events that end with a fanfare. The others ring the bell.
+const FANFARES := ["discovery","united","victory","recovered","light","launch","milestone","won"]
 
-var selling := Selling.new()
-var storage := Storage.new()
-var inquiry := Inquiries.new()
-var workforce := Workforce.new()
-var census:=Census.new()
-var shipment := Shipment.new()
-var skipper := Skipper.new()
-var council := Orders.new()
-var chart := Chart.new()
-var recipes := Recipes.new()
 var sound := Sound.new()
 var sim := Sim.new()
 var front := false
-var campaign := Campaign.new()
-var welcome := Welcome.new()
 var daybreak := Daybreak.new()
 var world := Landscape.new()
 var plans := Plans.new()
@@ -70,61 +46,51 @@ var capture := ""
 var isolated := false
 var disk := Saves.new()
 var journal := Journal.new()
-var slot_info := {}
-var shelf := "Village"
-var hall_relics:=false
-var reports:=preload("interface/reports.gd").new()
-var commodity := ""
-var allocation := {}
-var demand_page := 0
-var chosen_slot := ""
 var write_protected := false
 var next_seed := 144
 var next_culture := 0
 var next_mode := "village"
-var free_play := FreePlay.new()
 var next_options := G.Options.STANDARD.duplicate()
 var watching := false
 var own_center := HOME_CAMERA
 var own_zoom := DEFAULT_ZOOM
 var auto_elapsed := 0.0
 var save_issue := ""
-var site_actions:=preload("interface/site_actions.gd").new()
-var palette := false
-var chosen_plot := -1
-var group := "Craft"
-var tool := ""
 # The building sites stay on show until Space hides them.
 var sites := false
-var kind := ""
-var auto_road := false
-var building_info := false
-var facing := Sim.Entrances.AUTO
-var preview_side := G.SIDE
-var traffic := false
-var fold_goal := false
+# Over the roofs: nothing, names, or names and how busy each house is.
+var names := 0
 var hidden_ui := false
 var boat_road:=false
 var road_draft: Array = []
 var road_start: int:
 	get:return -1 if not road_draft else road_draft.front()
-var nursery := -1
-var selected := -1
-var close_up := false
+# The building looked at from close by, or -1.
+var watched := -1
+var close_up: bool:
+	get:return watched>=0
 var prior_center := Vector2.ZERO
 var prior_zoom := DEFAULT_ZOOM
-var suggested := -1
-var survey := {}
+# The camera goes along with the party on its way to a village.
+var following := false
+# The building under the pointer in the window of a site: {cell,kind,side}.
+var ghost := {}
 var hover := -1
-var topic := 0
-var modal := ""
+var ship_hint := ""
+# Messages that were on the screen already.
+var seen := {}
 var message := ""
 var message_left := 0.0
 var down_at := Vector2.ZERO
 var down_action := ""
+var down_key := ""
+var down_right := false
 var dragging := false
 var pressed := false
-var moving_map := false
+# Where the pointer rests while a recording or test has the input off.
+var staged_pointer := Vector2(-1,-1)
+# The pointer moves the camera over the map in its window.
+var charting := ""
 
 # Window dimensions are backing pixels on Retina displays. Leave space for
 # the title bar and Dock and use an exact multiple of the 16:10 aspect.
@@ -160,7 +126,6 @@ func _ready() -> void:
 	add_child(layer)
 	hud.game = self
 	layer.add_child(hud)
-	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--capture="):
 			capture = arg.trim_prefix("--capture=")
@@ -171,11 +136,8 @@ func _ready() -> void:
 	add_child(sound)
 	var silent := not capture.is_empty() or DisplayServer.get_name() == "headless"
 	sound.setup(isolated or silent, silent)
-	building_info=is_same(sound.prefs.get_value("view","building_info",false),true)
 	if not isolated or "--title" in OS.get_cmdline_user_args():
-		welcome.open(self)
-	elif not silent:
-		sound.narrator.speak("welcome")
+		hud.front.open(self)
 	if not capture.is_empty():
 		set_process_input(false)
 		var ticks := 63
@@ -210,10 +172,10 @@ func _notification(what: int) -> void:
 func quit_safely() -> void:
 	if not front and not isolated and not write_protected and not store_game("auto"):
 		hidden_ui = false
-		modal = "exit_error"
+		hud.open("ask/exit_error")
 	elif not journal.retry():
 		hidden_ui = false
-		modal = "exit_story"
+		hud.open("ask/exit_story")
 	else:
 		shutdown()
 
@@ -249,9 +211,12 @@ func store_game(slot: String) -> bool:
 func press_reset() -> void:
 	pressed = false
 	dragging = false
-	moving_map = false
+	charting = ""
 	down_action = ""
+	down_key = ""
+	down_right = false
 	hidden_ui = false
+	hud.drop()
 	hud.hits.clear()
 
 func replace_game(town, camera: Vector2, factor: float, bearing:=0) -> void:
@@ -261,14 +226,13 @@ func replace_game(town, camera: Vector2, factor: float, bearing:=0) -> void:
 	world.show()
 	daybreak.hide()
 	press_reset()
-	sound.narrator.clear()
 	sound.select_song(town.s.culture)
 	sim = town
 	watching = false
 	center = camera
 	magnification = clampf(factor,0.52,3.2)
-	reset_tools()
-	modal = ""
+	drop_tools()
+	hud.close_all()
 	winter=false
 	reveal=false
 	sequence=0
@@ -276,8 +240,8 @@ func replace_game(town, camera: Vector2, factor: float, bearing:=0) -> void:
 	accumulator = 0.0
 	auto_elapsed = 0.0
 	message_left = 0.0
-	traffic = false
-	fold_goal = false
+	seen.clear()
+	for entry in sim.s.get("reports",[]):read(entry)
 
 # The last automatic save cannot be read. It moves to another name as soon
 # as another island is in play, so that this one is saved as usual.
@@ -297,13 +261,10 @@ func resume_game(slot: String) -> bool:
 	release_autosave()
 	save_issue = ""
 	if record.get("recovered",false):
-		tell("Recovered the last valid backup")
-	else:
-		tell("Welcome back to " + sim.town_name())
+		tell("The save was damaged. This is the backup before it.")
 	if sim.s.has("campaign") and sim.s.campaign.done>0:
 		if journal.finish(sim.s)!=OK:
 			tell(journal.notice())
-	sound.narrator.speak("resume")
 	return true
 
 func embark(town) -> bool:
@@ -321,18 +282,15 @@ func embark(town) -> bool:
 			if saved!=OK:
 				save_issue = "Could not save your new island. " + error_string(saved)
 				return false
-	if modal=="new":
-		hud.accept_preview(town.s.seed)
 	replace_game(town,HOME_CAMERA,DEFAULT_ZOOM)
 	save_issue = ""
-	tell("Welcome to " + sim.town_name() if not write_protected else "Autosave is off. Use a manual slot.")
+	if write_protected:tell("This island is not saved automatically. Use a slot of your own.")
 	return true
 
 func begin_island() -> void:
 	var town := Sim.new()
 	town.begin_free(next_seed,next_mode,next_culture,next_options)
-	if embark(town):
-		sound.narrator.speak("race" if next_mode=="race" else "shore")
+	embark(town)
 
 func begin_chapter(port: int, people: int) -> bool:
 	if not front or port>journal.unlocked or port not in range(Sim.Lanterns.PORTS.size()):
@@ -341,7 +299,7 @@ func begin_chapter(port: int, people: int) -> bool:
 	Sim.Lanterns.start(town,port,people)
 	if not embark(town):
 		return false
-	sound.narrator.speak("story%d"%port)
+	hud.open("letter")
 	return true
 
 # Stop the game clock on the exact step of completion, even at 4×. The
@@ -350,8 +308,8 @@ func step() -> bool:
 	var fighting:bool=sim.s.get("siege",{}).get("stage")=="duel"
 	sim.advance()
 	if fighting and sim.s.siege.stage=="ruins":
-		reset_tools()
-		modal="siege"
+		drop_tools()
+		hud.open("rival")
 		accumulator=0.0
 		return true
 	if not sim.s.has("campaign") or sim.s.campaign.done!=sim.s.tick:
@@ -360,10 +318,9 @@ func step() -> bool:
 	if not write_protected:
 		store_game("auto")
 	press_reset()
-	modal = "arrival"
+	drop_tools()
+	hud.open("arrival")
 	accumulator = 0.0
-	sound.narrator.clear()
-	sound.narrator.speak("landfall%d"%sim.s.campaign.port)
 	sound.cue("discovery")
 	return true
 
@@ -385,162 +342,145 @@ func _process(delta: float) -> void:
 	if not capture.is_empty():
 		delta = 0.0
 	var size := get_viewport_rect().size
-	if modal=="new":
-		free_play.clock += delta
-	elif modal=="campaign":
-		campaign.clock += delta
+	hud.fit(size,get_viewport().get_final_transform().get_scale().x)
 	if front:
 		daybreak.render(size)
-		sound.mix_frame(delta,false,modal!="title",0.0)
+		sound.mix_frame(delta,false,false,0.0)
 		hud.queue_redraw()
 		return
-	if modal.is_empty():
-		if not isolated and not write_protected:
-			auto_elapsed += delta
-			if auto_elapsed >= 60:
-				auto_elapsed = 0.0
-				if not store_game("auto"):
-					tell(save_issue)
-		accumulator += minf(delta, 0.2) * speed * GAME_SECONDS_PER_SECOND
-		while accumulator + 1e-10 >= Sim.STEP:
-			accumulator = maxf(0.0,accumulator - Sim.STEP)
-			if step():
-				break
-		var move := Vector2.ZERO
-		if is_processing_input():
-			move = Input.get_vector("ui_left","ui_right","ui_up","ui_down")
-			if Input.is_key_pressed(KEY_W): move.y -= 1
-			if Input.is_key_pressed(KEY_S) and not Input.is_key_pressed(KEY_META): move.y += 1
-			if Input.is_key_pressed(KEY_A): move.x -= 1
-			if Input.is_key_pressed(KEY_D): move.x += 1
-		if not move.is_zero_approx():
-			release_camera()
-			pan(move.limit_length() * (600.0 * delta / magnification))
-	if shipment.key>=0:
-		shipment.refresh(self,delta)
-	if skipper.id>=0:
-		skipper.refresh(self,delta)
-	if council.following and (sim.s.mission.is_empty() or watching):
-		council.following = false
-	if council.following:
-		var target := Landscape.Life.Visits.point(sim.s.mission,accumulator/Sim.STEP,sim.s)
-		center = center.lerp(target+Vector2(0,-8),1.0-exp(-14.0*delta))
-	if workforce.site>=0:
-		workforce.refresh(self)
-	if close_up and selected>=0:
-		var job := Landscape.Life.field(shown(),selected,accumulator/Sim.STEP)
-		if not job.is_empty():
-			var aim: Vector2 = job.pos+Vector2(39,-24)
-			center = aim if speed==0 or capture else center.lerp(aim,1.0-exp(-9*delta))
-	world.life.tracking = council.following
-	var bounds := Vector2(1211,713)*G.Options.scale_of(shown().s) if shown().s.options["size"]==2 else Vector2(1103,651)
-	if Lens.turn%2:bounds=Vector2(2*bounds.y,.5*bounds.x)
-	center = center.clamp(-bounds,bounds)
+	var halted := hud.halted()
+	if not halted:
+		run(delta)
+	aim(delta,size)
 	message_left -= delta
-	if message_left <= 0 and not sim.notices.is_empty():
+	while not sim.notices.is_empty():
 		var note: Dictionary = sim.notices.pop_front()
-		tell(note.text)
-		var speaking := sound.narrator.speak(note.event)
-		if note.event in ["discovery","united","victory","recovered","light","launch"]:
-			sound.cue("discovery")
-		elif not speaking:
-			sound.cue("bell")
-	plans.z_index = 1 if palette or traffic or not tool.is_empty() or modal=="cut" or shown().closing else 0
-	world.life.parcel=shipment.key
-	world.life.subject = shipment.runner if shipment.key>=0 else -1
-	world.life.show_marker = not hidden_ui
-	world.life.focus = selected if close_up else -1
-	world.life.yard = selected if not close_up and not hidden_ui and idle() and modal.is_empty() else -1
+		sound.cue("discovery" if note.event in FANFARES else "bell")
+	plans.z_index = 1 if road_draft or ghost or shown().closing else 0
+	world.life.focus = watched
+	world.life.yard = -1 if close_up or hidden_ui else hud.building()
+	world.life.tracking = following
 	shown().revealed=reveal
 	world.render(shown(), center, magnification, size, accumulator / Sim.STEP)
-	sound.mix_frame(delta,shown().raining(),not modal.is_empty(),world.weather.night)
-	if not sound.silent and modal=="" and speed>0:
-		var listen: int = sim.s.mission.cell if council.following else world.life.focus
-		sound.work.update(shown(),listen,center,magnification,size,sound,delta)
-	var pointer := pointer_position()
-	hover = -1
-	if modal.is_empty() and not hidden_ui and not dragging and hud.hit(pointer) == "" and Rect2(Vector2.ZERO, size).has_point(pointer):
-		hover = pick(pointer)
-		if tool=="build" and facing==Sim.Entrances.AUTO and sim.open_land.has(hover):
-			var link:=Sim.Entrances.plan(sim,hover,auto_road,Sim.Entrances.AUTO,kind)
-			if link:preview_side=link[1]-hover
+	sound.mix_frame(delta,shown().raining(),halted,world.weather.night)
+	if not sound.silent and not halted and speed>0:
+		sound.work.update(shown(),sim.s.mission.cell if following else watched,center,magnification,size,sound,delta)
+	look(size)
 	plans.queue_redraw()
 	hud.queue_redraw()
 
-func pointer_position() -> Vector2:
-	return get_viewport().get_mouse_position() if is_processing_input() else Vector2(-1,-1)
+func run(delta:float) -> void:
+	if not isolated and not write_protected:
+		auto_elapsed += delta
+		if auto_elapsed >= 60:
+			auto_elapsed = 0.0
+			if not store_game("auto"):
+				tell(save_issue)
+	accumulator += minf(delta, 0.2) * speed * GAME_SECONDS_PER_SECOND
+	while accumulator + 1e-10 >= Sim.STEP:
+		accumulator = maxf(0.0,accumulator - Sim.STEP)
+		if step():
+			break
+	if not is_processing_input() or Input.is_key_pressed(KEY_META) or Input.is_key_pressed(KEY_CTRL):return
+	var move := Input.get_vector("ui_left","ui_right","ui_up","ui_down")
+	if Input.is_key_pressed(KEY_W): move.y -= 1
+	if Input.is_key_pressed(KEY_S): move.y += 1
+	if Input.is_key_pressed(KEY_A): move.x -= 1
+	if Input.is_key_pressed(KEY_D): move.x += 1
+	if not move.is_zero_approx():
+		release_camera()
+		pan(move.limit_length() * (600.0 * delta / magnification))
 
+# Keep the camera on what it follows and over the island.
+func aim(delta:float,_size:Vector2) -> void:
+	if following and (sim.s.mission.is_empty() or watching):following=false
+	if following:
+		var target := Landscape.Life.Visits.point(sim.s.mission,accumulator/Sim.STEP,sim.s)
+		center = center.lerp(target+Vector2(0,-8),1.0-exp(-14.0*delta))
+	if close_up and not shown().s.sites.has(watched):release_camera()
+	if close_up:
+		var job := Landscape.Life.field(shown(),watched,accumulator/Sim.STEP)
+		if not job.is_empty():
+			var goal: Vector2 = job.pos+Vector2(39,-24)
+			center = goal if speed==0 or capture else center.lerp(goal,1.0-exp(-9*delta))
+	var bounds := Vector2(1211,713)*G.Options.scale_of(shown().s) if shown().s.options["size"]==2 else Vector2(1103,651)
+	if Lens.turn%2:bounds=Vector2(2*bounds.y,.5*bounds.x)
+	center = center.clamp(-bounds,bounds)
+
+# What lies under the pointer.
+func look(size:Vector2) -> void:
+	var pointer := pointer_position()
+	hover = -1
+	ship_hint = ""
+	ghost = {}
+	if hidden_ui or dragging or hud.held or hud.halted() or not Rect2(Vector2.ZERO,size).has_point(pointer):return
+	if hud.hit(hud.here(pointer)):
+		for pane in hud.panes:
+			if pane.page.has_method("ghost"):ghost=pane.page.ghost()
+		return
+	hover = pick(pointer)
+	if not road_draft:
+		var ship:=ship_at(pointer)
+		if ship>=0:
+			hover = -1
+			ship_hint = Sim.Ships.title(shown().s,Sim.Ships.find(shown().s,ship))
+
+func ship_at(point:Vector2) -> int:
+	return Shipping.at(shown(),world.to_local(point),accumulator/Sim.STEP)
+
+func pointer_position() -> Vector2:
+	return get_viewport().get_mouse_position() if is_processing_input() else staged_pointer
+
+# One quiet line for an order that cannot be carried out.
 func tell(text: String) -> void:
 	message = text
-	message_left = 2.8
+	message_left = 3.5
+
+static func trace(entry:Dictionary) -> Array:
+	return [entry.tick,entry.cell,entry.message]
+
+func read(entry:Dictionary) -> void:
+	seen[trace(entry)]=true
+
+func unread() -> int:
+	return sim.s.get("reports",[]).filter(func(entry):return not seen.has(trace(entry))).size()
 
 func release_camera() -> void:
-	shipment.clear()
-	skipper.following=false
-	council.following = false
-	close_up = false
+	following = false
+	watched = -1
 
-func reset_tools() -> void:
+# Give up whatever was being laid out.
+func drop_tools() -> void:
 	release_camera()
-	skipper.clear()
-	workforce.clear()
-	palette = false
-	chosen_plot = -1
-	selected = -1
-	suggested = -1
-	tool = "plots" if sites and not watching else ""
-	kind = ""
-	facing=Sim.Entrances.AUTO
-	preview_side=G.SIDE
+	drop_road()
+	ghost = {}
+
+func drop_road() -> void:
 	road_draft = []
-	boat_road=false
-	nursery = -1
+	boat_road = false
+	hud.close_sort("way")
 
-# No planning tool in hand. The building sites may stay on show then.
-func idle() -> bool:
-	return tool in ["","plots"]
+func start_road(cell:int,water:=false) -> void:
+	drop_tools()
+	road_draft = [cell]
+	boat_road = water
 
-func cancel(menu_if_idle := false) -> void:
-	if hidden_ui:
-		hidden_ui = false
-	elif modal=="new" and free_play.editing:
-		free_play.enter(self,KEY_ESCAPE)
-	elif front:
-		modal = "saves" if modal=="restore" else "title"
-		save_issue = ""
-	elif modal=="new":
-		modal = "menu"
-		save_issue = ""
-	elif modal=="roadtip":
-		modal=""
-		road_draft=[]
-		boat_road=false
-	elif modal in ["site","catalogue"]:
-		reset_tools()
-		modal=""
-	elif not modal.is_empty():
-		modal = ""
-		save_issue = ""
-	elif road_start >= 0:
-		road_draft = []
-		boat_road=false
-	elif council.following:
-		council.following = false
-	elif workforce.site>=0:
-		workforce.toggle(self)
-	elif palette or not idle() or selected >= 0 or shipment.key>=0 or skipper.id>=0:
-		reset_tools()
-	elif watching:
-		visit()
-	elif menu_if_idle:
-		modal = "menu"
+# Escape: first what lies on top, then the options.
+func cancel() -> void:
+	if hidden_ui:hidden_ui = false
+	elif road_draft:drop_road()
+	elif hud.top():
+		if not hud.top().page.halts():hud.close(hud.top().key)
+	elif front:pass
+	elif close_up:act("watch")
+	elif watching:visit()
+	else:hud.open("options")
 
 func turn_view(amount:int) -> void:
 	center=G.reorient(center,amount)
 	own_center=G.reorient(own_center,amount)
 	prior_center=G.reorient(prior_center,amount)
 	Lens.turn=(Lens.turn+amount)&3
-	plans.freight_lines.clear()
 	plans.queue_redraw()
 	world.render(shown(),center,magnification,get_viewport_rect().size,accumulator/Sim.STEP)
 
@@ -570,8 +510,8 @@ func shown():
 func visit() -> void:
 	if not sim.rival:
 		return
-	reset_tools()
-	modal = ""
+	drop_tools()
+	hud.close_all()
 	watching = not watching
 	if watching:
 		own_center = center
@@ -597,474 +537,145 @@ func flag_at(pos: Vector2) -> int:
 
 func pick(point: Vector2) -> int:
 	var pos := world.to_local(point)
-	if palette or tool in ["plots","build"]:
-		var marked:=plans.mark_at(shown(),pos)
+	var town=shown()
+	if sites and not road_draft:
+		var marked:=plans.mark_at(town,pos)
 		if marked>=0:return marked
-	if palette:
-		var lot:=Lens.nearest(shown().s,pos)
-		# A click on a building's picture selects the building, not the ground hidden behind it.
-		if sim.open_land.has(lot) and sim.capacity(lot) and not plans.covered(sim,lot,pos):return lot
 	var flag:=flag_at(pos)
-	if flag>=0 and tool in ["","plots","remove","road","marker"]: return flag
-	if tool in ["","plots","remove"]:
-		var best := -1
-		var depth := -INF
-		if tool!="remove" and not watching:
-			if Logbook.Gateway.covers(sim.s,pos):
-				best = Logbook.Gate.at(sim.s)
-				depth = Lens.pos(best).y
-			for n in sim.s.landmarks:
-				if sim.s.landmarks[n].found < 0 or not sim.Landmarks.blocks(sim.s,n):
-					continue
-				var diff := pos - Lens.ground(sim.s,n)
-				if absf(diff.x)<40 and diff.y <= 18 and diff.y >= -52:
-					best = n
-					depth = Lens.pos(n).y
-		for cell in shown().s.sites:
-			var base := Lens.pos(cell)
-			var p := pos - Lens.ground(shown().s,cell)
-			if base.y<=depth:continue
-			var covers:=absf(p.x)<34. and p.y<=12. and p.y>=-52.
-			if cell==G.HOME and tool!="remove":
-				var s: Dictionary=shown().s
-				covers=world.life.Pen.hall_at(s.culture,Lens.side(s.sites[cell].facing),p)
-			if covers:
-				best = cell
-				depth = base.y
-		if best >= 0:
-			return best
-	var ground:=Lens.nearest(shown().s,pos)
-	# A building in the road tool is shorthand for its entrance. Keep
-	# the pointer, forecast and eventual link at that same vertex.
-	return road_stop(ground) if tool=="road" else ground
-
-# A click on a ship opens its card.
-func hail(point:Vector2) -> bool:
-	if not idle() or palette:return false
-	var ship:=Skipper.Shipping.at(shown(),world.to_local(point),accumulator/Sim.STEP)
-	if ship<0:return false
-	sound.cue("touch")
-	act("ship/"+str(ship))
-	return true
+	if flag>=0:return flag
+	var ground:=Lens.nearest(town.s,pos)
+	# A building stands for its entrance while a road is laid. Keep the
+	# pointer, forecast and eventual link at that same vertex.
+	if road_draft:return road_stop(ground)
+	var best := -1
+	var depth := -INF
+	if not watching:
+		if Gateway.covers(town.s,pos):
+			best = Gateway.Gate.at(town.s)
+			depth = Lens.pos(best).y
+		for n in town.s.landmarks:
+			if town.s.landmarks[n].found < 0 or not town.Landmarks.blocks(town.s,n):
+				continue
+			var diff := pos - Lens.ground(town.s,n)
+			if absf(diff.x)<40 and diff.y <= 18 and diff.y >= -52:
+				best = n
+				depth = Lens.pos(n).y
+	for cell in town.s.sites:
+		var base := Lens.pos(cell)
+		var p := pos - Lens.ground(town.s,cell)
+		if base.y<=depth:continue
+		var covers:=absf(p.x)<34. and p.y<=12. and p.y>=-52.
+		if cell==G.HOME:
+			covers=world.life.Pen.hall_at(town.s.culture,Lens.side(town.s.sites[cell].facing),p)
+		if covers:
+			best = cell
+			depth = base.y
+	return best if best>=0 else ground
 
 func read_only() -> bool:
 	return watching or (sim.s.has("siege") and (sim.s.siege.stage=="duel" or Sim.Siege.fallen(sim.s)))
 
-func act(command: String) -> void:
-	var parts := command.split("/")
-	var arg := parts[1] if parts.size() > 1 else ""
-	if front and not parts[0] in Welcome.ALLOWED:
+# Every button is a command. One that begins with a full stop is meant for
+# the window it stands in; one about a place goes to interface/orders.gd.
+func act(command: String, key:="") -> void:
+	var words := Array(command.split("/"))
+	if command.begins_with("."):
+		var page=hud.page_of(key)
+		if page:page.act(words)
 		return
-	if not front and not read_only() and sim.s.sites.get(selected,{}).has("captor") and parts[0] in ["coins","staff","garrison","change","hold","priority","retire","demolish"]:
-		council.view(self,sim.s.sites[selected].captor)
-		return
-	if read_only() and parts[0] in ["course","colony","homeward","prepare","standdown","slipmode","rowboat","sitesize","siterow","siteroad","siteback","orderkit","choose","palette","plots","atplot","plotflag","trail","recallfield","road","marker","extend","ferry","endroad","undoroad","flag","mulelimit","cut","cutnow","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","storepage","storerule","storeall","storekey","storenext","service","retire","demolish","track","crossing","survey","garrison","staff","unfix","priorities","setting","portion","toolrate","goodsrow","haulpick","haul","defaults","coins","weapon","recruit"]:
-		tell("Return to your island to make changes" if watching else "Orders are closed on this island")
-		return
-	match parts[0]:
-		"chart","layer","district","maptag","point","nextpin","travel","staffing":
-			chart.handle(self,parts[0],arg)
-		"change","depart","reserve","page","relieve":
-			if not read_only():
-				council.change_watch(self,parts[0],arg)
-		"council","treasury","exhibit","landmark","journey","showland","frontier","switchpost","approach","squad","party","company","crew","review","strongest","recruits","send","recall":
-			if not read_only():
-				council.handle(self,parts[0],arg)
-		"priorities","setting","portion","toolrate","goodsrow","haulpick","haul","defaults":
-			Priorities.handle(self,parts[0],arg,parts[2].to_int() if parts.size()>2 else 0)
-		"statistics","figure","span": Statistics.handle(self,parts[0],arg)
-		"inquiry": inquiry.open(self)
-		"input":
-			if modal=="inquiry" and int(arg) in range(inquiry.rows.size()):
-				inquiry.select(int(arg))
-		"moresteps":
-			if modal=="inquiry":
-				inquiry.first=0 if inquiry.first else maxi(0,inquiry.rows[inquiry.index].steps.size()-inquiry.MAX_STEPS)
-		"visit": visit()
-		"siege":
-			if sim.rival and (not sim.winner() or sim.s.has("siege")):modal="siege"
-		"challenge":
-			if modal=="siege" and not read_only() and not Sim.Siege.challenge(sim):
-				reset_tools()
-				modal=""
-				if not speed:set_speed(last_speed)
-		"recover":
-			if modal=="siege" and sim.s.get("siege",{}).get("stage")=="ruins" and Sim.Siege.won(sim.s):
-				Sim.Siege.send(sim)
-				reset_tools()
-				modal=""
-				if not speed:set_speed(last_speed)
-		"parcel": shipment.open(self,int(arg))
-		"ship","followship","course","colony","homeward":skipper.handle(self,parts[0],arg)
-		"prepare","standdown","slipmode":Quay.handle(self,parts[0],arg)
-		"census","equipment": census.open(self,parts[0],arg)
-		"roll","people","drawer","kit","orderkit": census.act(self,parts[0],arg)
-		"logbook","arrival","gate","gateview","task","nextchapter": Logbook.handle(self,parts[0],arg)
-		"campaign": campaign.open(self)
-		"port","pilot","reply","setsail": campaign.handle(self,parts[0],arg)
-		"mode","seed","culture","option":
-			free_play.change(self,parts[0],arg,parts[2].to_int() if parts.size()>2 else 0)
-		"close", "dismiss": cancel()
-		"trail":
-			if arg not in Sim.Patrol.ROLES or not sim.s.markers.has(selected):return
-			if not sim.linked.has(selected):
-				tell("Choose a flag connected to the Hall")
-				return
-			# As in Settlers II both go to the flag itself.
-			var why:String=sim.Patrol.order(sim,selected,arg)
-			if why:
-				tell(why)
-				return
-			var trip:Dictionary=sim.s.patrols[selected]
-			tell(trip.problem if trip.problem else Sim.Patrol.ROLES[arg]+" called to the flag")
-			sound.cue("place")
-		"recallfield":
-			sim.Patrol.recall(sim,selected)
-		"foundhall":
-			if read_only() or not winter or modal!="landing":return
-			var why:=str(sim.found_hall(selected))
-			modal=""
-			if why:tell(why)
-			else:tell("Harbour Hall founded  ·  %d Halls" % sim.count("hall"))
-		"plots":
-			# As in Settlers II the sites stay on show through building and
-			# road work until Space hides them again.
-			sites=palette or not sites
-			if palette:reset_tools()
-			elif idle():tool="plots" if sites else ""
-		"sitesize","siterow","siteroad","siteback":
-			site_actions.action(self,parts[0],arg)
-		"plotflag":
-			if chosen_plot<0 or modal not in ["site","catalogue"]:return
-			var plot:=chosen_plot
-			var problem:=sim.Streets.flag_issue(sim,plot)
-			if problem:
-				tell(problem)
-				return
-			modal=""
-			reset_tools()
-			selected=plot
-			act("flag")
-		"atplot":
-			if chosen_plot<0 or modal!="catalogue":return
-			var why:=sim.can_build(chosen_plot,arg,auto_road)
-			if why:
-				tell(why)
-				return
-			var place:=chosen_plot
-			var approach:=Sim.Entrances.plan(sim,place,auto_road,Sim.Entrances.AUTO,arg)
-			act("choose/"+arg)
-			chosen_plot=place
-			suggested=place
-			preview_side=approach[1]-place
-		"palette":
-			if arg in Book.GROUPS: group=arg
-			var open := not palette or arg in Book.GROUPS
-			reset_tools()
-			palette = open
-		"group": group = arg
-		"auto":
-			auto_road = not auto_road
-			if modal=="catalogue":site_actions.inspect(self)
-		"orient":
-			if tool=="build" and arg.is_valid_int() and (int(arg)==Sim.Entrances.AUTO or int(arg) in G.STEPS):
-				facing=int(arg)
-		"turnview":turn_view(-1 if arg=="left" else 1)
-		"rotate":
-			if tool=="build":
-				facing=Sim.Entrances.turn(facing if facing else preview_side,-1 if arg=="back" else 1)
-		"choose":
-			modal = ""
-			reset_tools()
-			kind = arg
-			tool = "build"
-			for tab in Book.GROUPS:
-				if kind in Book.GROUPS[tab]:
-					group = tab
-		"workforce": workforce.toggle(self)
-		"watch":
-			if not shown().s.sites.has(selected):
-				return
-			if close_up:
-				center = prior_center
-				magnification = prior_zoom
-				close_up = false
-			else:
-				prior_center = center
-				prior_zoom = magnification
-				close_up = true
-				Workforce.welcome(shown(),selected,sound.narrator)
-				center = Lens.pos(selected)+Vector2(15,-13)
-				magnification = 3.2
-				if shown().s.sites[selected].kind in ["pier","wharf","yard"]:
-					var lane: PackedVector2Array = Landscape.Life.Activity.harbour(shown())[selected]
-					var distance := 0.55 if shown().s.sites[selected].kind == "pier" else 0.12
-					center = Lens.pos(selected).lerp(lane[0]+lane[1]*distance,0.5)+Vector2(48,-23)
-		"inspect":
-			modal = ""
-			reset_tools()
-			selected = int(arg)
-			center = Lens.pos(selected)
-		"extend","ferry":
-			var start := selected
-			if not sim.s.markers.has(start):return
-			if command=="ferry" and not Sim.Sea.can_launch(sim,start):return
-			reset_tools()
-			tool="road"
-			boat_road=command=="ferry"
-			road_draft=[start]
-		"continuepath":
-			if modal=="roadtip" and not sim.s.roads.has(road_draft.back()) and not (boat_road and sim.s.land.has(road_draft.back())):modal=""
-		"undoroad":
-			if modal=="roadtip":modal=""
-			if road_draft.size()>1:road_draft=road_draft.slice(0,-1)
-		"endroad":
-			if tool!="road" or road_draft.size()<2:return
-			var problem:=finish_road(road_draft)
-			if problem:tell(problem)
-		"garrison","coins","staff","unfix":
-			var b: Dictionary = sim.s.sites.get(selected,{})
-			if b.get("kind") not in Book.GARRISONS or b.closing or not b.ready:
-				return
-			if parts[0] == "garrison":
-				message_left = 0.0
-				modal = "garrison"
-			elif parts[0] == "coins":
-				sim.Garrison.accept(sim,selected,not b.coins)
-				sound.cue("place")
-			elif parts[0] == "unfix":
-				sim.Garrison.release(sim,selected)
-				message_left = 0.0
-				sound.cue("place")
-			else:
-				var reason := sim.Garrison.set_staff(sim,selected,b.beds+int(arg))
-				if reason != "":
-					tell(reason)
-				else:
-					message_left = 0.0
-					sound.cue("place")
-		"recruit":
-			var camp := sim.of_kind("barracks")
-			act("inspect/%d"%camp if camp >= 0 else "choose/barracks")
-		"flag":
-			var result := sim.add_flag(selected)
-			if not result:
-				sound.cue("place")
-				tell("Flag planted")
-			else:
-				tell(result)
-		"mulelimit":
-			var road: int=parts[2].to_int() if parts.size()>2 else sim.Posts.at(sim,selected)
-			var result:=sim.PackTrains.limit(sim,road,int(arg))
-			if result:
-				tell(result)
-			else:
-				sound.cue("place")
-		"cut":
-			if sim.s.roads.has(selected):
-				modal="cut"
-		"cutnow":
-			if modal=="cut":
-				modal=""
-				var why:=sim.remove_road(selected)
-				if why:
-					tell(why)
-				else:
-					reset_tools()
-					tell("Road cleared  ·  Crews returning home")
-		"traffic": traffic = not traffic
-		"fold": fold_goal = not fold_goal
-		"road","marker","remove":
-			var requested := "" if tool == command else command
-			reset_tools()
-			if requested:tool = requested
+	var rest := command.trim_prefix(words[0]+"/")
+	var arg:String = words[1] if words.size() > 1 else ""
+	match words[0]:
+		"open": hud.open(rest,hud.spot(int(words[2])) if words[1]=="raze" else Vector2.INF)
+		"close": hud.close(rest)
+		"toggle": hud.toggle(rest)
+		"title":
+			if write_protected and not front:hud.open("ask/unsaved")
+			elif front or store_game("auto"):hud.front.open(self)
+			else:tell(save_issue)
+		"leave_now":hud.front.open(self)
+		"continue":
+			if front:resume_game("auto")
+		"begin":
+			if front:begin_island()
+		"setsail":begin_chapter(int(words[1]),int(words[2]))
+		"quit":quit_safely()
+		"shutdown":shutdown()
+		"retry":journal.retry()
+		"full":
+			var window := get_window()
+			window.mode = Window.MODE_WINDOWED if window.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
+		"sound":sound.toggle(arg)
+		_:
+			if not front and not Orders.handle(self,words):travel(words[0],arg)
+
+# Commands about the view and the clock.
+func travel(word:String,arg:String) -> void:
+	match word:
+		"sites":sites = not sites
+		"names":names = (names+1)%3
+		"pause":set_speed(last_speed if not speed else 0)
+		"turn":turn_view(int(arg))
+		"zoom":zoom_at(1.22 if arg=="in" else .82,get_viewport_rect().size/2)
+		"visit":visit()
 		"home":
 			release_camera()
 			center = HOME_CAMERA
 			magnification = DEFAULT_ZOOM
-		"zoomout": zoom_at(0.82, get_viewport_rect().size/2)
-		"zoomin": zoom_at(1.0/0.82, get_viewport_rect().size/2)
-		"pause": set_speed(last_speed if not speed else 0)
-		"selling","sellgood","sellkeep","sellstart","sellstop":
-			selling.handle(self,parts[0],arg)
-		"merchants":
-			if sim.s.sites.get(selected,{}).get("kind")=="factor":
-				modal = "merchants"
-		"fulfil":
-			var reason := sim.commission(selected,int(arg),parts.size()>2 and parts[2]=="1")
-			modal = ""
-			if reason:
-				tell(reason)
-		"stores","storepage","storerule","storeall","storekey","storenext":
-			storage.handle(self,parts[0],command.trim_prefix(parts[0]+"/"))
-		"weapon":
-			var reason:=sim.train_as(selected,arg)
-			if reason:tell(reason)
-			elif sim.s.sites[selected].has("next_weapon"):tell("The next class will train a "+Book.WEAPONS[arg].to_lower())
-		"service":
-			var reason := sim.order_menu(selected,arg=="1")
-			if reason:
-				tell(reason)
-		"rowboat":
-			var yard:int=sim.of_kind("yard")
-			if selected==yard and yard>=0 and sim.s.sites[yard].has("skiff_for"):
-				sim.Rowboats.cancel(sim.s.sites[yard])
-				tell("Rowing boat cancelled")
-			else:
-				var reason:=sim.Rowboats.order(sim,selected)
-				tell(reason if reason else "Rowing boat ordered at the shipyard")
-		"priority": sim.s.sites[selected].priority = not sim.s.sites[selected].priority
-		"hold":
-			var worksite:Dictionary=sim.s.sites[selected]
-			worksite.paused=not worksite.paused
-			if worksite.kind=="lookout":sim.update_sight()
-		"retire": modal = "confirm"
-		"demolish":
-			var bare:bool=sim.Blueprint.grading(sim.s.sites[selected])
-			var reason := sim.retire(selected)
-			modal = ""
-			if reason == "":
-				reset_tools()
-				tell("Site cancelled" if bare else "Building destroyed · ground clears in 5:00")
-			else:
-				tell(reason)
-		"title":
-			if front:
-				modal = "title"
-			elif write_protected:
-				modal = "unsaved"
-			elif store_game("auto"):
-				welcome.open(self)
-		"return_now": welcome.open(self)
-		"continue":
-			if front and not welcome.current.is_empty():
-				resume_game("auto")
-		"menu":
-			save_issue = ""
-			modal = "title" if front else "menu"
-		"ledger","charter","help": modal = command
-		"topic":
-			topic = posmod(int(arg),Handbook.TOPICS.size())
-			modal = "help"
-		"hallrelics":
-			hall_relics=true
-		"relic":
-			if not read_only() and sim.s.landmarks.has(int(arg)):
-				council.cell=int(arg)
-				modal="treasury"
-		"shelf":
-			hall_relics=false
-			if Book.SHELVES.has(arg):
-				shelf = arg
-		"trace":
-			if modal=="recipes":
-				recipes.trace(shown(),arg)
-		"chain":
-			# Boats have no recipe and so no production map.
-			if Book.GOODS.has(arg) and Book.producers(arg):
-				var producer := parts[2] if parts.size()>2 else ""
-				if not producer and modal=="stock" and commodity==arg:
-					producer = allocation.producer
-				elif not producer and modal=="recipes" and arg in recipes.related:
-					producer = recipes.sources[arg]
-				elif not producer and modal=="" and selected>=0:
-					producer = shown().s.sites.get(selected,{}).get("kind","")
-				recipes.open(shown(),arg,producer,modal=="recipes")
-				modal = "recipes"
-		"reports","reportpage","locate":reports.handle(self,parts[0],arg)
-		"freight":
-			if not read_only() and modal=="stock" and arg==commodity:sim.prioritize(arg)
-		"stock":
-			if Book.GOODS.has(arg):
-				for group_name in Book.SHELVES:
-					if arg in Book.SHELVES[group_name]:
-						shelf = group_name
-				commodity = arg
-				var producer := parts[2] if parts.size()>2 else ""
-				if not producer and modal=="recipes":
-					producer = recipes.sources.get(arg,"")
-				elif not producer and modal=="" and selected>=0:
-					producer = shown().s.sites.get(selected,{}).get("kind","")
-				allocation = shown().stock_report(commodity,producer)
-				demand_page = 0
-				modal = "stock"
-		"demand": demand_page = int(arg)
-		"crossing":
-			if sim.s.ribbon:
-				survey = Crossing.suggest(sim)
-				modal = "crossing"
-		"survey":
-			modal = ""
-			if survey.is_empty():
-				if sim.s.has("launch_tick"):
-					if sim.of_kind("yard") >= 0:
-						act("inspect/"+str(sim.of_kind("yard")))
-				else:
-					act("choose/post")
-			elif survey.has("flag"):
-				reset_tools()
-				tool="marker"
-				suggested=survey.flag
-				center=Lens.pos(suggested)
-				magnification=DEFAULT_ZOOM
-				tell("Place a flag on the gold mark to open the coast")
-			elif survey.placed:
-				act("inspect/"+str(survey.cell))
-			else:
-				act("choose/"+survey.kind)
-				suggested = survey.cell
-				center = Lens.pos(suggested)
-				magnification = DEFAULT_ZOOM
-				tell("Gold marks a suggested plot")
-		"track":
-			var target := sim.next_kind()
-			modal = ""
-			if target != "house" and sim.of_kind(target) >= 0:
-				act("inspect/" + str(sim.of_kind(target)))
-			elif not target.is_empty():
-				act("choose/" + target)
-		"buy":
-			var reason := sim.barter(arg)
-			if not reason.is_empty():
-				tell(reason)
-			else:
-				tell(Book.GOODS[arg] + " delivered to the hall")
-		"full":
-			var window := get_window()
-			window.mode = Window.MODE_WINDOWED if window.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
-		"building_info":
-			building_info=not building_info
-			if not sound.isolated:
-				sound.prefs.set_value("view","building_info",building_info)
-				if sound.prefs.save(sound.file)!=OK:tell("Building info will only change for this session")
-		"audio": modal = "audio"
-		"music","effects","captions": sound.toggle(command)
-		"listen": sound.narrator.speak("preview")
-		"volume":
-			if parts.size()==3:
-				sound.level(arg,parts[2].to_int())
-		"retry": journal.retry()
-		"quit": quit_safely()
-		"leave": shutdown()
-		"saves":
-			slot_info = {} if isolated else disk.summaries()
-			modal = "saves"
-		"save":
-			chosen_slot = arg
-			if not isolated and disk.exists(chosen_slot):
-				modal = "overwrite"
-			else:
-				act("overwrite")
-		"overwrite":
-			if store_game(chosen_slot):
-				modal = ""
-				tell("Island saved")
-		"load":
-			chosen_slot = arg
-			modal = "restore"
-		"restore": resume_game(chosen_slot)
-		"new": free_play.open(self)
-		"begin": begin_island()
+		"go":
+			release_camera()
+			center = Lens.pos(int(arg))
+		"seek":
+			var ship:=Sim.Ships.find(shown().s,int(arg))
+			if not ship:return
+			release_camera()
+			center = Shipping.pose(shown(),ship,accumulator/Sim.STEP).pos
+			hud.open("ship/"+arg)
+		"journey":
+			if sim.s.mission.is_empty():return
+			hud.close_sort("place")
+			release_camera()
+			following = true
+		"watch":
+			if close_up:
+				center = prior_center
+				magnification = prior_zoom
+				watched = -1
+			elif shown().s.sites.has(int(arg)):observe(int(arg))
+		"endroad":
+			if road_draft.size()<2:return
+			var why:=finish_road(road_draft)
+			if why:tell(why)
+		"undoroad":
+			if road_draft.size()>1:road_draft = road_draft.slice(0,-1)
+			hud.close_sort("way")
+		"dropway":drop_road()
+		"challenge":
+			if read_only() or not sim.rival:return
+			var why:String=Sim.Siege.challenge(sim)
+			if why:tell(why)
+			else:set_speed(last_speed)
+		"recover":
+			if sim.s.get("siege",{}).get("stage")=="ruins" and Sim.Siege.won(sim.s):Sim.Siege.send(sim)
+		"nextchapter":
+			if sim.s.get("campaign",{}).get("done",0)<=0:return
+			var port:int=sim.s.campaign.port
+			act("title")
+			if front:hud.open("route/%d"%mini(port+1,Sim.Lanterns.PORTS.size()-1))
+
+# Look at a building from close by, at its water if it works there.
+func observe(cell:int) -> void:
+	drop_road()
+	following = false
+	prior_center = center
+	prior_zoom = magnification
+	watched = cell
+	center = Lens.pos(cell)+Vector2(15,-13)
+	magnification = 3.2
+	var kind:String=shown().s.sites[cell].kind
+	if shown().s.sites[cell].ready and kind in ["pier","wharf","yard"]:
+		var lane: PackedVector2Array = Landscape.Life.Activity.harbour(shown())[cell]
+		center = Lens.pos(cell).lerp(lane[0]+lane[1]*(.55 if kind=="pier" else .12),0.5)+Vector2(48,-23)
 
 func end_issue() -> String:
 	return Sim.Sea.warning(sim,road_draft) if boat_road else Sim.Streets.end_issue(sim,road_draft)
@@ -1073,224 +684,142 @@ func extend_road(target:int) -> Array:
 	return Sim.Sea.extend(sim,road_draft,target) if boat_road else Sim.Streets.extend(sim,road_draft,target)
 
 func finish_road(path:Array) -> String:
-	var problem:=Sim.Sea.lay(sim,path) if boat_road else sim.lay_road(path)
-	if problem:return problem
-	modal=""
-	reset_tools()
-	selected=path.back()
+	var why:String=Sim.Sea.lay(sim,path) if boat_road else sim.lay_road(path)
+	if why:return why
+	drop_road()
 	sound.cue("place")
-	sound.narrator.speak("road")
 	return ""
 
 func road_stop(cell:int) -> int:
 	return sim.front(cell) if sim.s.sites.has(cell) else cell
 
-func road_issue(cell:int) -> String:
-	if not boat_road and not sim.road_point(cell):return "Choose a clear plot in your territory"
-	if not road_draft and not sim.s.markers.has(road_stop(cell)):
-		return "Start at your own flag · F places a flag"
-	return ""
-
+# As in Settlers II: a click leads the road on, one on a flag finishes it,
+# one on its own way shortens it and one on its end asks what to do.
 func road_click(cell:int) -> String:
-	var why:=road_issue(cell)
-	if why:return why
 	var stop:=road_stop(cell)
-	if not road_draft:
-		road_draft=[stop]
+	if stop==road_draft.back():
+		if road_draft.size()>1:hud.open("way/%d"%stop,hud.spot(stop))
 		return ""
-	if stop==road_draft.back():return finish_road(road_draft)
-	if road_draft.size()>1 and stop==road_draft[-2]:
-		act("undoroad")
+	hud.close_sort("way")
+	if stop in road_draft:
+		road_draft=road_draft.slice(0,road_draft.find(stop)+1)
 		return ""
+	if not boat_road and not sim.road_point(stop):return "No road can lead here"
 	var route:=extend_road(stop)
-	if not route and boat_road:return "Choose open water or a shore flag inside your border"
-	if not route:return "No clear route here. Undo a section or choose a different turn."
-	if sim.s.markers.has(stop):
-		return finish_road(route)
+	if not route:return "No open water leads here" if boat_road else "No way leads here"
+	if sim.s.markers.has(stop):return finish_road(route)
 	road_draft=route
-	modal="roadtip"
-	message_left=0.
 	return ""
 
-func world_click(cell: int, repeat: bool) -> void:
-	if shown().s.get("burns",{}).has(cell):
-		tell(Sim.Fire.status(shown().s,cell))
-		return
-	if read_only():
-		reset_tools()
-		selected = cell if shown().s.sites.has(cell) or shown().s.roads.has(cell) else -1
-		return
-	var reason := ""
-	match tool:
-		"build":
-			reason = sim.build(cell, kind, auto_road, facing)
-			if reason.is_empty():
-				sound.cue("place")
-				sound.narrator.speak("build")
-				tell(Book.NAMES[kind] + (" planned" if sim.connected(cell) else " planned  ·  Connect its flag with R"))
-				suggested = -1
-				chosen_plot = -1
-				if not repeat:
-					reset_tools()
-		"marker":
-			reason=sim.add_flag(cell)
-			if not reason:
-				sound.cue("place")
-				if cell==suggested and survey.get("flag")==cell and not repeat and sim.can_build(survey.cell,"yard")=="":
-					act("choose/yard")
-					suggested=survey.cell
-					center=Lens.pos(suggested)
-					tell("Choose the shipyard plot marked in gold")
-				elif not repeat:
-					reset_tools()
-					selected=cell
-		"road":
-			reason=road_click(cell)
-		"remove":
-			if sim.s.sites.has(cell):
-				if G.hall(sim.s,cell):
-					reason = "The harbour hall must stay"
-				else:
-					selected = cell
-					modal = "confirm"
-			else:
-				if sim.s.roads.has(cell):
-					selected=cell
-					modal="cut"
-				else:
-					reason="Choose a road, flag or building"
-		_:
-			reset_tools()
-			if sim.s.sites.has(cell) or sim.sections.flags.has(cell) or Sim.Sea.channel(sim.s,cell):
-				selected = cell
-			elif sim.s.roads.has(cell):
-				site_actions.open(self,cell)
-			elif Logbook.Gate.covers(sim.s,cell):
-				act("gate")
-			elif sim.s.landmarks.get(cell,{}).get("found",-1) >= 0 and sim.Landmarks.blocks(sim.s,cell):
-				act("landmark/%d" % cell)
-			elif winter and sim.landing(cell):
-				selected=cell
-				modal="landing"
-			elif sim.s.stumps.has(cell) and not sim.open_land.has(cell):
-				selected = sim.Forester.coverage(sim,[cell]).hut
-				if selected<0:
-					act("choose/forester")
-			elif sim.open_land.has(cell):
-				site_actions.open(self,cell)
-	if not reason.is_empty():
-		tell(reason)
+func world_click(cell: int) -> void:
+	if cell<0:return
+	var town=shown()
+	var s:Dictionary=town.s
+	var near:=hud.spot(cell)
+	if road_draft:
+		var why:=road_click(cell)
+		if why:tell(why)
+	elif s.sites.has(cell):
+		hud.open("house/%d"%cell,near)
+	elif watching:pass
+	elif s.get("burns",{}).has(cell):
+		tell(Sim.Fire.status(s,cell))
+	elif Gateway.Gate.covers(s,cell) and Gateway.Gate.found(s):
+		hud.open("place/%d"%Gateway.Gate.at(s),near)
+	elif s.landmarks.get(cell,{}).get("found",-1) >= 0 and town.Landmarks.blocks(s,cell):
+		hud.open("place/%d"%cell,near)
+	elif not hud.open("ground/%d"%cell,near):
+		hud.close_sort("ground")
+		if town.sees(cell) and not read_only():tell(obstacle(cell))
+
+# Why nothing can be done at a place.
+func obstacle(cell:int) -> String:
+	if not sim.s.land.has(cell):return ""
+	if not sim.territory.has(cell):return "This land is not yours"
+	var why:String=sim.can_build(cell,"well",false)
+	return why if why else str(sim.flag_issue(cell))
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo:
-		if modal!="" or front:
-			sequence=0
-		elif playtest_key(event):
-			return
-		if event.keycode == KEY_ESCAPE:
-			cancel(true)
-		elif event.keycode == KEY_F11:
-			act("full")
-		elif modal=="title":
-			welcome.press(self,event.keycode)
-		elif modal=="new":
-			free_play.enter(self,event.keycode)
-		elif modal=="roadtip":
-			if event.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_F]:act("endroad")
-			elif event.keycode==KEY_BACKSPACE or (event.keycode==KEY_Z and event.is_command_or_control_pressed()):act("undoroad")
-			elif event.keycode==KEY_R:act("continuepath")
-		elif modal=="catalogue":
-			match event.keycode:
-				KEY_UP,KEY_DOWN:site_actions.move(-1 if event.keycode==KEY_UP else 1)
-				KEY_PAGEUP,KEY_PAGEDOWN:site_actions.move(-4 if event.keycode==KEY_PAGEUP else 4)
-				KEY_LEFT,KEY_RIGHT:
-					act("sitesize/"+str(1+posmod(site_actions.tab-1+(-1 if event.keycode==KEY_LEFT else 1),site_actions.ceiling)))
-				KEY_F:act("plotflag")
-		elif modal=="site" and event.keycode==KEY_F:act("plotflag")
-		elif modal=="site" and event.keycode==KEY_B:act("sitesize/1")
-		elif modal=="reports" and event.keycode==KEY_Y:
-			cancel()
-		elif modal=="inquiry" and event.keycode==KEY_K:
-			cancel()
-		elif modal=="logbook" and event.keycode==KEY_V:
-			cancel()
-		elif modal=="campaign":
-			campaign.press(self,event.keycode)
-		elif modal=="census":
-			match event.keycode:
-				KEY_N: cancel()
-				KEY_LEFT,KEY_RIGHT: act("roll/"+("-1" if event.keycode==KEY_LEFT else "1"))
-				KEY_TAB: act("people/0" if census.kit else "equipment")
-		elif modal=="chart":
-			match event.keycode:
-				KEY_M: cancel()
-				KEY_Z: act("district")
-				KEY_LEFT,KEY_RIGHT: act("nextpin/"+("-1" if event.keycode==KEY_LEFT else "1"))
-				KEY_1,KEY_2,KEY_3,KEY_4: act("layer/%d" % (event.keycode-KEY_1))
-				KEY_ENTER,KEY_KP_ENTER: act("travel")
-		elif modal == "help" and event.keycode in [KEY_LEFT,KEY_RIGHT]:
-			act("topic/%d" % (topic+(-1 if event.keycode==KEY_LEFT else 1)))
-		elif modal.is_empty():
-			if hidden_ui and event.keycode in [KEY_L,KEY_C,KEY_E,KEY_M,KEY_SLASH,KEY_QUESTION,KEY_F1,KEY_R,KEY_X,KEY_B,KEY_SPACE,KEY_T,KEY_I,KEY_V,KEY_J,KEY_K,KEY_N,KEY_G]:
-				hidden_ui = false
-			key(event)
+	if event is InputEventKey:
+		if event.pressed and not event.echo:key(event)
 		return
 	if hidden_ui:
 		return
 	if event is InputEventMouseButton:
 		mouse_button(event)
 	elif event is InputEventMouseMotion:
-		if moving_map:
-			release_camera()
-			center = hud.map_position(event.position)
-		elif pressed and (dragging or event.position.distance_to(down_at) > 5.0) and modal == "":
+		if hud.drag(hud.here(event.position)):return
+		if charting:chart(event.position)
+		elif pressed and (dragging or event.position.distance_to(down_at) > 5.0) and not front:
 			dragging = true
 			release_camera()
 			pan(-event.relative / magnification)
-	elif event is InputEventMagnifyGesture and modal == "":
+	elif front:
+		return
+	elif event is InputEventMagnifyGesture:
 		zoom_at(event.factor, event.position)
-	elif event is InputEventPanGesture and modal=="catalogue":site_actions.pan(event.delta.y)
-	elif event is InputEventPanGesture and modal == "":
-		release_camera()
-		pan(event.delta * 22.0 / magnification)
+	elif event is InputEventPanGesture:
+		var pane=hud.under(hud.here(event.position))
+		if pane:pane.page.wheel(signi(roundi(event.delta.y*4)))
+		else:
+			release_camera()
+			pan(event.delta * 22.0 / magnification)
+
+func chart(point:Vector2) -> void:
+	var page=hud.page_of(charting)
+	if not page:return
+	release_camera()
+	center = page.look(hud.here(point))
 
 func mouse_button(event: InputEventMouseButton) -> void:
+	var point:=hud.here(event.position)
 	if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-		if modal=="catalogue" and event.pressed:
-			site_actions.move(-1 if event.button_index==MOUSE_BUTTON_WHEEL_UP else 1)
-		elif modal=="census" and event.pressed:
-			act("roll/"+("-1" if event.button_index==MOUSE_BUTTON_WHEEL_UP else "1"))
-		elif modal == "" and event.pressed:
-			zoom_at(1.12 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0/1.12,event.position)
+		if not event.pressed:return
+		var up:bool=event.button_index==MOUSE_BUTTON_WHEEL_UP
+		var pane=hud.under(point)
+		if pane:pane.page.wheel(-1 if up else 1)
+		elif not front:zoom_at(1.12 if up else 1.0/1.12,event.position)
 		return
-	if event.button_index == MOUSE_BUTTON_RIGHT:
-		if event.pressed:
-			if modal in ["","roadtip"] and tool=="road" and road_draft.size()>1:act("undoroad")
-			else:cancel()
+	if event.button_index not in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_RIGHT]:
 		return
-	if event.button_index not in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_MIDDLE]:
-		return
-	var current := hud.hit(event.position)
+	var current := hud.hit(point)
 	if event.pressed:
 		down_at = event.position
 		down_action = current
-		moving_map = current == "map"
+		down_right = event.button_index==MOUSE_BUTTON_RIGHT
+		var pane=hud.under(point)
+		down_key = pane.key if pane else ""
 		pressed = current.is_empty() or event.button_index == MOUSE_BUTTON_MIDDLE
 		dragging = false
-		if moving_map:
-			release_camera()
-			center = hud.map_position(event.position)
-	else:
-		if not dragging and not moving_map and event.button_index == MOUSE_BUTTON_LEFT and current == down_action:
-			if current != "":
-				if current != "block":
+		if event.button_index==MOUSE_BUTTON_LEFT:
+			hud.grab(point)
+			if current==".look":
+				charting = down_key
+				chart(event.position)
+		return
+	if hud.held:hud.drop()
+	elif not dragging and not charting and current == down_action:
+		if event.button_index==MOUSE_BUTTON_RIGHT:dismiss()
+		elif event.button_index==MOUSE_BUTTON_LEFT:
+			if current:
+				if current not in ["block","frame"]:
 					sound.cue("touch")
-				act(current)
-			elif pressed and modal == "" and not hail(event.position):
-				world_click(pick(event.position), event.shift_pressed)
-		pressed = false
-		dragging = false
-		moving_map = false
+					act(current,down_key)
+			elif pressed and not front and not hud.halted():
+				var ship:=-1 if road_draft else ship_at(event.position)
+				if ship>=0:hud.open("ship/%d"%ship,point)
+				else:world_click(pick(event.position))
+	pressed = false
+	dragging = false
+	charting = ""
+
+# A right click closes the window under it, or takes back a step.
+func dismiss() -> void:
+	if down_key:
+		var pane=hud.find(down_key)
+		if pane and not pane.page.halts():hud.close(down_key)
+	elif road_draft.size()>1:act("undoroad")
+	elif road_draft:drop_road()
 
 func playtest_key(event:InputEventKey) -> bool:
 	var code:=event.keycode
@@ -1300,7 +829,7 @@ func playtest_key(event:InputEventKey) -> bool:
 		if event.physical_keycode in range(KEY_1,KEY_6+1):code=event.physical_keycode
 		if winter and code in range(KEY_1,KEY_6+1):
 			set_speed(1+code-KEY_1)
-			tell("Clock  ·  %d×"%speed)
+			tell("Clock %d×"%speed)
 			return true
 		return false
 	if event.is_command_or_control_pressed():
@@ -1311,7 +840,6 @@ func playtest_key(event:InputEventKey) -> bool:
 		shown().revealed=reveal
 		tell("Fog lifted" if reveal else "Fog restored")
 		return true
-	# W begins the playtest sequence. Outside that sequence I toggles labels.
 	var now:=Time.get_ticks_msec()
 	if now>expires or code!=PASSPHRASE[sequence]:sequence=0
 	if code!=PASSPHRASE[sequence]:return false
@@ -1320,55 +848,50 @@ func playtest_key(event:InputEventKey) -> bool:
 	if sequence==PASSPHRASE.size():
 		winter=true
 		sequence=0
-		tell("Winter  ·  F7 for fog  ·  Option + 1–6 for speed")
+		tell("Winter. F7 for fog, Option + 1–6 for speed")
 	return true
 
 func key(event: InputEventKey) -> void:
-	if tool=="road" and road_draft.size()>1:
-		if event.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_F]:
-			act("endroad")
+	var code:=event.keycode
+	var command:=event.is_command_or_control_pressed()
+	match code:
+		KEY_F11:
+			act("full")
 			return
-		if event.keycode==KEY_BACKSPACE or (event.keycode==KEY_Z and event.is_command_or_control_pressed()):
-			act("undoroad")
+		KEY_F12:
+			if not hud.halted():act("toggle/options")
 			return
-	if event.keycode == KEY_F5 or (event.keycode == KEY_S and event.is_command_or_control_pressed()):
-		if store_game("auto"):
-			tell("Island saved")
-		else:
-			tell(save_issue)
+	var pane=hud.top()
+	if pane and pane.page.has_method("press") and pane.page.press(code):return
+	if code==KEY_ESCAPE:
+		cancel()
 		return
-	match event.keycode:
-		KEY_P,KEY_PAUSE: act("pause")
-		KEY_SPACE: act("plots")
-		KEY_Q:act("turnview/left" if event.shift_pressed else "turnview/right")
-		KEY_ENTER,KEY_KP_ENTER:
-			if tool=="build" and chosen_plot>=0:world_click(chosen_plot,event.shift_pressed)
-		KEY_B: act("palette")
+	if front:
+		sequence=0
+		if not pane:hud.front.press(self,code)
+		return
+	if hud.halted() or playtest_key(event):return
+	if code==KEY_F2 or code==KEY_S and command:
+		act("open/saves/save")
+		return
+	if command:return
+	match code:
+		KEY_SPACE:act("sites")
+		KEY_M:act("toggle/menu")
+		KEY_L:act("toggle/map")
+		KEY_N:act("toggle/mail")
+		KEY_I:act("toggle/stock")
+		KEY_C:act("names")
+		KEY_H,KEY_HOME:act("home")
+		KEY_P,KEY_PAUSE:act("pause")
 		KEY_R:
-			if tool=="build":act("rotate/back" if event.shift_pressed else "rotate")
-			elif sim.s.markers.has(selected):act("extend")
-			else:act("road")
-		KEY_F: act("marker")
-		KEY_X: act("remove")
-		KEY_T: act("traffic")
-		KEY_I: act("building_info")
-		KEY_C: act("charter")
-		KEY_V: act("logbook")
-		KEY_N: act("census")
-		KEY_J: act("workforce")
-		KEY_O: act("priorities")
-		KEY_G: act("statistics")
-		KEY_K: act("inquiry")
-		KEY_M: act("chart")
-		KEY_E: act("council")
-		KEY_Y: act("reports")
-		KEY_L: act("ledger")
-		KEY_H, KEY_HOME: act("home")
-		KEY_EQUAL, KEY_PLUS, KEY_KP_ADD: act("zoomin")
-		KEY_MINUS, KEY_KP_SUBTRACT: act("zoomout")
-		KEY_SLASH, KEY_QUESTION, KEY_F1: act("help")
+			if hud.has_sort("ground"):act(".turn/%d"%(-1 if event.shift_pressed else 1),hud.key_of("ground"))
+		KEY_Q:act("turn/%d"%(-1 if event.shift_pressed else 1))
+		KEY_BACKSPACE:
+			if road_draft.size()>1:act("undoroad")
+		KEY_EQUAL,KEY_PLUS,KEY_KP_ADD:act("zoom/in")
+		KEY_MINUS,KEY_KP_SUBTRACT:act("zoom/out")
 		KEY_F10:
 			hidden_ui = not hidden_ui
 			pressed = false
 			dragging = false
-			moving_map = false

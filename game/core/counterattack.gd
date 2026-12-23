@@ -40,7 +40,7 @@ static func march(town,camp:int) -> bool:
 		var route:=Party.route(s,post,camp)
 		if not route or route.size()>Party.MAX_WALK+1 or town.Roadworks.crosses(town.closing,route):continue
 		s.raid={"post":post,"camp":camp,"route":route,"grades":Party.Waytimes.profile(s,route),"stage":"back","elapsed":0,"health":HEALTH[0]}
-		town.notice("Watch",post,"%s is marching on your %s" % [Atlas.NAMES[s.landmarks[camp].id],Book.NAMES[s.sites[post].kind]])
+		town.notice("Watch",post,"%s is marching on your %s." % [Atlas.NAMES[s.landmarks[camp].id],Book.NAMES[s.sites[post].kind].to_lower()])
 		return true
 	return false
 
@@ -74,7 +74,7 @@ static func capture(town,post:int,camp:int) -> bool:
 			retreat(g,road,road.size()-1-g.position)
 	if s.get("raid",{}).get("post")==post:s.erase("raid")
 	town.reindex()
-	town.notice("Watch",post,"%s took your %s · Border lost" % [Atlas.NAMES[s.landmarks[camp].id],Book.NAMES[b.kind]],"defeat")
+	town.notice("Watch",post,"%s has taken your %s." % [Atlas.NAMES[s.landmarks[camp].id],Book.NAMES[b.kind].to_lower()],"defeat")
 	town.forfeit(held)
 	town.clear_ruins()
 	return true
@@ -84,7 +84,7 @@ static func release(town,post:int) -> void:
 	town.receive(b,b.seized)
 	b.erase("seized")
 	b.erase("captor")
-	town.notice("Watch",post,Book.NAMES[b.kind]+" returned to your control")
+	town.notice("Watch",post,"The %s is yours again."%Book.NAMES[b.kind].to_lower())
 
 # Resolve ownership before the expedition checks in. A winning column
 # can occupy its own gate. A losing one must walk home over the road.
@@ -155,10 +155,9 @@ static func fight(town,r:Dictionary) -> void:
 	var s:Dictionary=town.s
 	if r.elapsed<Party.Duel.TICKS:return
 	var left:=outcome(s,r)
-	var name:String=Watch.full_name(s,s.guards[r.guard])
 	if not left:
 		Party.Annals.count(s,"beaten")
-		town.notice("Watch",r.post,"%s held the gate against %s"%[name,Atlas.NAMES[s.landmarks[r.camp].id]])
+		town.notice("Watch",r.post,"%s was beaten back."%Atlas.NAMES[s.landmarks[r.camp].id])
 		over(s)
 		return
 	# Nobody dies. Whoever is beaten walks home and the next one comes out.

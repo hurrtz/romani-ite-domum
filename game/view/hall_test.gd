@@ -33,8 +33,9 @@ func run() -> void:
 			var sky:=bounds.position+Vector2(3,3)
 			assert(not Pen.hall_at(i,side,sky))
 			click(game.world.to_global(tower))
-			assert(game.selected==G.HOME)
-			game.reset_tools()
+			assert(game.hud.has("house/%d"%G.HOME))
+			game.hud.close_all()
+			game.drop_tools()
 		game.center=Vector2(0,-54)
 		game.magnification=3.2
 		game.hidden_ui=true

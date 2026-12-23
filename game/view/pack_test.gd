@@ -1,7 +1,6 @@
 extends "../tests/play_scene.gd"
 
 const Pack = preload("pack.gd")
-const Citizen=preload("../interface/citizen.gd")
 const Life = preload("life.gd")
 
 func run() -> void:
@@ -67,7 +66,6 @@ func run() -> void:
 			var offset: Vector2=care.offset
 			var rig: Dictionary=care.rig
 			assert((foot-offset).is_equal_approx(Life.Errands.locate(sim.s,animal,0.)))
-			assert(Citizen.task(sim,person)=="Tending the donkey")
 			assert(rig.frame>=16 and rig.frame<24)
 			for full in [Vector2(28,6),Vector2(28,-6),Vector2(28,8),Vector2(-28,8),Vector2(-28,6),Vector2(-28,-6)]:
 				var side: Vector2=full*Pack.Pen.Frames.SMALL

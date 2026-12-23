@@ -64,8 +64,6 @@ static func work(town, cell: int, b: Dictionary) -> void:
 	b.output+=1
 	b.sale.pair=false
 	town.receive(b,goods)
-	if b.output==1:
-		town.notify("First exchange   ·   "+Book.label(goods),"trade")
 
 static func status(town, cell: int, b: Dictionary) -> String:
 	if b.sale.pair:

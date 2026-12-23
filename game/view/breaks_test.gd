@@ -1,7 +1,6 @@
 extends "../tests/play_scene.gd"
 
 const Rest = preload("breaks.gd")
-const Citizen = preload("../interface/citizen.gd")
 const Shift = preload("../tests/shift.gd")
 
 func run() -> void:
@@ -30,7 +29,6 @@ func run() -> void:
 			var action := floori(float(pose)/Rest.FRAMES)
 			if pose%Rest.FRAMES!=8 or found.has(action):
 				continue
-			assert(Citizen.task(sim,p)==Rest.ACTIONS[action])
 			found[action] = true
 			await frame("rest%d-%d"%[n,action])
 			for phase in ["out","carry","post","back","idle"]:

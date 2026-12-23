@@ -19,7 +19,6 @@ func run() -> void:
 			game.replace_game(sim,G.pos(cell)+Vector2(0,-38),3.2)
 			game.set_speed(0)
 			game.hidden_ui=true
-			game.selected=cell
 			var key:="%s-%s"%[nation,i]
 			for tick in 110:
 				if tick==29:
@@ -44,7 +43,7 @@ func run() -> void:
 				if b.output>0:break
 			assert(b.output==1 and not sim.producing(cell))
 			assert(is_equal_approx(last,Pen.MILL_TURN) and last==Pen.mill_angle(sim,cell,.93))
-			game.reset_tools()
+			game.drop_tools()
 			if i==nation:
 				await frame(key+"-empty")
 				await restore_shot(key+"-empty",key+"-again")

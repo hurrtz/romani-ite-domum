@@ -47,20 +47,20 @@ func run() -> void:
 	await frame("before")
 	var life=game.world.life
 	assert(life.yard<0)
-	game.world_click(site,false)
+	game.world_click(site)
 	await frame("selected")
 	assert(game.center==original and game.magnification==game.DEFAULT_ZOOM)
 	assert(life.yard==site and life.focus<0 and not game.close_up)
 	game.hidden_ui=true
 	await frame("hidden")
-	assert(life.yard<0 and game.selected==site)
+	assert(life.yard<0 and game.hud.has("house/%d"%site))
 	game.hidden_ui=false
-	game.act("watch")
+	game.act("watch/%d"%site)
 	await frame("watch")
 	assert(life.yard<0 and life.focus==site)
 	game.act("watch")
 	assert(game.center==original)
-	game.reset_tools()
+	game.hud.close_all()
 	await frame("after")
 	assert(life.yard<0 and life.focus<0)
 	if album and DisplayServer.get_name()!="headless":

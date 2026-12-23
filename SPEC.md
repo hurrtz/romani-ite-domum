@@ -7,12 +7,12 @@ A private, offline island settlement game for macOS. Grow a coastal hamlet by la
 - Direct the settlement by placing buildings, connecting roads and changing priorities. Hall carriers take the roads. Residents staff the workshops. Flags collect deliveries for the next stretch.
 - Every consignment has an origin, a destination and a visible journey. A stalled workshop should tell you what it needs.
 - Campaign opens in a working village. Free play opens with just the Harbour Hall. Extend its timber and food supply, trade with visiting ships, and restore the island light. Keep building after the light is lit.
-- Make the island interesting to watch when the player puts the mouse down. Keep logistics tools optional and the landscape readable.
+- Make the island interesting to watch when the player puts the mouse down. Keep the screen as empty as in Settlers II and the landscape readable.
 - Use original art, world layout, audio, interface and scenarios. No external game files, account or network are needed for play.
 
 ## People and time
 
-**Decision · 2026-12-20.** Keep one ordinary clock. At 1× a game second takes three real seconds, matching the owner's Option+2 playtest in 0.24.0. This puts a carrier on a level unimproved road at about 66 pixels per second at default zoom. Keep delivery, production and demand in step. Pause leaves planning available. Optional playtest multipliers affect both shores equally. All island motion, production, daylight and competition follow that same clock. Controls, music and captions stay responsive at every speed.
+**Decision · 2026-12-20.** Keep one ordinary clock. At 1× a game second takes three real seconds, matching the owner's Option+2 playtest in 0.24.0. This puts a carrier on a level unimproved road at about 66 pixels per second at default zoom. Keep delivery, production and demand in step. Pause leaves planning available. Optional playtest multipliers affect both shores equally. All island motion, production, daylight and competition follow that same clock. Controls and music stay responsive at every speed.
 
 **Decision · 2026-12-18.** A resident has one home and at most one assignment. A trade lasts for the active job. A small home contributes four people, a medium home ten and a large home twenty. Fill the household on completion. Send real people along the road from home to each job and home again when released. An available resident walks to the Hall to collect the required tool. Keep the same specialist while the work continues. On release, walk back to a Hall to return the equipment before walking home. Carriers and water drawers can work without a tool.
 
@@ -96,9 +96,9 @@ Each flag holds eight goods. Set them down before the next crew collects them. K
 - Make expansion depend on garrison strength. A completed building alone cannot claim land. Larger strongholds house more people and claim a larger area.
 - **Decision · 2026-12-20.** Battle draws on every nearby connected garrison with a walkable approach. Choose the size and individual soldiers, even the last defender. An empty post is exposed until reinforced. An attacked community can march a soldier through its gate or strike it with a catapult. A successful takeover costs the owner control, supplies, sight and the land that post secured. Defeat or persuade the occupier to regain the post. Staffed forts and citadels can build a stone-throwing engine. Friendly games still require one sentry. A discovered cache requires only an ordinary carrier walking from the founding Hall and back.
 - Reveal treasures and neighbours through expansion. Choose between persuasion and a contest for a settlement. Either route can bring new supplies and permanent advantages. A victory advances each participant. A 45-second drill spends a single coin to promote one guard from each eligible rank present. Let the player send an experienced guard to a new frontier without abandoning the old one.
-- Preserve the peaceful charter, the economic race, the crossing, local saves and camera controls. Let the player control captions, effects and music independently.
+- Preserve the peaceful charter, the economic race, the crossing, local saves and camera controls. Let the player control effects and music independently.
 
-**Decision · 2026-12-19.** Add the Torc Kindred as a fifth playable community, drawing on the Iron Age Celtic peoples who lived alongside Rome. Give them round houses with conical thatched roofs and their own specialties, neighbour village, relic and civic works. Keep standing stones to their Hall's ring and their stone circle, not on every building. Where their own art is not ready yet, show Aurelia's in its place.
+**Decision · 2026-12-19.** Add the Torc Kindred as a fifth playable community, drawing on the Iron Age Celtic peoples who lived alongside Rome. Give them round houses with conical thatched roofs and their own specialties, neighbour village, relic, fair and civic works. Keep standing stones to their Hall's ring and their stone circle, not on every building. Where their own art is not ready yet, show Aurelia's in its place.
 
 ## Life after unification
 
@@ -155,7 +155,7 @@ Start at an island menu with a campaign and configurable free play. Offer a choi
 
 **Decision · 2026-12-18.** Trade goods directly. Remove the shell balance and its rewards, icons and prices. Ships, contracts and the trading house list the cargo and the actual goods that come back. A missing supply can be obtained at the Hall in exchange for free stock. Let the exchange handle surplus in pairs above a chosen reserve. Existing reservations take precedence. **Decision · 2026-12-20.** Widen and pave whole sections only through sustained use. No stone is charged and no manual paving command is offered. Minted coins still serve military training.
 
-**Decision · 2026-12-23** (owner). Paper, ink, printing, bookbinding, sea charts, compasses, dyeing, tailoring and pennants are not Roman trades of a frontier settlement and Settlers II has none of them. They leave the game, and with them the island fairs they supplied, copper and the pastry shop, which nothing else needs. Saves from before cannot be opened.
+For a longer game, connect more local businesses to the five communities. Make printed books, dyed cloth and navigation instruments from local resources. Give these trades a purpose at a fair the neighbours can attend. Leave the existing charter, race, voyage and five campaign goals intact. Keep this optional economy playable without purchases.
 
 ## Domain ownership
 

@@ -51,14 +51,12 @@ static func sample(town,lane:Dictionary,active:bool) -> void:
 	if not widen and not pave:return
 	var s:Dictionary=town.s
 	var changed:=false
-	var first:bool=s.fortified.is_empty()
 	for i in range(1,lane.line.size()):
 		var key:=G.edge(lane.line[i-1],lane.line[i])
 		if not s.fortified.has(key):
 			s.fortified[key]=true
 			changed=true
 		s.wear.erase(key)
-	if first and changed:town.notify("Busy trail widened  ·  Donkeys can join","mule")
 	if pave:
 		if G.pave(s.paving,lane.line):changed=true
 	if changed:

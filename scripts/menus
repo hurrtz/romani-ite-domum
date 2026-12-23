@@ -1,91 +1,14 @@
-#!/usr/bin/env node
-// Render selected frames from the real interface scenarios, including
-// the saves and error examples staged by game/tests/menu_gallery.gd.
-const fs=require('node:fs')
-const path=require('node:path')
-const {execFile,execFileSync}=require('node:child_process')
-const {promisify}=require('node:util')
-const {createHash}=require('node:crypto')
-const assert=require('node:assert/strict')
-process.chdir(path.join(__dirname,'..'))
-const read=file=>fs.readFileSync(file,'utf8')
-const rows=[], cases=new Map(), rendered=new Set()
-let group=''
-for(const entry of read('scripts/menu-pages.txt').trim().split('\n')){
-  if(!entry.includes(' ')){group=entry;continue}
-  const [,name,tag,label]=entry.match(/^([a-z_]+)-([\w-]+) (.+)$/)
-  if(!cases.has(name))cases.set(name,[])
-  cases.get(name).push(tag)
-  rows.push([group,label,name+'-'+tag+'.webp'])
-}
-
-async function capture(work,name,tags){
-  const scene=name==='extra'?'tests/menu_gallery':'interface/'+name+'_test'
-  const sections={extra:['build-'],handbook:['page'],shelves:['hall-','ledger-']}
-  const script=path.join(work,name+'.gd'), log=path.join(work,name+'.log')
-  fs.writeFileSync(script,`extends "res://${scene}.gd"
-
-const GALLERY_TAGS := ${JSON.stringify(tags)}
-func frame(label:String) -> void:
-	await super.frame(label)
-	for prefix in ${JSON.stringify(sections[name]||[])}:
-		if label.begins_with(prefix):assert(label in GALLERY_TAGS,label+" is missing from the gallery")
-	if not label in GALLERY_TAGS:return
-	await RenderingServer.frame_post_draw
-	var filename:=OS.get_cmdline_user_args()[0].path_join("${name}-"+label+".webp")
-	var screenshot:=root.get_texture().get_image()
-	assert(screenshot.get_size()==Vector2i(1440,900))
-	assert(screenshot.save_webp(filename,true,.965)==OK)
-	if game.modal:print("SCREEN ",game.modal)
-`)
-  await promisify(execFile)('open',['-gj','-n','-W',path.resolve('.tools/Godot.app'),
-    '--args','--path',path.resolve('game'),'--position','-4100,-3400','--log-file',log,
-    '--audio-driver','Dummy','--resolution','1440x900','--quit-after','1500',
-    '--script',script,'--',work,'--sandbox'])
-  const report=read(log)
-  assert(/^PASS /m.test(report)&&!/(ERROR:|WARNING:)/.test(report),name+'\n'+report)
-  for(const tag of tags)assert(fs.existsSync(path.join(work,name+'-'+tag+'.webp')),name+' missing '+tag)
-  for(const [,menu] of report.matchAll(/^SCREEN (\w+)/gm))rendered.add(menu)
-  console.log('Captured',name,tags.length)
-}
-
-function publish(work){
-  const panel=read('game/interface/pages.gd').split('match game.modal:')[1].split('func menu()')[0]
-  const expected=new Set(['title'])
-  for(const [,choices] of panel.matchAll(/^\t\t("[^:]+"):/gm)){
-    for(const [,menu] of choices.matchAll(/"(\w+)"/g))expected.add(menu)
-  }
-  assert.deepEqual(rendered,expected,'Missing or unexpected modal screens')
-  const seen=new Map()
-  for(const [section,label,file] of rows){
-    const data=fs.readFileSync(path.join(work,file))
-    const hash=createHash('sha256').update(data).digest('hex')
-    if(seen.has(hash)){
-      seen.get(hash)[1]+=' · '+label
-    }else seen.set(hash,[section,label,'screens/'+file])
-  }
-  const gallery=[...seen.values()]
-  const html=read('scripts/menus.html').replace('SCREEN_LIST',JSON.stringify(gallery))
-    .replace('BUILD_ID',execFileSync('git',['rev-parse','--short','HEAD'],{encoding:'utf8'}).trim())
-  const out='logs/Menus'
-  fs.mkdirSync(out+'/screens',{recursive:true})
-  for(const [,,url] of gallery)fs.renameSync(path.join(work,path.basename(url)),path.join(out,url))
-  fs.writeFileSync(path.join(work,'index.html'),html)
-  fs.renameSync(path.join(work,'index.html'),out+'/index.html')
-  console.log('PASS',expected.size,'menu types,',gallery.length,'distinct screenshots in',path.resolve(out,'index.html'))
-}
-
-async function main(){
-  execFileSync('scripts/import',{stdio:'inherit'})
-  const work=fs.mkdtempSync(path.resolve('logs','.menus-'))
-  const queue=cases.entries()
-  async function worker(){
-    for(const [name,tags] of queue)await capture(work,name,tags)
-  }
-  try{
-    const results=await Promise.allSettled([worker(),worker()])
-    for(const result of results)if(result.status==='rejected')throw result.reason
-    publish(work)
-  }finally{fs.rmSync(work,{recursive:true,force:true})}
-}
-main().catch(error=>{console.error(error);process.exitCode=1})
+#!/bin/zsh
+# Take a picture of every window. This opens a game window on the Mac.
+set -eu
+cd "$(dirname "$0")/.."
+scripts/import
+album="$PWD/logs/Menus"
+mkdir -p "$album"
+scripts/engine --audio-driver Dummy --resolution 1440x900 --quit-after 1500 \
+    --script res://tests/windows_album.gd -- --album="$album" > "$album/output.log" 2>&1 || { tail -30 "$album/output.log"; exit 1; }
+if grep -Eq 'ERROR:|WARNING:|Assertion failed' "$album/output.log" || ! grep -q '^PASS ' "$album/output.log"; then
+    tail -30 "$album/output.log"
+    exit 1
+fi
+echo "PASS pictures in $album"

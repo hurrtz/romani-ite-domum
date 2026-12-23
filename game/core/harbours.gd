@@ -495,7 +495,7 @@ static func found(town,cell:int,ship:Dictionary) -> String:
 	s.roads[flag]=true
 	s.markers[flag]=true
 	town.reindex()
-	town.notice("Town",cell,"A new colony has been founded","done")
+	town.notice("Town",cell,"A new colony has been founded.","done")
 	return ""
 
 # The builders of a colony stay in the harbour they have built.

@@ -90,7 +90,7 @@ static func status(b: Dictionary) -> String:
 	if b.has("crew") and not ready(b):
 		var n:=count(b)
 		var total: int=b.crew.size()
-		return "Surveyor on the way" if total==1 and not b.ready else "Crew arriving  ·  %d / %d here"%[n,total]
+		return "Surveyor on the way" if total==1 and not b.ready else "Workers on the way, %d of %d are here"%[n,total]
 	return ""
 
 static func offer(town, pool, cell: int, b: Dictionary) -> bool:

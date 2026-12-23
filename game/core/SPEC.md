@@ -17,7 +17,7 @@
 - **Decision · 2026-12-20.** In Free Play, all six terrain faces must allow a foundation. Water excludes flags too. Six mountain triangles take any mine, with no survey. A mountain fringe, a boulder or a fire on an adjoining edge leaves only a flag. A tree or a sapling on that edge leaves room for a small building. A shoulder of steep terrain can reduce even a level footprint. Keep buildings two steps away from a new large centre and leave three contiguous spaces clear for its wings. The road can reach the front. Check both players in a Free Play race the same way.
 - Each building requires a small, medium, large or special foundation. Allow smaller buildings anywhere a larger foundation fits. **Decision · 2026-12-22** (owner). Every building Settlers II knows [costs](catalog.gd) what it does there, in planks and stone; nothing is built from logs or for free. Our own gatherers cost two planks like a Settlers II hut. The usable size follows the Settlers II rules (2026-12-21): no building beside another, at most medium within two points of one, small beside a tree and on steep second-ring ground, a flag only beside granite, fire or water. Sizes follow Settlers II (2026-12-21): huts such as the woodcutters, forester, stonecutters, fishing hut, well, barracks, guardhouse and lookout tower fit a small plot; workshops, gardens, salt pans and the watchtower need medium; the fortress, farms, stables and kiln require Large. The Harbour Hall and civic landmarks take Special ground. Large and special ground keeps the points behind the flag clear for the wings. Preserve existing structures when neighbours change.
 - A build order can wait for supplies. Automatic connections are optional. When clearing a road disconnects a building, leave it in place and let the player reconnect it.
-- Any building may stand wherever its size fits (Settlers II, 2026-12-21). A gatherer far from its resource simply finds nothing to do; the apiary needs trees and the gold wash granite within three points to work. Place an iron, coal, gold or granite mine on any mountain point (Settlers II). Mountain points hold 0 to 15 units of ore; a shift takes each unit from the nearest point within two that holds the mine's ore. The mine panel shows the ore left in reach. When none is left the mine idles and its miner stays, as in Settlers II. Only the trading quay needs coastal ground. The shipyard works with a coast within eight points of its flag, the sand pit and salt pans within seven. The quay and light are unique. Three fulfilled orders unlock the light.
+- Any building may stand wherever its size fits (Settlers II, 2026-12-21). A gatherer far from its resource simply finds nothing to do; the apiary needs trees and the gold wash granite within three points to work. Place an iron, coal, gold, granite or copper mine on any mountain point (Settlers II). Mountain points hold 0 to 15 units of ore; a shift takes each unit from the nearest point within two that holds the mine's ore. The mine panel shows the ore left in reach. When none is left the mine idles and its miner stays, as in Settlers II. Only the trading quay needs coastal ground. The shipyard works with a coast within eight points of its flag, the sand pit and salt pans within seven. The quay and light are unique. Three fulfilled orders unlock the light.
 - `catalog.gd` owns all costs, recipes, barter offers and labels. The forester and woodcutters need no materials. A walkable plot of land is enough to restart timber production.
 
 ## Housing
@@ -127,7 +127,7 @@ The [catalog](catalog.gd) owns recipes, barter terms, quantities and durations. 
 | Stables | Grain and water raise a donkey, as in Settlers II. When a reinforced section needs one, take a free mule from the Hall. A mule assigned to a section leaves trade stock. |
 | Hunter’s hut | Pick a random unclaimed animal within nineteen points, reachable in fifty. Stalk it, shoot from four points away, walk to the kill and gut it. Any animal gives one cut of meat, as in Settlers II, and one hide. Deliver them at the hut, where a carrier collects them for households, the tannery or the Hall. The animal is gone. |
 | Apiary | Work near trees. Honey and ale at the inn give workshops 20% faster production for 45 seconds. Honey, bread and fish make provisions at the smokehouse. |
-| Kiln and mines | The kiln burns logs into coal. Iron, coal, gold and granite each have a mine, which needs its ore within two points of its mountain site. **Decision · 2026-12-22** (owner: as close to Settlers II as possible). One trade, the miner, works the four mines of Settlers II with a pick. The kiln and the gold wash stay beside the mines as a second way to coal and gold. **Decision · 2026-12-22.** As in Settlers II, every mine takes fish, meat or bread, keeps up to two of each and eats one of whatever it holds most of. The foundry combines ore and coal into iron, which the toolsmith pairs with planks. |
+| Kiln and mines | The kiln burns logs into coal. Iron, coal, gold, granite and copper each have a mine, which needs its ore within two points of its mountain site. **Decision · 2026-12-22** (owner: as close to Settlers II as possible). One trade, the miner, works the four mines of Settlers II with a pick. Copper is ours and keeps its own miner. The kiln and the gold wash stay beside the mines as a second way to coal and gold. **Decision · 2026-12-22.** As in Settlers II, every mine takes fish, meat or bread, keeps up to two of each and eats one of whatever it holds most of. The foundry combines ore and coal into iron, which the toolsmith pairs with planks. |
 | Gold wash | Work near rock with fish and water. The mint strikes one coin from one gold and one coal. Coins promote guards. |
 | Pottery | Cut blocks of clay in a pit on any meadow. The potter fires them with charcoal. |
 | Dairy | Supply grain and water to cows. The creamery cures milk with salt, gathered in coastal salt pans. |
@@ -170,10 +170,10 @@ These are the Settlers II buildings (2026-12-21), under their Settlers II names 
 | Aurelia | Grand Cistern | Well, brewery, mill, pottery |
 | Aurelia | Bronze Forum | Shield maker, swordsmith, armourer, foundry |
 | Saffron League | Court of the Sun | Gold washer, mint, smithy, tannery |
-| Saffron League | Indigo Palace | Weaver, saddler, bootmaker |
+| Saffron League | Indigo Palace | Weaver, dyer, tailor, pennant maker |
 | Fjord Clans | Hall of Tides | Fishery, butcher, salt pan, smokehouse |
 | Fjord Clans | Keel House | Sawmill, bowyer, cabinet shop, tool joinery |
-| Jade Rivers | Sky Archive | Pottery, glassworks, cabinet shop, ironmonger |
+| Jade Rivers | Sky Archive | Paper mill, printer, bindery, chartroom |
 | Jade Rivers | Jade Granaries | Farm, mill, bakery, kitchen |
 | Torc Kindred | Stone circle | Stonecutter, cattle farm, sheepfold, dairy |
 | Torc Kindred | Sacred grove | Brewery, apiary, hunter, forester |
@@ -253,9 +253,30 @@ The letter's requests are optional. Every chapter has a permanent record of comp
 
 Start each chapter on its own chart with fixed opening conditions. Later districts may include workshops, staffed streets and supplies at the start. Give no production or journey credit for them. The story is separate from the local charter. A solved chapter stays playable. A victory in battle and an accepted offer both qualify as a welcome.
 
+## The island fair
+
+**Decision · 2026-12-17.** Keep the fairs optional. Each one uses materials made in nearby trades. A town can prepare its own and its three neighbours' fairs with its starting inventory, local production and exchanges with neighbours. The original chapters and race have the same finish conditions.
+
+- Water a reed bed and pulp its reeds with water at a paper mill. Grind coal with oil for ink. Print two sheets with a pot of ink to make three prints. Bind two prints in leather to make two books.
+- Water madder and combine its roots with cloth and salt in the dye house. A tailor can make two outfits with dyed cloth and wool. A signal loft can make two pennants with dyed cloth and fittings.
+- Supply ale for copper mining and coal for smelting. Fit two compasses with copper, iron and glass. Draw three sea charts with a compass, paper and ink.
+- Send fruit, honey and flour to a pastry shop for three apple tarts. Like the other workshops it needs its own specialist and a connected entrance.
+
+Build a pavilion to host one event at a time. Your own community is ready to attend. For another, discover its village, bring it into the union by treaty or victory, then complete a return trip for trade or friendly games. Keep a road to a staffed post within reach of the village. Let the player change plans until the guests set off or the local fair opens. Preserve their way home until the last guest returns.
+
+| Gathering | Supplies used on opening | Permanent benefit on first completion |
+| --- | --- | --- |
+| Guild Fair | 3 books, 2 compasses, 3 tarts | 20% faster sawing, joinery and toolmaking |
+| Dyers’ Parade | 3 outfits, 2 pennants, 3 tarts | 4 more consignments at once |
+| Wayfinders’ Day | 2 charts, 3 ingots of copper, 1 pennant | 10% faster freight |
+| Lantern Nights | 3 books, 1 chart, 2 tarts | 20% faster milling, baking and cooking |
+| Feast of Fires | 2 outfits, 3 ingots of copper, 2 tarts | 20% faster smelting, tool joinery and ironmongery |
+
+Each celebration lasts 20 game seconds and brings one bar of iron to the pavilion at the finish. The benefit is unique to the settlement and survives the replacement of the pavilion. Exercise invitations, cancellation, repeat visits and awards and [all twenty combinations](../tests/unification_test.gd) from ordinary village openings.
+
 ## Field trips and sight
 
-A connected flag can send one scout or geologist at a time. Equip an idle resident with a bow or chisel at the Hall. Return the equipment there after the trip. Follow the streets to the flag. **Decision · 2026-12-22** (owner: as close to Settlers II as possible; replaces the chosen destination). A scout picks the way alone: from the flag to one random reachable point after another, each within 16 of the flag, for 80 to 99 steps, then home (`nofScout_Free.cpp`). Recall brings the scout back at once. A geologist goes to the flag itself and places up to 15 signs at random reachable points within 15 of it, digging 100 game frames at each (Settlers II). A sign shows the ore and the amount, or nothing, and fades after 8,500 game frames. Signs are information only. Recall walks him back to the flag; placed signs stay.
+A connected flag can send one scout or geologist at a time. Equip an idle resident with a bow or chisel at the Hall. Return the equipment there after the trip. Follow the streets to the flag. **Decision · 2026-12-22** (owner: as close to Settlers II as possible; replaces the chosen destination). A scout picks the way alone: from the flag to one random reachable point after another, each within 16 of the flag, for 80 to 99 steps, then home (`nofScout_Free.cpp`). Recall brings the scout back at once. A geologist goes to the flag itself and places up to 15 signs at random reachable points within 15 of it, digging 100 game frames at each (Settlers II). A sign shows iron or copper and the amount, or nothing, and fades after 8,500 game frames. Signs are information only. Recall walks him back to the flag; placed signs stay.
 
 The Hall and manned garrisons see beyond their claim. **Decision · 2026-12-22.** The distances are those of Settlers II, counted in steps: three beyond the claim of a Hall, a garrison or an allied village, twenty around a lookout tower with its scout inside, three around a travelling scout. A geologist sees two. These sources can reveal encounters. Only manned border buildings extend the Hall’s claim. Both competitors keep their own knowledge. Mist takes twelve game seconds to return to previously seen ground after the last source leaves. A playtest reveal does not record discoveries.
 ## Arms and new landings

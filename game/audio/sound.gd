@@ -1,7 +1,6 @@
 extends Node
 
 const Work = preload("work.gd")
-const Narrator = preload("narrator.gd")
 const SCORE := [
 	["Sunlit Arcades",preload("arcades.mp3"),-0.4],
 	["Indigo Tide",preload("indigo.mp3"),1.8],
@@ -21,8 +20,6 @@ const CUES := {
 }
 var music := true
 var effects := true
-var captions := true
-var narrator := Narrator.new()
 var work := Work.new()
 var levels := {"music":80, "effects":80}
 var isolated := false
@@ -40,7 +37,7 @@ func setup(sandbox: bool, mute_output := false) -> void:
 	isolated = sandbox
 	silent = mute_output
 	if not isolated and FileAccess.file_exists(file) and prefs.load(file) == OK:
-		for key in ["music","effects","captions"]:
+		for key in ["music","effects"]:
 			var enabled = prefs.get_value("sound",key,true)
 			if enabled is bool:
 				set(key,enabled)
@@ -49,9 +46,6 @@ func setup(sandbox: bool, mute_output := false) -> void:
 			if number is int:
 				levels[key] = clampi(number,10,100)
 	work.setup(self)
-	add_child(narrator)
-	narrator.silent = silent
-	narrator.configure(captions)
 	song = player(SCORE[track][1])
 	song.finished.connect(next_song)
 	night = player(NIGHT)
@@ -88,7 +82,6 @@ func select_song(index: int) -> void:
 
 func mix_frame(delta: float, wet: bool, reading: bool, dusk := 0.0) -> void:
 	var mix_speed := 20.0 * delta
-	narrator.update(delta)
 	var fade := -4.0 if reading else 0.0
 	var music_db := fade + gain("music")
 	var target: float = -15.0 + SCORE[track][2] + music_db
@@ -109,10 +102,7 @@ func cue(id: String) -> void:
 
 func shutdown() -> void:
 	silent = true
-	narrator.silent = true
-	narrator.clear()
 	for p in get_children():
-		if p==narrator:continue
 		p.stop()
 		p.stream = null
 
@@ -136,7 +126,7 @@ func level(channel: String, value: int) -> void:
 	configure()
 
 func toggle(channel: String) -> void:
-	if channel not in ["music","effects","captions"]:
+	if channel not in ["music","effects"]:
 		return
 	set(channel,not get(channel))
 	configure()
@@ -155,9 +145,8 @@ func configure() -> void:
 		night.volume_db = -80.0
 		for p in sounds.values():
 			p.stop()
-	narrator.configure(captions)
 	if not isolated:
-		for key in ["music","effects","captions"]:
+		for key in ["music","effects"]:
 			prefs.set_value("sound",key,get(key))
 		for key in levels:
 			prefs.set_value("sound",key+"_level",levels[key])

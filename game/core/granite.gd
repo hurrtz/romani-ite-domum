@@ -74,11 +74,10 @@ static func release(town,b:Dictionary,delivered:bool) -> void:
 			return q.kind=="quarry" and q.ready and G.hops(cell,face)<=Trails.REACH.quarry and town.gathering_routes(cell,"quarry"))
 		s.land[face]=""
 		town.refresh_land()
-		town.notice("Land",face,"Granite worked out  ·  The plot is clear")
 		# nobUsual::onOutOfResources, once for every quarry it leaves idle.
 		for cell in served:
 			if not town.gathering_routes(cell,"quarry"):
-				town.notice("Land",cell,"No more granite in range  ·  Build stonecutters near another outcrop")
+				town.notice("Land",cell,"No more granite in range. These stonecutters have nothing left to do.")
 
 static func times(job:Dictionary) -> Array:
 	var out:=Waytimes.seconds(job,job.trail)

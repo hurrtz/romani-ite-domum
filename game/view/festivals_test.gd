@@ -87,4 +87,4 @@ func home(result: String) -> void:
 		if game.sim.s.mission.is_empty():
 			break
 	assert(game.sim.s.mission.is_empty() and game.sim.s.report.result==result)
-	game.reset_tools()
+	game.drop_tools()

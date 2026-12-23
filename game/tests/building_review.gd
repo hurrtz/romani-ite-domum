@@ -50,8 +50,6 @@ func building(kind:String,culture:int) -> void:
 	var b:Dictionary=sim.s.sites[cell]
 	game.center=G.pos(cell)+Vector2(0,-35)
 	game.magnification=1.82 if kind!="hall" else 1.18
-	game.selected=cell
-	game.close_up=false
 	await capture(0)
 	if kind=="stall":
 		assert(sim.Surplus.list_goods(sim,cell,"hide",16)=="")

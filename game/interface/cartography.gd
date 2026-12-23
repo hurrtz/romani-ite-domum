@@ -1,7 +1,7 @@
 extends RefCounted
 
 const G = preload("../core/grid.gd")
-const Atlas = preload("../core/landmarks.gd")
+const Terrain = preload("../core/terrain.gd")
 const PIXELS := Vector2(464,272)
 # World pixels across the chart. An edge is 64 pixels on the ground,
 # so the standard coast of 17.76 edges spans about 2,270 pixels.
@@ -20,6 +20,16 @@ const REGIONS := [
 	["103e49","72b18c","b1b967","386b48","acd367","193d32","326338","8cac42"],
 	["1f385b","69c7bd","ddca9e","42604d","bbab6e","203238","38605b","87a572"]
 ]
+# Bare rock from the shadow to the light, as the landscapes have it.
+const CRAGS := [
+	["2b2f45","4b5064","6a6f7a","9b9890","d3cdbd"],
+	["26304a","44566a","5d6c7a","8f9ca3","cddad7"],
+	["4c1e24","7d3a28","b0542d","d98a4b","f5c06e"],
+	["2b2f45","4b5064","6a6f7a","9b9890","d3cdbd"],
+	["322a35","574b4d","7c6a62","ab9781","e3cda9"]
+]
+# Desert, swamp, lava and snow.
+const BARE := {Terrain.DESERT:"d9b873",Terrain.SWAMP:"47705e",Terrain.LAVA:"c8432a",Terrain.SNOW:"eef2f4"}
 const ROCKS := [Color("554950"),Color("8e7c68"),Color("e5c992"),Color("fff1bf")]
 var texture: ImageTexture
 var current_focus:=Vector2.INF
@@ -27,6 +37,7 @@ var current_seed := -1
 var current_size := -1
 var current_region := -1
 var terrain: Image
+var painted
 var features := 0
 
 static func scale_for(box: Rect2, extent:=1.) -> float:
@@ -125,6 +136,39 @@ static func coast(seed_value: int, size := 1, region := 0, focus:=Vector2.INF) -
 			image.set_pixel(x,y,color)
 	return image
 
+# Mountains and other bare ground, triangle by triangle.
+static func relief(image:Image,s:Dictionary,region:int,extent:float,focus:Vector2) -> void:
+	if not s.has("terrain"):return
+	var box:=Rect2(Vector2.ZERO,PIXELS)
+	var crag:Array=CRAGS[region].map(func(tone):return Color(tone))
+	var folds:=FastNoiseLite.new()
+	folds.noise_type=FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	folds.fractal_type=FastNoiseLite.FRACTAL_RIDGED
+	folds.fractal_octaves=2
+	folds.frequency=.075
+	for f in s.terrain.size():
+		var kind:int=s.terrain[f]
+		if kind<=Terrain.MEADOW:continue
+		var tips:Array=Terrain.corners(f)
+		var a:=pos(box,tips[0],extent,focus)
+		var b:=pos(box,tips[1],extent,focus)
+		var c:=pos(box,tips[2],extent,focus)
+		# The light falls from the upper left.
+		var lit:=0.
+		if tips.all(func(n):return s.rise.has(n)):
+			var tilt:=Vector2.ZERO
+			for tip in [[a,tips[0]],[b,tips[1]],[c,tips[2]]]:tilt+=(tip[0]-(a+b+c)/3.)*s.rise[tip[1]]
+			lit=clampf((tilt.x+tilt.y*1.6)*.02/extent,-1.,1.)
+		var low:=a.min(b).min(c).floor().max(Vector2.ZERO)
+		var high:=a.max(b).max(c).ceil().min(PIXELS-Vector2.ONE)
+		for y in range(int(low.y),int(high.y)+1):
+			for x in range(int(low.x),int(high.x)+1):
+				if not Geometry2D.point_is_inside_triangle(Vector2(x+.5,y+.5),a,b,c):continue
+				var grit:=(hash(Vector2i(x,y))&255)/255.-.5
+				if kind==Terrain.MOUNTAIN:
+					image.set_pixel(x,y,crag[clampi(roundi(1.9+lit*1.2+(folds.get_noise_2d(x+1.,y*2.+2.)-folds.get_noise_2d(x-1.,y*2.-2.))*2.6+grit*.8),0,4)])
+				else:image.set_pixel(x,y,Color(BARE[kind]).lightened(grit*.14) if grit>0. else Color(BARE[kind]).darkened(-grit*.14))
+
 static func engrave(image: Image, land: Dictionary, stumps := {}, region := 0, extent:=1.,focus:=Vector2.INF) -> void:
 	var box := Rect2(Vector2.ZERO,PIXELS)
 	var colors: Array=TREES
@@ -193,13 +237,15 @@ static func veil(image:Image,s:Dictionary,extent:float,focus:Vector2) -> void:
 func paper(on: CanvasItem, box: Rect2, s:Dictionary, focus:=Vector2.INF,reveal:=false) -> void:
 	var region:int=s.options.get("landscape",0)
 	var size:=G.Options.chart(s)
-	var replace: bool = not terrain or current_seed!=s.seed or current_size!=size or current_region!=region or current_focus!=focus
+	var replace: bool = not terrain or current_seed!=s.seed or current_size!=size or current_region!=region or current_focus!=focus or painted!=s.get("terrain")
 	if replace:
 		current_seed=s.seed
 		current_size=size
 		current_region=region
 		current_focus=focus
+		painted=s.get("terrain")
 		terrain=coast(s.seed,size,region,focus)
+		relief(terrain,s,region,focus_scale(size,region,focus),focus)
 	var signature := hash([s.land,s.stumps,s.get("sight",{}),reveal])
 	if replace or features!=signature:
 		features=signature

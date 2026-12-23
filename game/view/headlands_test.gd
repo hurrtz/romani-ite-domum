@@ -34,7 +34,8 @@ func run() -> void:
 	game.center=Chart.CENTER
 	game.magnification=.52
 	var town=game.sim
-	var atlas=game.hud.coast
+	var page=game.hud.open("map")
+	var atlas=page.paper
 	var land=game.world.surface
 	var last:Image
 	var checked:=0
@@ -49,11 +50,8 @@ func run() -> void:
 		for j in shape.size():
 			assert(land.get_shader_parameter("profile")[j]==shape[j])
 		last=atlas.terrain
-		game.act("chart")
-		await frame("chart%d"%r)
-		game.act("close")
 		for cell in town.s.land:
-			assert(game.hud.map_rect.has_point(Chart.pos(game.hud.map_rect,cell)))
+			assert(page.sheet.has_point(Chart.pos(page.sheet,cell)))
 	for r in range(1,Shores.NAMES.size()):
 		settings.landscape=r
 		for n in 3:

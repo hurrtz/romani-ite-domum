@@ -781,7 +781,9 @@ func work(cell: int) -> void:
 			Residents.settle(s,cell)
 			if b.kind in Warehouses.KINDS:Warehouses.register(s)
 			if b.kind==Harbours.KIND:reindex()
-			notice("Town",cell,Book.NAMES[b.kind] + " completed","done" if b.kind!="light" else "")
+			# Only what opens a new part of the country is worth a letter.
+			if b.kind in Warehouses.KINDS or b.kind in Book.CIVIC or b.kind=="light":
+				notice("Town",cell,"The %s is finished."%(Book.NAMES[b.kind] if b.kind in Book.CIVIC else Book.NAMES[b.kind].to_lower()),"done" if b.kind!="light" else "")
 			# Replace the scaffold entrance with this elevation’s actual
 			# sill in the street, stone pavers and outdoor walks.
 			revision += 1
@@ -819,7 +821,6 @@ func work(cell: int) -> void:
 			if b.has("next_weapon"):
 				b.weapon=b.next_weapon
 				b.erase("next_weapon")
-			notice("Watch",cell,"%s joined as a %s" % [Garrison.full_name(s,guard),Book.WEAPONS[guard.arm].to_lower()],"recruit")
 		return
 	if b.kind == "yard":
 		if not Fishery.shore(s,front(cell),Book.SHORE_WORK.yard):
@@ -856,9 +857,7 @@ func work(cell: int) -> void:
 			if b.stage == Book.STAGES.size():
 				s.launch_tick = s.tick
 				receive(b,Book.LAUNCH_CARGO)
-				notice("Town",cell,"Skylark launched  ·  "+Book.label(Book.LAUNCH_CARGO),"launch")
-			else:
-				notify("Shipyard  ·  " + Book.STAGES[b.stage].name)
+				notice("Town",cell,"The Skylark has set sail. She leaves %s behind."%Book.label(Book.LAUNCH_CARGO),"launch")
 		return
 	if b.kind == "inn":
 		if s.feast_until > s.tick or not missing(cell).is_empty():
@@ -868,14 +867,11 @@ func work(cell: int) -> void:
 			var service := menu(b)
 			consume(b,service.cargo)
 			b.progress = 0.0
-			var announce: bool = b.output==0 or service!=served()
 			s.banquet_served = b.get("banquet",false)
 			if s.banquet_served:
 				s.banquets = s.get("banquets",0)+1
 			s.feast_until = s.tick + service.seconds*HZ
 			b.output += 1
-			if announce:
-				notify("%s at the inn  ·  Workshops run %d%% faster" % [service.name,service.boost], service.name.to_lower())
 		return
 	if b.kind=="stall":
 		Surplus.work(self,cell,b)
@@ -895,7 +891,6 @@ func work(cell: int) -> void:
 			s.commissions[b.order] = s.commissions.get(b.order,0)+1
 			if not b.repeat:
 				b.order = -1
-			notify(paid.name+"  ·  "+Book.label(paid.bring),"trade")
 		return
 	if b.kind == "market":
 		if missing(cell).is_empty():
@@ -907,7 +902,6 @@ func work(cell: int) -> void:
 				b.output += 1
 				receive(b,paid.bring)
 				s.contracts += 1
-				notify(paid.name+"  ·  "+Book.label(paid.bring),"trade")
 		return
 	if b.kind == "wharf":
 		if missing(cell).is_empty():
@@ -919,7 +913,6 @@ func work(cell: int) -> void:
 				receive(b,paid.bring)
 				s.last_sailing = s.tick
 				s.orders += 1
-				notify(paid.name+"  ·  "+Book.label(paid.bring),"sailing")
 		return
 	if not Book.RECIPES.has(b.kind):
 		return

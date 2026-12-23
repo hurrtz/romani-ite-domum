@@ -21,8 +21,7 @@ func run() -> void:
 	assert(Farm.plots(sim)[barn].is_empty())
 	Shift.staff(sim,barn)
 	Shift.staff(sim,sim.of_kind("quarry"))
-	game.act("inspect/"+str(barn))
-	game.act("watch")
+	game.act("watch/"+str(barn))
 	for i in 72:
 		sim.advance()
 	await frame("watering")
@@ -52,8 +51,7 @@ func run() -> void:
 	await frame("fields")
 	var added := plot_for(sim,"fold")
 	assert(sim.build(added,"fold")=="")
-	game.act("inspect/"+str(added))
-	game.act("watch")
+	game.act("watch/"+str(added))
 	var fold: Dictionary=sim.s.sites[added]
 	assert(Shift.until(sim,func():return fold.ready and fold.progress>10.9,1850))
 	assert(sim.Assignments.ready(fold))

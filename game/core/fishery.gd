@@ -59,7 +59,7 @@ static func emptied(town,n:int) -> void:
 		var before:bool=town.footpaths.get([cell,"pier"],true)
 		town.footpaths.erase([cell,"pier"])
 		if b.ready and before and G.hops(cell,n)<=Trails.REACH.pier+1 and not reachable(town,cell):
-			town.notice("Land",cell,"No more fish in range  ·  Build a hut on another shore")
+			town.notice("Land",cell,"No more fish in range of this hut.")
 
 # A coast point within reach, for the shipyard (nofShipWright.cpp:27,57)
 # and for workshops that use the shore.

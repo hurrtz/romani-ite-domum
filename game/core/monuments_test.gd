@@ -43,7 +43,7 @@ func build(kind:String) -> void:
 		for frame in duration*sim.HZ:
 			assert(not b.ready and sim.rate(charter.shops[0])==initial[charter.shops[0]])
 			sim.work(cell)
-	assert(b.ready and not b.has("crew") and sim.status(cell).contains("active"))
+	assert(b.ready and not b.has("crew") and sim.status(cell).contains("25%"))
 	assert(valid(sim.s))
 	var loaded:=Town.new()
 	loaded.restore(bytes_to_var(var_to_bytes(sim.s)))

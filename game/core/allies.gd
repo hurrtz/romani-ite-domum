@@ -81,7 +81,7 @@ static func raise_flag(town,cell:int) -> bool:
 	s.roads[flag]=true
 	s.markers[flag]=true
 	town.reindex()
-	if not town.linked.has(flag):town.notice("Council",cell,"%s raised a flag  ·  Lay a road to it for %s"%[Atlas.NAMES[e.id],wares(e)])
+	if not town.linked.has(flag):town.notice("Council",cell,"%s has raised a flag. Lay a road to it for %s."%[Atlas.NAMES[e.id],wares(e)])
 	return true
 
 static func advance(town) -> void:
@@ -169,7 +169,6 @@ static func levy(town,cell:int,e:Dictionary) -> void:
 	town.Garrison.recruit(s,hub,[cell]+road,people(e))
 	var guard:Dictionary=s.guards.back()
 	guard.levy=e.recruits
-	town.notice("Watch",cell,"%s from %s joins your watch"%[town.Garrison.full_name(s,guard),Atlas.NAMES[e.id]],"recruit")
 
 # From the door of the main house through the yard, past the well, and
 # round the other houses to the flag.

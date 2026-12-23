@@ -29,8 +29,7 @@ func run() -> void:
 				if cell<0 and sim.can_build(candidate,kind) == "" and G.distance(candidate) < limit:
 					cell = candidate
 		assert(sim.build(cell,kind)=="",kind)
-		game.act("inspect/"+str(cell))
-		game.act("watch")
+		game.act("watch/"+str(cell))
 		var b: Dictionary = sim.s.sites[cell]
 		# Only house-sized sites on uneven ground are levelled (RttR).
 		var levelled:bool=sim.Blueprint.grading(b)
@@ -59,17 +58,17 @@ func run() -> void:
 				step += 1
 				await frame(kind+str(step))
 				if step==2:
-					game.act("hold")
+					game.act("stop/"+str(cell))
 					var frozen := Staging.plan(sim,cell,.1)
 					# The work freezes, while the crew walks home.
 					frozen.merge({"present":0,"bits":0,"full":false},true)
 					for j in 36:
 						sim.advance()
 					assert(frozen == Staging.plan(sim,cell,.8) and not b.has("crew"))
-					game.act("hold")
+					game.act("stop/"+str(cell))
 		assert(b.ready and step==4 and level==(3 if levelled else 0),kind)
 		await frame(kind+"5")
-		game.reset_tools()
+		game.drop_tools()
 	assert(levelling>0)
 	print("PASS building signs, measured rooflines, real deliveries, six jobs, %d levelled sites and frozen hoists"%levelling)
 	await finish()

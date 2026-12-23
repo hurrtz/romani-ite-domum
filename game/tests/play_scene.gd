@@ -41,7 +41,7 @@ func hit(command: String) -> void:
 	for item in game.hud.hits:
 		var point: Vector2 = item[0].get_center()
 		if item[1] == command and game.hud.hit(point) == command:
-			click(point)
+			click(point*game.hud.scale.x)
 			return
 	assert(false,"Button missing " + command)
 

@@ -77,9 +77,6 @@ var mules := {}
 var rigs := {}
 var focus := -1
 var yard := -1
-var subject := -1
-var parcel := -1
-var show_marker := false
 # Where everybody on road duty was last drawn. Fetching, carrying and
 # waiting each have their own idea of where the feet belong, so between
 # two duties that place can jump by up to half a plot. The figure sets
@@ -260,22 +257,6 @@ func draw_queue(p: Vector2, goods: Dictionary) -> void:
 		var good:String=model.s.freight[goods[i]].good
 		Freight.parcel(self,good,point)
 
-func mark_parcel() -> void:
-	if not show_marker or not model.s.freight.has(parcel): return
-	var q: Dictionary=model.s.freight[parcel]
-	if not q.has("slot"): return
-	for lane in model.s.carriers:
-		if Haul.lowering(model.s,lane,parcel):
-			for item in lane.receipt.loads:
-				if item.order==parcel:return
-	place_on_ground(Lens.pos(q.path[q.cursor]))
-	var point:=queue_spot(q.path[q.cursor],q.slot)
-	var width:=14 if q.good=="mule" else 10
-	var rim:=Rect2(point-Vector2(width,10),Vector2(2*width,20))
-	draw_rect(rim.grow(1),Color("221620be"),false,3.)
-	draw_rect(rim,Color("ffe07c"),false,1.4)
-	Freight.parcel(self,q.good,point)
-
 static func field(town, cell: int, alpha: float) -> Dictionary:
 	var b: Dictionary = town.s.sites.get(cell,{})
 	if not town.Assignments.ready(b): return {}
@@ -323,7 +304,6 @@ func _draw() -> void:
 		return
 	var objects := []
 	var jobs := {}
-	var worker: Vector2 = staff.feet.get(staff.selected,Vector2.INF)
 	staff.clear()
 	arrivals.clear()
 	walkers.clear()
@@ -488,9 +468,6 @@ func _draw() -> void:
 	var fieldwork := field(model,focus,fraction) if inspected else {}
 	if not fieldwork.is_empty():
 		target = fieldwork.pos
-	if worker!=Vector2.INF:
-		inspected=true
-		target=worker
 	if sight.has_area():
 		inspected = true
 		target = sight.get_center()
@@ -510,9 +487,6 @@ func _draw() -> void:
 				inspected = true
 				radius = foot.distance_to(camera)
 				target = foot
-	if carriers.has(subject):
-		inspected = true
-		target = carriers[subject]
 	var meeting: Dictionary = model.s.mission
 	var playing: bool = meeting.get("stage")=="meet" and meeting.choice=="games" and Lens.pos(meeting.cell)==target
 	var cut := -1
@@ -523,12 +497,9 @@ func _draw() -> void:
 	if sight.has_area():
 		area = sight.grow(5)
 		depth = sight.position.y+42
-	elif carriers.has(subject):
-		var span := 44.0 if lifters.has(subject) or mules.has(subject) else 18.0
-		area = Rect2(target-Vector2(span,41),Vector2(span*2,53))
 	elif playing:
 		area = Rect2(target-Vector2(165,64),Vector2(330,102))
-	elif worker!=Vector2.INF or not fieldwork.is_empty():
+	elif not fieldwork.is_empty():
 		area = Rect2(target-Vector2(39,44),Vector2(78,55))
 	elif model.s.sites.has(focus):
 		var bounds := Pen.silhouette(model.s.sites[focus].kind,model.s.culture,Lens.side(model.s.sites[focus].facing))
@@ -558,10 +529,6 @@ func _draw() -> void:
 				blocking = sight.intersects(Rect2(obj[2]-Vector2(49,92),Vector2(98,102)))
 			if playing:
 				blocking = distance.y > 0 and distance.y < 117 and absf(distance.x) < 201
-			if carriers.has(subject):
-				blocking = distance.y > 0 and distance.y < 84 and absf(distance.x) < (68 if lifters.has(subject) else 44)
-			if worker!=Vector2.INF and not fieldwork:
-				blocking = distance.y>0 and distance.y<109 and absf(distance.x)<68
 			if cut >= 0:
 				var near: Vector2 = obj[2]-trees[cut]
 				blocking = blocking or (near.y>0 and near.y<102 and absf(near.x)<83)
@@ -647,12 +614,6 @@ func _draw() -> void:
 	place_on_ground(Vector2.ZERO)
 	Onager.shots(self)
 	draw_wildlife()
-	if staff.feet.has(staff.selected):
-		set_plane(staff.projected[staff.selected]-staff.feet[staff.selected])
-		staff.draw(self)
-	place_on_ground(Vector2.ZERO)
-	mark_parcel()
-	place_on_ground(Vector2.ZERO)
 
 static func has_animal(p: Dictionary,town) -> bool:
 	return Haul.animal(town.s,p)
@@ -785,7 +746,7 @@ static func midpoint(person: Dictionary,town,alpha: float) -> Vector2:
 	return point
 
 func ghost(obj: Array, tree: int) -> bool:
-	var pale := Color(1,1,1,0.39 if carriers.has(subject) else 0.22)
+	var pale := Color(1,1,1,.22)
 	match obj[1]:
 		"house":
 			if obj[3] == focus and not field_mask.has_point(obj[2]):
@@ -883,12 +844,6 @@ func draw_person(p: Vector2, person: Dictionary, direction: Vector2) -> void:
 	var pose := Pen.Pose.LADEN if carrying else (Pen.Pose.WALK if walking else Pen.Pose.IDLE)
 	var group := lifters.has(person.id)
 	var at:=p
-	if show_marker and person.id==subject and at.is_finite():
-		var top := at-Vector2(0,(52 if group else 44)*Pen.Frames.SMALL+roundf(sin(elapsed*6.0)*1.5))
-		for pair in [[6,Color("3e272e")],[4,Color("ffe574")]]:
-			var w: int = pair[0]
-			for i in w:
-				draw_line(top+Vector2(-w+i,i-2),top+Vector2(w-i,i-2),pair[1],1.2)
 	if rigs.has(person.id):
 		Pack.draw_driver(self,p,rigs[person.id])
 		return

@@ -109,7 +109,7 @@ static func launch(town,source:int,target:int,enemy:bool) -> void:
 	s.shots.append({"source":source,"target":target,"impact":impact,"enemy":enemy,"start":s.tick})
 	# A stone is an act of war: the village will answer.
 	if not enemy and s.landmarks.get(target,{}).get("resolved",0)<0:s.landmarks[target].besieged=true
-	town.notice("Watch",target,"Incoming catapult stone" if enemy else "Catapult fired")
+	if enemy:town.notice("Watch",target,"A catapult is firing at your %s."%Watch.Book.NAMES[s.sites[target].kind].to_lower())
 
 # A manned garrison of the player's, never the Hall.
 static func eligible(town,post:int) -> bool:
@@ -136,9 +136,7 @@ static func bombard(town,camp:int) -> void:
 static func strike(town,shot:Dictionary) -> void:
 	var s:Dictionary=town.s
 	var post:int=shot.target
-	if shot.impact!=post:
-		town.notice("Watch",post,"Catapult stone missed")
-		return
+	if shot.impact!=post:return
 	if shot.enemy:
 		if not eligible(town,post):return
 		var defenders:=Watch.present(s,post)
@@ -149,7 +147,6 @@ static func strike(town,shot:Dictionary) -> void:
 		var g:Dictionary=defenders.front()
 		# The last guard holds the walls while the others are on a campaign.
 		if defenders.size()==1 and Watch.committed(s,post):return
-		town.notice("Watch",post,Watch.full_name(s,g)+" wounded · Returning to the Hall")
 		if defenders.size()==1:
 			town.fall(post)
 			return
@@ -159,7 +156,6 @@ static func strike(town,shot:Dictionary) -> void:
 		var village:Dictionary=s.landmarks[post]
 		if village.resolved>=0:return
 		village.damage=mini(village.defence-1,village.get("damage",0)+SOLDIER)
-		town.notice("Watch",post,Atlas.NAMES[village.id]+" · Defence reduced to "+str(village.defence-village.damage))
 	elif s.sites.get(post,{}).has("captor"):
 		Response.release(town,post)
 		town.fall(post)

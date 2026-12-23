@@ -24,7 +24,7 @@ static func advance(town) -> void:
 static func status(s:Dictionary,cell:int) -> String:
 	var age:int=s.tick-s.burns[cell].start
 	var left:=ceili((CLEAR-age)*Calendar.REAL_SECONDS/Calendar.HZ)
-	return "%s · ground clears in %d:%02d"%["Burning" if age<FLAMES else "Cooling embers",left/60,left%60]
+	return "%s. The ground clears in %d:%02d"%["Burning" if age<FLAMES else "Cooling embers",left/60,left%60]
 
 static func valid(s:Dictionary) -> bool:
 	if not s.has("burns"):return true

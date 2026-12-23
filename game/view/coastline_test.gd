@@ -7,7 +7,8 @@ const Options = G.Options
 func run() -> void:
 	start()
 	var sim=game.sim
-	var atlas=game.hud.coast
+	var page=game.hud.open("map")
+	var atlas=page.paper
 	game.center = Map.CENTER
 	game.magnification = .52
 	for size in 3:
@@ -17,12 +18,9 @@ func run() -> void:
 		assert(is_equal_approx(game.world.surface.get_shader_parameter("island_radius"),Options.RADII[size]))
 		assert(atlas.current_size==size)
 		for cell in sim.s.land:
-			var p := Map.pos(game.hud.map_rect,cell,Options.scale_of(sim.s))
-			assert(game.hud.map_rect.has_point(p))
-			assert(G.pick(Map.world_at(game.hud.map_rect,p,Options.scale_of(sim.s)))==cell)
-		game.act("chart")
-		await frame("chart%d"%size)
-		game.act("close")
+			var p := Map.pos(page.sheet,cell,Options.scale_of(sim.s))
+			assert(page.sheet.has_point(p))
+			assert(G.pick(Map.world_at(page.sheet,p,Options.scale_of(sim.s)))==cell)
 		var normal=atlas.texture
 		var paper=atlas.terrain
 		settings.resources=2
@@ -30,6 +28,7 @@ func run() -> void:
 		await frame("rich%d"%size)
 		assert(atlas.texture!=normal and atlas.terrain==paper)
 		var initial=atlas.texture
+		paper=atlas.terrain
 		# The woodcutter rests 789 GF before his first trip.
 		for i in 700:
 			sim.advance()

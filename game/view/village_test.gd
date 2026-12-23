@@ -40,21 +40,17 @@ func run() -> void:
 		game.replace_game(sim,G.pos(plot)-Vector2(12,21),game.DEFAULT_ZOOM)
 		game.set_speed(0)
 		game.hidden_ui=false
-		game.act("palette/Craft")
-		if not game.auto_road:game.act("auto")
+		game.hud.open("ground/%d"%plot,game.hud.spot(plot))
+		var page=game.hud.top().page
+		page.fill(2)
+		page.side=side
 		await frame("craft"+str(nation))
-		hit("choose/saw")
-		await frame("preview"+str(nation))
-		hit("orient/"+str(side))
-		game.set_process(false)
-		game.hover=plot
-		game.plans.queue_redraw()
-		await frame("facing"+str(nation))
-		game.set_process(true)
-		click(game.screen(G.pos(plot)))
+		hit("build/%d/saw/%d"%[plot,side])
 		assert(sim.s.sites.has(plot))
 		var b:Dictionary=sim.s.sites[plot]
 		assert(b.kind=="saw" and not b.ready and sim.front(plot)==plot+side)
+		assert(not sim.connected(plot))
+		assert(sim.lay_road(sim.plan_road(sim.front(plot),sim.front(G.HOME)))=="")
 		assert(sim.connected(plot))
 		game.magnification=2.7
 		game.hidden_ui=true
@@ -70,9 +66,9 @@ func run() -> void:
 		assert(sim.front(plot)==plot+side and b.output==0)
 		await frame("ready"+str(nation))
 		assert(Shift.until(sim,func():return b.progress>3.4))
-		game.selected=plot
+		game.world_click(plot)
 		await frame("cut"+str(nation))
-		game.reset_tools()
+		game.hud.close_all()
 		game.magnification=game.DEFAULT_ZOOM
 		assert(Shift.until(sim,func():return b.output>0))
 		assert(b.output==1 and sim.amount(plot,"board")==1)

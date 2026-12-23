@@ -58,17 +58,15 @@ func market(n:int,order:int) -> void:
 		if i<79:assert(counted>=previous and counted<=goods)
 		if i==75:
 			assert(counted==goods and counted<=6)
-			game.selected=cell
-			game.close_up=true
+			game.watched=cell
 			await frame("payment-%d-%d"%[n,order])
-			game.reset_tools()
+			game.drop_tools()
 		previous=counted
 		if i==31:
-			game.selected=cell
-			game.close_up=true
+			game.watched=cell
 			var shot:="order-%d-%d"%[n,order]
 			await frame(shot)
-			game.reset_tools()
+			game.drop_tools()
 			if order==n:
 				await frame(shot+"-halt")
 				await restore_shot(shot+"-halt",shot+"-load")

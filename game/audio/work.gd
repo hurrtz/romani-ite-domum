@@ -432,10 +432,6 @@ func update(town, focus: int, center: Vector2, zoom: float, size: Vector2, mixer
 	var id: String = choice.clip
 	last[id] = clock
 	rest = clock + (.22 if choice.featured else .46)
-	if choice.featured and id=="chop":
-		var site: Dictionary = town.s.sites[choice.cell]
-		if site.has("harvest") and site.progress<Wood.times(site.harvest)[Wood.Phase.CUT]:
-			mixer.narrator.speak("timber")
 	if not mixer.effects:
 		return
 	for p in players:

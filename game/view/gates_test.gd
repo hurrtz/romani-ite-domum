@@ -32,8 +32,7 @@ func run() -> void:
 			game.set_speed(0)
 			game.hidden_ui=true
 			var name: String=kind+str(culture)
-			game.selected=cell
-			game.close_up=true
+			game.watched=cell
 			await frame(name+"-empty")
 			var poses:={}
 			var open:=false
@@ -54,12 +53,11 @@ func run() -> void:
 				if amount>=1.0 and not open:
 					open=true
 					await frame(name+"-first")
-					game.reset_tools()
+					game.drop_tools()
 					await frame(name+"-open")
 					await restore_shot(name+"-open",name+"-resume")
 					town=game.sim
-					game.selected=cell
-					game.close_up=true
+					game.watched=cell
 				if Guard.roster(town.s,cell).size()==4:
 					break
 			assert(poses.size()==4 and open and Doors.visit(town,cell,0,gate)==0.0)
@@ -99,6 +97,6 @@ func run() -> void:
 				for g in Guard.roster(town.s,cell):
 					if g.get("arrived")==town.s.tick:inside+=1
 				assert(inside==3)
-			game.reset_tools()
+			game.drop_tools()
 	print("PASS %d guards at the sill, %.2f px peak at 60 Hz, changes of watch, outbound and returning parties"%[visits,peak])
 	await finish()

@@ -16,17 +16,9 @@
 
 Run `node artwork/shores.mjs` for the four new themes and the night ambience. Both score scripts share [instruments](../../artwork/instruments.mjs). Only cove, rain and moonbay loop. Other tracks advance on the player's end signal. The [mixer test](sound_test.gd) seeks to the end of each recording and checks the next track.
 
-## Lines and captions
+## No voices
 
-**Decision · 2026-12-22.** The owner dropped the recorded voices. The villagers’ lines stay as captions with the name or role of whoever says them, and one switch turns them off. The game ships no speech and no speech tool.
-
-**Decision · 2026-12-16.** Use short original English lines for the village roles and five named campaign parts. Keep character and job labels so the player can trace each remark. Keep them about the job or discovery. The [cast](../../artwork/cast.mjs) holds lines and speakers, and `node artwork/lines.mjs` writes the [table](lines.gd) the game reads. Add `--check` to compare the two.
-
-**Decision · 2026-12-17.** Give the five letters and their replies ten short lines. Trigger the opening on embarkation and a reply once on the final tick. A resumed game or a reopened letter keeps the recorded result without repeating that greeting.
-
-**Decision · 2026-12-17.** Let the lead [worker](../interface/workforce.gd) greet the player when the crew panel opens. Give the worker's name in a personal greeting, their trade in a workshop close-up and the original speaker in an island report. Skip the greeting during another line or a report. An unassigned post is silent. A resident can greet the player on the way to collect a tool, on the way to the site, during work or on the way home. Leave a paused workplace quiet. Check the [replies](greetings_test.gd) across every role.
-
-[Narrator](narrator.gd) shows one caption at a time. Limit incidental lines to one after six quiet seconds and the same incidental event to once every 38 seconds. A deliberate close-up may show its line sooner. Store at most one important report behind a caption on screen. A finale can take that place. Discard lines on island change. Test [captions](captions_test.gd) and [the controls](../interface/audio_test.gd) in isolation.
+**Decision · 2026-12-23.** The villagers’ lines and their captions went with the old interface, after the recorded voices on 2026-12-22. The game ships no speech, no captions and no speech tool. A bell or a fanfare marks a new message.
 
 ## Work and travel
 

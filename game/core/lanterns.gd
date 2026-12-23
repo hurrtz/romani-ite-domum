@@ -55,8 +55,8 @@ const PORTS := [
 		"ending":"We lit a lamp on the road and waited. Then the arch behind it answered, brighter than any lamp. We walked through with the envoy’s seal in our hands and came out among the glassblowers of Willow Cove.",
 		"keepsake":"Envoy’s seal",
 		"goals":[
-			["cache",1,"Recover a lost cache","chest","council","Follow a cache rumour in Council. Build the suggested post. Once the cache is visible, send a carrier from the Hall to bring it home."],
-			["join",1,"Welcome a neighbour","treaty","council","Find Skeld through Council. A staffed post can send the gifts in your Hall. Any settlement can join by agreement or victory."],
+			["cache",1,"Recover a lost cache","chest","council","Push your border out with guardhouses until the chest comes into sight. Click it and send a carrier to bring it home."],
+			["join",1,"Welcome a neighbour","treaty","council","Find a village with a guardhouse near its coast. Click it to send gifts from your Hall. Any village can join by gifts or by victory."],
 			["visit",1,"Trade or win friendly games","caravan","council","Revisit a joined village. Skeld wants salt and pots. Use the stables for a donkey. Or send a team to win games and bring back a medal."]
 		]
 	},
@@ -73,7 +73,7 @@ const PORTS := [
 			["glass",3,"Blow glass","glass","glassworks","Dig sand on the coast. The glassworks needs two sand and one coal. There is a kiln in the village."],
 			["oil",4,"Press lamp oil","oil","oil","Build a pottery for jars. The olive grove takes water. Press the harvest with a jar to make oil."],
 			["fair",1,"Fill the Lantern festival order","scales","factor","Build a trading house. Open its orders and send three oil and two glass for the Lantern festival."],
-			["banquet",1,"Serve a banquet","meal","inn","At the inn, choose Banquet. Supply two meals from the kitchen and cider from the fruit press. Trace the recipes in the ledger."]
+			["banquet",1,"Serve a banquet","meal","inn","At the inn, choose Banquet. Supply two meals from the kitchen and cider from the fruit press."]
 		]
 	},
 	{
@@ -87,7 +87,7 @@ const PORTS := [
 		"keepsake":"Skylark pennant",
 		"goals":[
 			["charter",7,"Finish the charter","book","charter","Your workshops can supply the early milestones. Build a trading quay and reserve a second stretch of shoreline for the light."],
-			["join",3,"Unite the four shores","treaty","council","Seek the three villages in Council. Move the watch or train at a drill hall to reach each coast. Gifts and victories both count."],
+			["join",3,"Unite the four shores","treaty","council","Three villages stand on the far coasts. Raise guardhouses to come within reach of each. Gifts and victories both count."],
 			["ship",1,"Launch the Skylark","caravan","crossing","Finish the charter, extend your border to the outer coast and supply a shipyard. The Long Crossing can suggest a plot."]
 		]
 	}

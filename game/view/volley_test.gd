@@ -10,15 +10,14 @@ func run() -> void:
 	var bow:Dictionary=s.guards[1]
 	bow.arm="longbow"
 	game.sim.Residents.watch(s,bow,bow.resident)
-	game.act("landmark/%d"%pair.cell)
+	game.world_click(pair.cell)
 	await frame("village")
-	hit("approach/battle")
-	await frame("odds")
-	hit("send")
+	hit("open/attack/%d"%pair.cell)
 	await frame("lineup")
-	assert(Party.strength(s,game.council.selected())==13)
+	assert(Party.strength(s,game.hud.top().page.chosen())==13)
 	assert(Party.opponent(pair.place,"battle")==9)
-	hit("send")
+	hit(".go")
+	assert(not game.hud.panes)
 	Partner.add(game.sim,Party.supplies(s))
 	for i in 2000:
 		game.sim.advance()
@@ -35,5 +34,5 @@ func run() -> void:
 		if i==8:await restore_shot("clash8","restored")
 		game.sim.advance()
 	assert(game.sim.s.mission.rounds==[true,true,true])
-	print("PASS paired bow support in the Council and on both sides, restored during flight")
+	print("PASS paired bow support in the attack window and on both sides, restored during flight")
 	await finish()

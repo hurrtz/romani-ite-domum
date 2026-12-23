@@ -307,6 +307,17 @@ static func picture(on:CanvasItem,kind:String,point:Vector2,width:float,top:floa
 		target.position.y=top
 	on.draw_texture_rect_region(GOODS,target,src)
 
+# The dark outline of a good that is still missing.
+static func ghost(on:CanvasItem,kind:String,centre:Vector2,width:float) -> void:
+	var tint:=Color(.23,.14,.08,.3)
+	var target:=Rect2((centre-Vector2(width,width)*.5).round(),Vector2(width,width))
+	if kind.begins_with("kit/"):
+		var place:=ToolSheet.KEYS.find(kind.trim_prefix("kit/"))
+		on.draw_texture_rect_region(TOOLS,target,Rect2(Vector2(place%ToolSheet.ROW,floori(float(place)/ToolSheet.ROW))*ToolSheet.TILE,Vector2.ONE*ToolSheet.TILE),tint)
+		return
+	var id:=ITEMS.find(kind)
+	on.draw_texture_rect_region(GOODS,target,Rect2(Vector2(id%4,floori(id/4.))*ICON,ICON),tint)
+
 # The finds are drawn at the buildings' density, two picture pixels to a
 # unit. Rows 0-2 hold the three settings, row 3 the chest alone; the same
 # four rows follow in winter.

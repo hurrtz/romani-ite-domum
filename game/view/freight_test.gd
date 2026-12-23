@@ -63,6 +63,6 @@ func run() -> void:
 			if paired:
 				break
 		assert(lifted and walked and paired,good)
-		game.reset_tools()
+		game.drop_tools()
 	print("PASS single carrier with timber and heavy goods, all grips and pack animals")
 	await finish()

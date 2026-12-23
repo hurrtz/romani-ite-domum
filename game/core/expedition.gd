@@ -250,7 +250,6 @@ static func campaign(town,cell:int,size:int,selected:Array) -> String:
 	s.mission={"cell":cell,"post":lead.post,"choice":"battle","crew":crew,"route":lead.route,
 		"grades":lead.grades,"stage":"packing","elapsed":0,"rounds":[],"result":"","paired":true}
 	if columns.size()>1:s.mission.columns=columns
-	town.notify("Preparing for %s" % Atlas.NAMES[s.landmarks[cell].id])
 	return ""
 
 static func begin(town, cell: int, site: int, choice: String, size := 0, selected := []) -> String:
@@ -297,7 +296,6 @@ static func begin(town, cell: int, site: int, choice: String, size := 0, selecte
 	s.mission = {"cell":cell,"post":site,"choice":choice,"crew":crew,"route":trail,
 		"stage":"packing","elapsed":0,"rounds":[],"result":"","grades":Waytimes.profile(s,trail)}
 	if choice=="search":s.mission.porter=true
-	town.notify("Preparing for %s" % Atlas.NAMES[e.id])
 	return ""
 
 # The party renderer takes over from the resident at the garrison
@@ -403,13 +401,13 @@ static func visit(s: Dictionary, m: Dictionary, e: Dictionary) -> void:
 static func report(m: Dictionary, e: Dictionary, town) -> String:
 	var name: String = Atlas.NAMES[e.id]
 	match m.result:
-		"caravan": return name+"  ·  "+Book.label(Exchange.deal(e).bring)
-		"medal": return "%s games, 3–%d  ·  A medal each" % [name,m.rounds.size()-3]
-		"rematch": return "%s games  ·  Hosts won %d–3" % [name,score(m)]
-		"defeat": return "%s  ·  Defeat, %d–3" % [name,score(m)]
-		"offer": return "%s joined  ·  A new guard arrived" % name
-		"battle": return "Victory at %s, 3–%d" % [name,m.rounds.size()-3]
-	return "%s recovered" % Atlas.RELICS[e.id]
+		"caravan": return "%s traded with you: %s."%[name,Book.label(Exchange.deal(e).bring).to_lower()]
+		"medal": return "Games at %s won by 3 to %d. A medal for each of the team." % [name,m.rounds.size()-3]
+		"rematch": return "Games at %s lost by %d to 3." % [name,score(m)]
+		"defeat": return "The attack on %s failed, %d to 3." % [name,score(m)]
+		"offer": return "%s has joined you and sends a soldier." % name
+		"battle": return "%s is yours, won by 3 to %d." % [name,m.rounds.size()-3]
+	return "%s has come home." % Atlas.RELICS[e.id]
 
 static func arrive(town, m: Dictionary, e: Dictionary) -> void:
 	var s: Dictionary = town.s
@@ -454,7 +452,7 @@ static func arrive(town, m: Dictionary, e: Dictionary) -> void:
 		stock[good] = stock.get(good,0)+Atlas.REWARDS[e.id][good]
 	if Atlas.joined(s) == 3 and not s.has("united_tick"):
 		s.united_tick = s.tick
-		town.notify("The four shores are united","united")
+		town.notice("Council",G.HOME,"The four shores are united.","united")
 	town.reindex()
 
 static func advance(town) -> void:
@@ -478,7 +476,6 @@ static func advance(town) -> void:
 				if m.choice=="caravan":m.pack=goods
 			next(m,"out")
 			if m.choice in MATCHES:m.rally=0
-			town.notify("%s departing for %s" % [TITLES[m.choice],Atlas.NAMES[e.id]],m.choice)
 		"out":
 			if m.elapsed >= duration(m):
 				next(m,"meet")

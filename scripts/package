@@ -42,10 +42,10 @@ for view in package title freeplay campaign objective town0 town1 town2 town3 to
     flags=()
     if [[ "$view" != package && "$view" != town* ]]; then flags+=(--title --ticks=0); fi
     case "$view" in
-        freeplay) flags+=(--show=new) ;;
-        campaign) flags+=(--show=campaign) ;;
-        objective) flags+=(--show=campaign,setsail,logbook) ;;
-        town*) flags+=(--culture="${view#town}" --scenario=race --ticks=3870 --show=visit,zoomout) ;;
+        freeplay) flags+=(--show=open/new) ;;
+        campaign) flags+=(--show=open/route) ;;
+        objective) flags+=(--show=setsail/0/0) ;;
+        town*) flags+=(--culture="${view#town}" --scenario=race --ticks=3870 --show=visit,zoom/out) ;;
     esac
     log="logs/$view.out"
     : > "$log"

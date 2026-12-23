@@ -32,8 +32,7 @@ func run() -> void:
 		here.stock=sim.Book.COST[kind].duplicate()
 		game.replace_game(sim,G.pos(cell)*.56+Vector2(0,-29),2.62)
 		game.set_speed(0)
-		game.selected=cell
-		game.close_up=true
+		game.watched=cell
 		var hands=game.world.life.staff
 		var done:={}
 		for t in 1100+sim.Blueprint.seconds(kind)*sim.HZ:
@@ -56,7 +55,6 @@ func run() -> void:
 					var artist:int=Brigade.CAST[Brigade.seat(work.workers,i)]
 					check[Vector3i(cell,artist,Workers.BUILD)]=Vector2.INF
 				done[state]=true
-			hands.selected=check.keys()[0]
 			await frame(kind+"-"+done.keys().back())
 			if DisplayServer.get_name()!="headless":
 				for person in check:

@@ -5,8 +5,8 @@ const MILESTONES := [
 	{"title": "The island loaf", "hint": "Build a windmill and bakery to use your grain.", "goal": 6, "target": "mill", "unit": "loaves"},
 	{"title": "Fresh water", "hint": "Build a well and draw water for the brewers and bakers.", "goal": 6, "target": "well", "unit": "buckets"},
 	{"title": "Open for trade", "hint": "Build a trading quay by the sea and supply its first ship.", "goal": 1, "target": "wharf", "unit": "order"},
-	{"title": "A bolt of blue", "hint": "Raise sheep and weave wool into cloth.", "goal": 4, "target": "fold", "unit": "cloth"},
-	{"title": "The island fleet", "hint": "Supply three ships. Inspect the quay for cargo.", "goal": 3, "target": "wharf", "unit": "orders"},
+	{"title": "A bolt of cloth", "hint": "Raise sheep and weave wool into cloth.", "goal": 4, "target": "fold", "unit": "cloth"},
+	{"title": "The island fleet", "hint": "Supply three ships. Click the quay to see what it still needs.", "goal": 3, "target": "wharf", "unit": "orders"},
 	{"title": "A light at sea", "hint": "Build the lighthouse on a free stretch of coast.", "goal": 1, "target": "light", "unit": "light"}
 ]
 
@@ -61,7 +61,7 @@ func advance() -> void:
 	super.advance()
 	if s.tick % 5 == 0:
 		while not s.ribbon and progress(s.chapter) >= MILESTONES[s.chapter].goal:
-			notify(MILESTONES[s.chapter].title+"  ·  Complete","light" if s.chapter == MILESTONES.size()-1 else "milestone")
+			notice("Town",G.HOME,"The charter: “%s” is done."%MILESTONES[s.chapter].title,"light" if s.chapter == MILESTONES.size()-1 else "milestone")
 			s.chapter += 1
 			s.ribbon = s.chapter == MILESTONES.size()
 			if s.ribbon:
@@ -74,14 +74,14 @@ func status(cell: int) -> String:
 	if b.closing:
 		return "Returning supplies to the hall"
 	if b.ready and b.kind == "inn" and s.tick < s.feast_until:
-		return "%s  ·  +%d%% for %d s" % [served().name,served().boost,ceili((s.feast_until-s.tick)*STEP)]
+		return "%s. Workshops run %d%% faster for %d s" % [served().name,served().boost,ceili((s.feast_until-s.tick)*STEP)]
 	if b.paused:
 		return "Paused"
 	if b.has("boxed"):
 		return "Add a flag on the neighbouring road" if s.roads.has(front(cell)) else "Clear a plot beside this building"
 	if not connected(cell):
 		return "Needs a road to the hall"
-	if b.ready and b.kind in Book.CIVIC:return "Landmark active  ·  +25%"
+	if b.ready and b.kind in Book.CIVIC:return "Its workshops run 25% faster"
 	if b.ready and b.kind in Geology.MINES and not Geology.left(s,cell):return "Seam depleted"
 	var staffing := Assignments.status(b)
 	if staffing:
@@ -89,14 +89,14 @@ func status(cell: int) -> String:
 	if Garrison.committed(s,cell):
 		if s.mission.stage == "packing":
 			var cargo := missing(cell)
-			return "Packing" if cargo.is_empty() else "Packing  ·  " + Book.label(cargo)
-		return "Party  ·  " + Expedition.status(s.mission)
+			return "Packing" if cargo.is_empty() else "Packing. Still needs " + Book.label(cargo)
+		return Expedition.status(s.mission)
 	if b.ready and b.kind in Book.GARRISONS:
 		if b.beds == 0:
 			return "No staff requested"
 		var present := Garrison.roster(s,cell).size()
 		if present:
-			return "%d stationed  ·  Reach %d plots" % [present,Garrison.radius(b.kind,present)]
+			return ""
 		if not Garrison.roster(s,cell,true).is_empty():
 			return "Guards on the road"
 		return "Waiting for guards at the Hall"
@@ -159,7 +159,7 @@ func status(cell: int) -> String:
 			if b.has("skiff_for"):
 				if not connected(b.skiff_for) or not route(cell,b.skiff_for):return "Reconnect the fishing hut"
 				return "Building a rowing boat"
-			if b.has("ships"):return "Building a ship · step %d of %d"%[b.ships+1,Ships.STEPS]
+			if b.has("ships"):return "Building a ship, step %d of %d"%[b.ships+1,Ships.STEPS]
 			return Book.STAGES[b.stage].name if on_skylark(b) else "Building boats"
 	if b.kind=="quarry":
 		if b.has("cutting"):
@@ -282,7 +282,7 @@ func forfeit(held:Dictionary) -> int:
 		cuts.merge(lost.roads)
 		closing=Roadworks.plan(self,cuts)
 		Roadworks.finish(self)
-	if lost.sites:notify("%s burnt with the land around"%Book.numbered(lost.sites.size(),"building"),"defeat")
+	if lost.sites:notice("Watch",lost.sites[0],"You lost land, and %s burnt with it."%Book.numbered(lost.sites.size(),"building"),"defeat")
 	return lost.sites.size()
 
 # What the player would lose besides the garrison itself.

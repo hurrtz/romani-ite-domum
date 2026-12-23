@@ -3,7 +3,6 @@ extends "../tests/play_scene.gd"
 const Shift=preload("../tests/shift.gd")
 const Craft=preload("craft.gd")
 const Sounds=preload("../audio/work.gd")
-const Duties=preload("../interface/duties.gd")
 const Workers=preload("workers.gd")
 
 func table(n:int,side:int,luxury:bool) -> void:
@@ -35,12 +34,9 @@ func table(n:int,side:int,luxury:bool) -> void:
 			assert(Craft.banquet(sim.s,b)==luxury)
 			assert(b.stock==meal.cargo and not b.output and sim.rate("oven")==normal)
 		if i==28:
-			assert(Duties.task(sim,cell,Workers.SHOP,0,0.)==("Drawing cider" if luxury else "Drawing ale"))
-			assert(Duties.task(sim,cell,Workers.SHOP,1,0.)==("Stirring the meals" if luxury else "Drizzling honey"))
-			game.selected=cell
-			game.close_up=true
+			game.watched=cell
 			await frame(label)
-			game.reset_tools()
+			game.drop_tools()
 			if side==n:
 				await frame(label+"-pause")
 				await restore_shot(label+"-pause",label+"-reopen")

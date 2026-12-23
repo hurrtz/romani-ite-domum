@@ -101,7 +101,6 @@ func run() -> void:
 			game.replace_game(sim,G.pos(cell)+Vector2(0,-16),3.2)
 			game.set_speed(0)
 			game.hidden_ui=true
-			game.selected=cell
 			var side:=G.side(b.facing,0)
 			assert(side==G.AXES[i])
 			var axis:=Pen.direction(n,b.kind,side)
@@ -126,7 +125,7 @@ func run() -> void:
 			await frame(label+"-sill")
 			if DisplayServer.get_name()!="headless":assert(not game.world.life.staff.feet.has(trainee))
 			if i==n:
-				game.reset_tools()
+				game.drop_tools()
 				b.progress=20.74 if i>=2 else 4.82
 				await frame(label+"-pause")
 				await restore_shot(label+"-pause",label+"-saved")

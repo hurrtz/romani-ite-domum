@@ -58,7 +58,7 @@ static func sight(on) -> Rect2:
 		var pos := March.member(s,m,i,on.fraction).origin
 		var frame := Rect2(pos-Vector2(16,42),Vector2(32,44))
 		area = frame if i==0 else area.merge(frame)
-	if on.tracking or (on.subject<0 and on.focus<0 and on.global_scale.x>=1.8 and on.visible_area.get_center().distance_to(area.get_center())<121):
+	if on.tracking or (on.focus<0 and on.global_scale.x>=1.8 and on.visible_area.get_center().distance_to(area.get_center())<121):
 		return area
 	return Rect2()
 

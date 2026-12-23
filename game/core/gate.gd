@@ -48,10 +48,10 @@ static func watch(town) -> void:
 	if story.found<0 and (held or s.sight.has(story.gate)):
 		story.found=s.tick
 		town.update_sight()
-		if not held:town.notice("Land",story.gate,"An old stone gate  ·  Bring it inside your border","discovery")
+		if not held:town.notice("Land",story.gate,"An old stone gate. Bring it inside your border.","discovery")
 	if story.done<0 and held:
 		story.done=s.tick
-		town.notice("Land",story.gate,"The gate is open")
+		town.notice("Land",story.gate,"The gate is open.")
 
 # How many points the border still has to grow.
 static func gap(town) -> int:

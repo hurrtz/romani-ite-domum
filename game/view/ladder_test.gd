@@ -78,10 +78,9 @@ func run() -> void:
 					if not phases.has(tag):
 						phases[tag]=true
 						await frame(tag+str(c))
-						game.selected=cell
-						game.close_up=true
+						game.watched=cell
 						await frame("focus"+tag+str(c))
-						game.reset_tools()
+						game.drop_tools()
 						if not left.returning:
 							await restore_shot(tag+str(c),"again"+str(c))
 							sim=game.sim

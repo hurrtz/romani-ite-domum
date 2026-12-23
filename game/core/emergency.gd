@@ -32,7 +32,7 @@ static func update(town) -> void:
 	if due(town)==active(s):return
 	if active(s):
 		s.erase("emergency")
-		town.notice("Town",G.HOME,"Planks and stone go to every site again")
+		town.notice("Town",G.HOME,"Planks and stone go to every site again.")
 		return
 	s.emergency=true
 	town.notice("Town",G.HOME,"Planks or stone are running out. A woodcutter and a sawmill come first now.")

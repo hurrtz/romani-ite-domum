@@ -22,8 +22,6 @@ func run() -> void:
 	var b: Dictionary = sim.s.sites[lodge]
 	var sequence := []
 	var screen := Vector2(1440,900)
-	# Let incidental speech through after the initial six quiet seconds.
-	sound.narrator.update(6.1)
 	assert(Shift.until(sim,func():return b.has("harvest"),300))
 	for i in 115:
 		var old: float = b.progress
@@ -36,7 +34,6 @@ func run() -> void:
 	assert(sequence.has("drag") and not sequence.has("planks") and sequence.count("fall")==1)
 	assert(fx.players.any(func(p):return p.playing))
 	assert(fx.last.has("chop") and fx.last.has("fall"))
-	assert(sound.narrator.event=="timber")
 	sound.toggle("effects")
 	assert(not fx.players.any(func(p):return p.playing))
 	b.paused = true
@@ -50,14 +47,12 @@ func run() -> void:
 		sim.advance()
 		fx.update(sim,-1,Vector2(1520,-900),3.2,screen,sound,.1)
 	assert(fx.last.is_empty())
-	# A knife cutting smoked meat must neither use a logging trip nor call
-	# out a warning to the woodcutters. Exercise the live close-up mix.
+	# A knife cutting smoked meat must not use a logging trip. Exercise the
+	# live close-up mix.
 	var bakery:=G.at(-2,2)
 	sim.put(bakery,"pantry",true)
 	sim.reindex()
 	var tray:Dictionary=sim.s.sites[bakery]
-	sound.narrator.clear()
-	sound.narrator.update(6.1)
 	var strikes:=0
 	assert(not tray.has("harvest"))
 	for i in 160:
@@ -67,7 +62,6 @@ func run() -> void:
 		fx.update(sim,bakery,G.pos(bakery),3.2,screen,sound,.1)
 		if Work.work(sim,bakery,old)=="slice":strikes+=1
 	assert(strikes==2 and fx.last.has("slice") and not fx.last.has("chop"))
-	assert(sound.narrator.event!="timber")
 	# A skipped frame may contain the contact. Revisiting that same
 	# instant or pausing the workshop must not play it twice.
 	var near:=G.at(-2,2)

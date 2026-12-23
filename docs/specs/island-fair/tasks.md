@@ -29,7 +29,7 @@ Continue the owner’s [playtest](../people-and-places/tasks.md) of [Romani ite 
 ## Mac preview · 2026-12-17
 
 - [x] Preserve the current app and saves while the owner tries the new districts. Export `preview-0.16.90` at `dcdc9d2` in a clean archive. Set the version in the archive to 0.16.90, bundle identifier to `local.alderwake.preview` and custom user folder to `Alderwake Preview`. Verify all nine launch captures. Open `dist/Alderwake Preview.app` and check the title at Retina resolution.
-- [x] Supply three isolated samples on the development Mac under **Load island**. Slot 1 uses the [guard walkthrough](../../../game/tests/border_tour.gd) at tick 1763. Slots 2 and 3 resume the [united village](../../../game/tests/unification_test.gd) while the paper mill works and a group comes to the pavilion. Verify each one loads and runs past the event shown.
+- [x] Supply three isolated samples on the development Mac under **Load island**. Slot 1 uses the guard walkthrough at tick 1763. Slots 2 and 3 resume the [united village](../../../game/tests/unification_test.gd) while the paper mill works and a group comes to the pavilion. Verify each one loads and runs past the event shown.
 - [x] Inspect the five paper workshops on all four shores, two workers at the mill and print shop, all 16 waterwheel orientations, paused machinery and exact rendered reloads.
 - [x] Replace the remaining ten simple work scenes. The initial preview used the older voice library. The main release has all 21 new trade greetings, matching work sounds and four sets of fair music.
 
@@ -37,6 +37,6 @@ Continue the owner’s [playtest](../people-and-places/tasks.md) of [Romani ite 
 
 The local signed universal build `playtest-0.17.0` at `ea62f63` passed 178 test scripts from an isolated archive. [Four settlements](../../../game/tests/unification_test.gd) made all 54 goods and hosted all sixteen combinations of guest and host using starting supplies. In a separate three-hour simulation there were 10,734 deliveries, 49 ships, 104 orders, 209 drills, 250 road edits and 180 checkpoints. Replayed 48 historical fixtures from versions 0.1–0.16 and two groups of 146 in-transit examples. All 33 [rendered checks](../../../scripts/check-resumes) passed. The audio test measured a full mix peak of −6.0 dB and silence with all channels off.
 
-On the M5 Pro, the 79-building fair town reached a median of 60 fps at 1× and 4× at 2880 × 1800, with occasional frames up to 32.1 ms. The fair profile preceded the pastry knife sound correction. The tour and [recruitment guide](../../../scripts/guard-tour) were recorded from the new game. The signed export produced all nine captures. The installed bundle opened to the title and census.
+On the M5 Pro, the 79-building fair town reached a median of 60 fps at 1× and 4× at 2880 × 1800, with occasional frames up to 32.1 ms. The fair profile preceded the pastry knife sound correction. The tour and recruitment guide were recorded from the new game. The signed export produced all nine captures. The installed bundle opened to the title and census.
 
 **Open question** · At ordinary speed, can the owner follow a load across a busy flag, find the right garrison and tell the four fairs apart? Automated runs establish timing and outcomes. Visual preference, perceived pace and enjoyment are for playtesting.

@@ -78,6 +78,8 @@ A version 2 game retains the landmark set, discovery times, in-flight mission, o
 
 ## Events and stations
 
+Validate the event before activating a save. Allow one optional `fair` record with site, host community of the event, timing, stage, route and street endpoint. The active pavilion must agree with the route, current road works, assignments, committed stock and stage. During setup a pending delivery is legitimate. During arrival the ingredients must already be there. While guests return the award has already happened and the crew has gone home. Check island-wide counts in `fairs` against elapsed time, neighbour ties and the sum of all surviving pavilion outputs. This keeps rewards when the player replaces an older pavilion.
+
 **Decision · 2026-12-17.** Keep each [flag place](../core/flag_store.gd) on the waybill. `slot` is occupied, `berth` is promised at the next flag, and `lift` remembers where the crew picked the parcel up. A through trip into a building needs no berth. Rebuild missing bookings after migration, once the older carriers have real households. Check for duplicate places, invalid reservations and gaps in a [two-stop pannier transfer](../view/rack_test.gd). [Check the waiting time](settlement.gd) against the time of the receipt, including the walk to the second place. Never convert a booked place into more stock.
 
 A [sentry](../core/garrison.gd) at a post can carry the tick of arrival. Reject a future tick or a guard marked as both walking and stationed. Clear it on dispatch. Older guards without a recorded arrival are already on duty. A reload during the [doorway pause](../view/gates_test.gd) preserves both the guard and the territory they claim.
@@ -100,7 +102,7 @@ A [sentry](../core/garrison.gd) at a post can carry the tick of arrival. Reject 
 
 ## Dispatch
 
-**Decision · 2026-12-18.** Match a legacy recovery order to one scout and to the final return path with a bow. For earlier games, requeue a packing order. Mark an already departed historical party to finish without assigning a resident in the field. Earlier deposits belong to the founding Hall. **Decision · 2026-12-20.** A new [recovery order](../interface/recovery_test.gd) marked `porter` is a direct round trip through the founding Hall flag with no household or bow. Reject mixed markers and false origins.
+**Decision · 2026-12-18.** Match a legacy recovery order to one scout and to the final return path with a bow. For earlier games, requeue a packing order. Mark an already departed historical party to finish without assigning a resident in the field. Earlier deposits belong to the founding Hall. **Decision · 2026-12-20.** A new recovery order marked `porter` is a direct round trip through the founding Hall flag with no household or bow. Reject mixed markers and false origins.
 
 **Decision · 2026-12-18.** A road's quota is now a mule limit.
 
@@ -108,7 +110,7 @@ A [sentry](../core/garrison.gd) at a post can carry the tick of arrival. Reject 
 
 **Decision · 2026-12-18.** Only a race with [validated challenge state](challenge.gd) can have unequal clocks. Check island records first, then replay round outcomes, constrain the loser to the original challenge tick, validate exclusive custody of the stores and compare any captured relics with the frozen list. Existing saves have no challenge and retain strict clock equality.
 
-**Decision · 2026-12-18.** Store an optional integer bearing from zero through three with the camera centre and zoom. Zero is implicit. This [restores the same view](../interface/orbit_test.gd) without changing the map, job paths, seed or screen coordinates in the record.
+**Decision · 2026-12-18.** Store an optional integer bearing from zero through three with the camera centre and zoom. Zero is implicit. This restores the same view without changing the map, job paths, seed or screen coordinates in the record.
 
 ## Counterattacks
 

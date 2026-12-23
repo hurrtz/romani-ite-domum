@@ -23,18 +23,18 @@ func run() -> void:
 		var scout:Dictionary=s.people[site.crew.front()]
 		assert(scout.trade=="Scout" and scout.tool=="bow" and scout.phase=="ready")
 		assert(not sim.territory.has(HILL) and not sim.rival.charted(HILL))
-		game.act("inspect/"+str(SITE))
+		game.world_click(SITE)
 		await frame("tower"+str(culture))
-		hit("hold")
+		hit("stop/%d"%SITE)
 		assert(not sim.sees(HILL) and sim.charted(HILL))
 		sim.advance()
 		# Settlers II: a pause keeps the scout inside his tower.
 		assert(scout.phase=="ready" and site.crew==[scout.id])
-		hit("hold")
+		hit("stop/%d"%SITE)
 		assert(Shift.until(sim,func():return sim.sees(HILL)))
 		scout=s.people[site.crew.front()]
 		assert(scout.tool=="bow" and scout.phase=="ready")
-		game.act("close")
+		game.hud.close_all()
 		sim.put(OTHER,"lookout",true)
 		sim.reindex()
 		Shift.staff(sim,OTHER)

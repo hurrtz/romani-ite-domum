@@ -72,7 +72,7 @@ static func fight(town) -> void:
 		var g:Dictionary=winner.s.guards[id]
 		g.wins+=1
 	fall(loser)
-	town.notify("Gullhaven’s Hall fell" if ours else "Your Hall fell","won" if ours else "lost")
+	town.notice("Watch",G.HOME,"Gullhaven’s Hall has fallen." if ours else "Your Hall has fallen.","won" if ours else "lost")
 
 static func relics(s:Dictionary) -> Array:
 	var result:=[]
@@ -121,7 +121,6 @@ static func return_cargo(town, winner, loser) -> void:
 			winner.s.erase("salvage")
 			winner.relics=Party.Atlas.discover(winner)
 			town.s.siege.stage="claimed"
-			town.notify("Recovered stores reached "+("your Hall" if won(town.s) else "Gullhaven"),"discovery")
 
 static func recover(town) -> void:
 	var m:Dictionary=town.s.siege

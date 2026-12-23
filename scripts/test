@@ -4,7 +4,6 @@ cd "$(dirname "$0")/.."
 jobs=${ALDER_TEST_JOBS:-1}
 if [[ "$jobs" != <1-> ]]; then echo "Use a positive number of test jobs." >&2; exit 1; fi
 scripts/check-art
-node artwork/lines.mjs --check
 scripts/import
 run_romani_test() {
     local test_file="$1" frames=600
@@ -13,6 +12,8 @@ run_romani_test() {
     # A full set of workshop poses now spans more than 600 frames.
     # Allow for four shores and audio shutdown after the last check.
     if [[ "$test_file" == game/view/*_test.gd ]]; then frames=2400; fi
+    # The interface tests draw only the windows, twice after every press.
+    if [[ "$test_file" == game/interface/*_test.gd ]]; then frames=9000; fi
     scripts/engine --headless --log-file "$log.engine.log" --quit-after "$frames" --script "res://${test_file#game/}" > "$log.log" 2>&1 || { cat "$log.log"; return 1; }
     cat "$log.log"
     if grep -Eq 'ERROR:|WARNING:|Assertion failed' "$log.log" || ! grep -q '^PASS ' "$log.log"; then return 1; fi

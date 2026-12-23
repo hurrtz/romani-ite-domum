@@ -332,10 +332,6 @@ static func promote(town, cell: int, b: Dictionary) -> void:
 		if risen and town.available(cell,"coin")>0:
 			b.stock.coin -= 1
 			for id in risen:s.guards[id].rank += 1
-			var first: Dictionary = s.guards[risen.front()]
-			var message := "%s promoted to %s" % [full_name(s,first),title(s,first)]
-			if risen.size()>1:message = "%d guards promoted with one coin" % risen.size()
-			town.notice("Watch",cell,message,"promotion")
 	if town.available(cell,"coin")>0 and pupils(s,cell):
 		var wait := LESSON+posmod(hash([s.seed,s.tick,G.seed_key(cell)]),LESSON_MORE)
 		b.promotion = {"from":s.tick,"at":s.tick+Trails.ticks(wait)}
@@ -426,7 +422,7 @@ static func advance(town) -> void:
 				s.sites[g.station].secured=true
 				changed = true
 				if roster(s,g.station).size() == 1:
-					town.notice("Watch",g.station,Book.NAMES[s.sites[g.station].kind] + " staffed  ·  Border extended","border")
+					town.notice("Watch",g.station,"Soldiers have moved into the %s. The border moves out."%Book.NAMES[s.sites[g.station].kind].to_lower(),"border")
 	# Swap after movement so the returning guard gets no extra step based
 	# on roster order. The reverse route is still protected from demolition.
 	for arrival in reliefs:
@@ -450,7 +446,6 @@ static func advance(town) -> void:
 		arrival.position = 0.0
 		arrival.erase("replacing")
 		arrival.arrived = s.tick
-		town.notice("Watch",arrival.station,"%s took over from %s" % [full_name(s,arrival),full_name(s,leaving)])
 	if changed:
 		town.reindex()
 	if s.tick % 8 == 0:

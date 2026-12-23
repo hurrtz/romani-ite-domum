@@ -143,7 +143,7 @@ static func restriction(s:Dictionary,cell:int) -> String:
 static func issue(s:Dictionary,cell:int,kind:String) -> String:
 	var needs:=Plan.size_of(kind)
 	var fits:=capacity(s,cell)
-	if fits==Size.NONE:return "Only a flag fits · "+restriction(s,cell)
+	if fits==Size.NONE:return "Only a flag fits. "+restriction(s,cell)
 	if needs<=fits:return ""
 	var why:="Needs open ground"
 	for d in G.FAN:
@@ -153,4 +153,4 @@ static func issue(s:Dictionary,cell:int,kind:String) -> String:
 	if fits==Size.SMALL:
 		for d in G.RING:
 			if s.land.has(cell+d) and absi(s.rise[cell+d]-s.rise[cell])>2*ALTITUDE:why="Steep slope"
-	return "%s · %s plot, needs %s" % [why,Plan.SIZES[fits],Plan.SIZES[needs]]
+	return "%s. %s plot, needs %s" % [why,Plan.SIZES[fits],Plan.SIZES[needs]]

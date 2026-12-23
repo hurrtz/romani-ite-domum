@@ -386,13 +386,10 @@ func of_kind(kind: String) -> int:
 			return cell
 	return -1
 
-# Player-facing notices are transient. Consumers use stable event names so
-# changing the wording never changes which sound or caption is selected.
+# A message for the player, about a place. The game takes the notice for
+# the sound that goes with it.
 func notice(topic:String,cell:int,message:String,event:="") -> void:
 	Reports.record(s,topic,cell,message)
-	notify(message,event)
-
-func notify(message: String, event := "") -> void:
 	notices.push_back({"text":message,"event":event})
 	if notices.size() > 8:
 		notices.pop_front()
@@ -523,7 +520,7 @@ func site_issue(cell: int, kind: String, auto_road := true, facing := Entrances.
 	if s.land[cell] != "":
 		return "Choose an open meadow"
 	if kind==Harbours.KIND and cell not in Harbours.points(s):return "Choose a harbour point on the coast"
-	if not Lots.capacity(s,cell):return "Only a flag fits · "+Lots.restriction(s,cell)
+	if not Lots.capacity(s,cell):return "Only a flag fits. "+Lots.restriction(s,cell)
 	# As in Settlers II any mine may stand on any mountain point; a mine
 	# without ore within reach idles (BQCalculator.h:66-67).
 	match Lots.terrain(s,veins,cell):
@@ -552,7 +549,7 @@ func site_issue(cell: int, kind: String, auto_road := true, facing := Entrances.
 				return "Place a flag here with F or turn with R"
 			return "No entrance this way. Turn with R."
 		if Entrances.choices(self,cell,Entrances.AUTO).is_empty():
-			return "Only a flag fits · No clear entrance inside your border"
+			return "Only a flag fits. No clear entrance inside your border"
 		return "No route to a flag. Place a flag with F."
 	if Roadworks.crosses(closing,path):
 		return "Wait for the road to clear"

@@ -36,8 +36,7 @@ func run() -> void:
 		var hut:int=sim.of_kind("forester")
 		var lodge:int=sim.of_kind("lodge")
 		var b:Dictionary=sim.s.sites[hut]
-		game.act("inspect/"+str(hut))
-		game.act("watch")
+		game.act("watch/"+str(hut))
 		game.hidden_ui=false
 		await frame("forest"+str(culture))
 		var anchors:Dictionary=game.world.life.trees.duplicate()
@@ -68,7 +67,7 @@ func run() -> void:
 				pan.delta = Vector2(10,4)
 				game._input(pan)
 				assert(not game.close_up)
-				game.act("watch")
+				game.act("watch/"+str(hut))
 			b.paused=false
 			snapshots[n]=action
 			await frame("plant%d-%d"%[culture,n])
@@ -86,7 +85,7 @@ func run() -> void:
 			if sim.s.sites[lodge].has("harvest") or sim.s.sites[lodge].output>=1:break
 			sim.advance()
 		assert(sim.s.sites[lodge].has("harvest") or sim.s.sites[lodge].output>=1)
-		game.reset_tools()
+		game.drop_tools()
 		game.hidden_ui=true
 		game.center=aim
 		for i in 104:

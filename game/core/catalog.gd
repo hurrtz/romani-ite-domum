@@ -419,4 +419,4 @@ static func label(goods: Dictionary) -> String:
 	var words := PackedStringArray()
 	for good in goods:
 		words.append(quantity(good,goods[good]))
-	return "  ·  ".join(words) if words.size() > 0 else "No materials"
+	return ", ".join(words) if words.size() > 0 else "No materials"

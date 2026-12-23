@@ -32,7 +32,7 @@ func run() -> void:
 	await process_frame
 	assert(IslandFrames._loading.is_empty(),"A removed island still holds a pending texture read")
 	boot()
-	assert(game.welcome.current.port==0 and game.journal.unlocked==0)
+	assert(game.hud.front.current.port==0 and game.journal.unlocked==0)
 	game.act("continue")
 	assert(game.center==Vector2(-30,77) and game.sim.s.tick==550)
 	# March for the gate. Exercise the real frame loop at top speed while
@@ -47,18 +47,18 @@ func run() -> void:
 	game.set_speed(4)
 	for i in ceili(224./(.20*game.speed*game.GAME_SECONDS_PER_SECOND)):
 		game._process(.20)
-		if game.modal: break
-	assert(game.modal=="arrival" and not game.hidden_ui)
+		if game.hud.has("arrival"): break
+	assert(game.hud.has("arrival") and game.hud.halted() and not game.hidden_ui)
 	var done: int = game.sim.s.campaign.done
 	assert(done>550 and done==game.sim.s.tick and game.accumulator==0)
 	game._process(.25)
 	assert(game.sim.s.tick==done and game.journal.unlocked==1)
 	assert(disk.read("auto").state.campaign.done==done and not game.save_issue)
-	assert(disk.summaries().auto.begins_with("Chapter I "))
+	assert(disk.summaries().auto.begins_with("Chapter I, "))
 	assert(game.store_game("one"))
-	game.act("close")
+	game.act("close/arrival")
 	game._process(.15)
-	assert(game.sim.s.tick>done and game.sim.s.campaign.done==done and game.modal=="")
+	assert(game.sim.s.tick>done and game.sim.s.campaign.done==done and not game.hud.halted())
 	var seal: String = game.journal.path(0)
 	assert(FileAccess.file_exists(seal))
 	game.queue_free()
@@ -67,12 +67,16 @@ func run() -> void:
 	boot()
 	assert(game.journal.best(0)==done and game.journal.unlocked==1)
 	game.act("continue")
-	assert(game.sim.s.tick==done and game.modal=="")
+	assert(game.sim.s.tick==done and not game.hud.panes)
 	assert(not game.step())
 	game.act("title")
 	assert(game.begin_chapter(1,3))
 	assert(game.sim.s.culture==2 and disk.read("previous").state.campaign.done==done)
-	game.act("new")
+	# A new island begins at the title and nowhere else.
+	game.act("begin")
+	assert(game.sim.s.has("campaign"))
+	game.act("title")
+	game.act("open/new")
 	game.act("begin")
 	assert(not game.sim.s.has("campaign") and game.journal.unlocked==1)
 	game.queue_free()
@@ -88,8 +92,8 @@ func run() -> void:
 	assert(game.journal.pending and game.journal.unlocked==1)
 	game.act("title")
 	game.quit_safely()
-	assert(game.front and game.modal=="exit_story")
-	game.act("close")
+	assert(game.front and game.hud.has("ask/exit_story"))
+	game.act("close/ask/exit_story")
 	game.journal.folder = folder
 	game.act("retry")
 	assert(not game.journal.pending and FileAccess.file_exists(seal))
