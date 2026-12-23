@@ -313,3 +313,7 @@ Choose one of four illustrated walls for each of the six possible door bearings.
 ## Turns at gates and yards
 
 **Decision · 2026-12-20.** [Marching groups](march.gd) turn their lateral spacing over a stride so the inside soldier keeps moving through sharp bends. A pack animal follows the velocity of its own place in the train, including the movement into line at the door and the host's rail. This closes the gap between facing and travel in the last few frames. [Sentries](watch.gd) use the projected flag for clearance before choosing the illustrated wall. Check [spacing and direction through bends](march_test.gd), [mules on short roads](caravan_test.gd) and [patrols at the gate](rounds_test.gd).
+
+## Burning timber and steam
+
+**Decision · 2026-12-23.** [Embers](embers.gd) draws five fires from a single [64-frame loop](../../artwork/blaze.mjs) in the same depth pass as the wreckage. Vary their size, phase and cadence, shear them in the [local wind](breeze.gd) and reuse the furnace and steam plumes. The [simulation](../core/fire.gd) sets the amount of fuel left. Interpolate to the next tick’s rain-adjusted progress for size and brightness. Keep animation on the clock since ignition so faster cooling never speeds up the flames. Fixed roots, ash and points of light keep the rubble still. Verify [pause and restore](embers_test.gd) in rain.

@@ -168,7 +168,7 @@ On the water, keep the raised stern, lanterns and overlapping strakes legible ag
 
 ## Burning plots
 
-**Decision · 2026-12-20.** [Embers](embers.gd) replaces the workshop and any jetty or crop at the first frame of destruction. Tie the smoke, the burning timber and glowing ruins to the saved ignition time. Play the fire sound only in the flaming phase and within earshot.
+**Decision · 2026-12-23.** Replace the workshop and any jetty or crop with [burning ruins](embers.gd) at once. Show distinct fires on fallen beams, with sparks and smoke following the island wind. The smaller fires die back first. Rain knocks the flames down, leaves pale steam above the coals and brings the rubble phase forward. Crackling stops when the last flame goes out. Let the glow fade while the plot cools. [Check both phases across saves](embers_test.gd).
 
 ## Woodland stands
 
