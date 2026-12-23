@@ -957,9 +957,10 @@ func work(cell: int) -> void:
 func advance() -> void:
 	s.tick += 1
 	if s.has("burns"):Fire.advance(self)
-	Woodland.grow(s)
-	Fields.advance(self)
-	Wildlife.advance(s)
+	if not s.has("home"):
+		Woodland.grow(s)
+		Fields.advance(self)
+		Wildlife.advance(s)
 	Residents.advance(self)
 	if s.has("patrols"):Patrol.advance(self)
 	PackTrains.advance(self)

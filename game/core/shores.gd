@@ -21,7 +21,7 @@ static func profile(number: int, options: Dictionary) -> PackedVector4Array:
 	var x:=cos(a)
 	var y:=sin(a*1.77)
 	var z:=sin(a*.71)
-	var k:float=options["size"]-1
+	var k:float=1. if options.has("opponents") else options["size"]-1
 	var parts:=PackedVector4Array()
 	match region:
 		Region.FJORDS:

@@ -2,15 +2,32 @@ extends "charter.gd"
 
 const Lanterns = preload("lanterns.gd")
 const Guild = preload("guild.gd")
-const MODES := {"village":"Guided village", "shore":"Bare shore", "race":"Harbour race"}
+const Army=preload("army.gd")
+var borders:=[]
+const MODES := {"battle":"Land battle", "village":"Guided village", "shore":"Bare shore", "race":"Harbour race"}
 var rival
 
 # Campaigns can specify an established district. The Free play map
 # preview and Set sail both use this single, independent opening.
-func begin_free(world_seed: int, mode: String, culture := 0, options := Options.STANDARD) -> void:
+func begin_free(world_seed: int, mode: String, culture := 0, options := Options.STANDARD, opponents:=Frontier.DEFAULT) -> void:
+	options=options.duplicate()
+	options.erase("opponents")
+	if mode=="battle":
+		if not Frontier.valid(opponents):opponents=Frontier.DEFAULT
+		options.opponents=opponents.size()
 	start_at_hall(world_seed,culture,options,mode=="shore")
 	s.mode=mode
 	rival=null
+	if mode=="battle":
+		s.orders_of_battle=opponents.duplicate(true)
+		s.foes=[]
+		s.defeated=[]
+		for order in Frontier.draw(opponents,culture):
+			var army:=Army.new()
+			army.settle(s,rivals.size()+1,order)
+			rivals.append(army)
+			s.foes.append(army.s)
+		update_borders(true)
 	if mode=="race":
 		rival=Guild.new()
 		rival.start_at_hall(world_seed,culture,options,false)
@@ -48,15 +65,34 @@ func begin(world_seed: int, mode: String, culture := 0, options := Options.STAND
 		s.opponent = rival.s
 
 func restore(state: Dictionary) -> void:
+	excluded={}
+	enemies={}
+	rivals=[]
+	sea_chart=PackedByteArray()
 	s = state
 	revealed=false
 	s.mode = s.get("mode","village")
 	reindex()
 	rival = null
+	if s.mode=="battle":
+		for record in s.foes:
+			var army:=Army.new()
+			army.s=record
+			Frontier.bind(record,s)
+			army.reindex()
+			rivals.append(army)
+		update_borders(true)
 	if s.mode == "race":
 		rival = Guild.new()
 		rival.s = s.opponent
 		rival.reindex()
+
+func update_borders(force:=false) -> void:
+	var players:=[self]+rivals
+	var versions:=players.map(func(t):return t.revision)
+	if not force and borders==versions:return
+	Frontier.reconcile(players)
+	borders=players.map(func(t):return t.revision)
 
 func advance() -> void:
 	if s.has("siege"):
@@ -69,6 +105,9 @@ func advance() -> void:
 		return
 	var result := winner()
 	super.advance()
+	if rivals:
+		for army in rivals:army.advance()
+		update_borders()
 	if s.has("campaign"):
 		Lanterns.Gate.watch(self)
 	if rival:

@@ -131,3 +131,5 @@ A [sentry](../core/garrison.gd) at a post can carry the tick of arrival. Reject 
 ## Version 16
 
 **Decision · 2026-12-22.** Settlers II rules changed what an island contains: a full headquarters with its people, cattle instead of hides at the farm, the butcher and his tool, and optional [shares](../core/shares.gd) of scarce goods. The owner chose not to convert earlier games. The loader accepts version 16 only; [older files](legacy_test.gd) stay on disk untouched and are listed as unreadable.
+
+**Decision · 2026-12-23.** [Battle records](battle.gd) store shared terrain once and omit the derived occupancy and claim indexes. Validate the roster, home positions, clocks and cross-town occupancy alongside the ordinary town checks. Restore the shared references before indexing the towns. This reduces file growth and ensures that logging or levelling by one army remains visible to all after loading. [Frontier checks](../core/frontier_test.gd).

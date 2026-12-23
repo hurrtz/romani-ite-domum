@@ -139,6 +139,7 @@ static func plot(town,cell:int) -> int:
 	if town.territory.has(cell) and not town.can_build(cell,KIND,false):
 		var link:Array=town.Entrances.plan(town,cell,false,town.Entrances.AUTO,KIND)
 		if link.size()>1 and (s.markers.has(link[-1]) or not town.Streets.flag_issue(town,link[-1])):return link[-1]
+	if town.excluded and G.within(cell,4).any(func(n):return town.excluded.has(n)):return -1
 	# isHarborPointFree: nobody else's land within four points. Border
 	# stones do not matter to a ship: the new harbour moves them outwards.
 	for place in s.get("landmarks",{}):

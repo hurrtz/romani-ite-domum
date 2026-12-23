@@ -36,7 +36,7 @@ static func reset(town) -> void:
 # a post that a village holds.
 static func enemies(town) -> Dictionary:
 	var s:Dictionary=town.s
-	var found:={}
+	var found:Dictionary=town.enemies.duplicate()
 	for camp in s.get("landmarks",{}):
 		var place:Dictionary=s.landmarks[camp]
 		if place.id>=town.Landmarks.CULTURE and place.resolved<0:found[camp]=town.Allies.REACH

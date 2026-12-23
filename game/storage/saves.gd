@@ -1,5 +1,6 @@
 extends "snapshot.gd"
 
+const Battle=preload("battle.gd")
 const Challenge=preload("challenge.gd")
 const Records = preload("records.gd")
 const Hunter = preload("../core/hunter.gd")
@@ -41,11 +42,14 @@ func valid(envelope: Dictionary) -> bool:
 		return false
 	if not envelope.get("day",1) is int or not envelope.get("name","") is String or not envelope.get("date","") is String:
 		return false
-	var towns := Records.towns(envelope.get("state"))
+	var state=envelope.get("state")
+	var battle:bool=state is Dictionary and state.get("mode")=="battle"
+	var towns := Battle.towns(state) if battle else Records.towns(state)
+	if towns.is_empty():return false
 	for s in towns:
-		if not Village.Vision.valid(s) or not Village.Relief.valid(s) or not Village.Entrances.valid(s) or not island(s) or not Settlement.valid(s):
+		if not Village.Vision.valid(s) or (not s.has("home") and not Village.Relief.valid(s)) or not Village.Entrances.valid(s) or not island(s) or not Settlement.valid(s):
 			return false
-	return Challenge.valid(towns)
+	return battle or Challenge.valid(towns)
 
 func island(s: Dictionary) -> bool:
 	if s.has("shells") or not s.has("options"):
@@ -73,7 +77,9 @@ func island(s: Dictionary) -> bool:
 
 func read_file(filename: String) -> Dictionary:
 	var result := decode(filename,MAX_BYTES)
-	if result:Records.link_stone(result.get("state"))
+	if result and result.get("state") is Dictionary and result.state.get("mode")=="battle":
+		if not Battle.unpack(result.state):return {}
+	elif result:Records.link_stone(result.get("state"))
 	return result if result and valid(result) else {}
 
 func read(slot: String) -> Dictionary:
@@ -134,6 +140,7 @@ func checkpoint() -> Error:
 func write_record(slot: String, envelope: Dictionary) -> Error:
 	if not valid(envelope):
 		return ERR_INVALID_DATA
+	if envelope.state.get("mode")=="battle":envelope=Battle.pack(envelope)
 	return write_checked(path(slot),envelope,read_file)
 
 func summaries() -> Dictionary:

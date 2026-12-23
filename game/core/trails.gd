@@ -124,6 +124,7 @@ static func choose(s:Dictionary,start:int,kind:String,quality:Callable,taken:={}
 		var any:=false
 		for n in all[r]:
 			if taken.has(n) or not area.depth.has(n):continue
+			if s.has("domain") and not s.domain.has(n):continue
 			var q:int=quality.call(n)
 			if q<0:continue
 			classes[q].append(n)

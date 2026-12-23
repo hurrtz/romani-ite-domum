@@ -11,7 +11,7 @@ const LABELS := {
 	"supplies":["Lean","Standard","Generous"]
 }
 const ORIGINAL:=3
-const RADII := [11.4,13.9,16.3,16.3]
+const RADII := [11.4,13.9,16.3,16.3,16.3,16.3]
 const WIDE_MEADOW:=2.5
 const WIDE_COAST:=3.15
 const GAME_DENSITY := [.64,1.0,1.42]
@@ -27,9 +27,16 @@ const SHORE := [
 ]
 
 static func chart(s:Dictionary) -> int:
-	return ORIGINAL if s.get("original_coast",false) else s.options["size"]
+	return ORIGINAL if s.get("original_coast",false) else map_size(s.options)
+
+# All shores in a battle have room for five founding claims, even on Small.
+static func map_size(options:Dictionary) -> int:
+	if options.has("opponents") and options["size"]<2:return 4+options["size"]
+	return options["size"]
 
 static func extent(size:int,headlands:bool) -> float:
+	if size==4:return 2.15 if headlands else 1.8
+	if size==5:return 2.65 if headlands else 2.15
 	if size!=2:return 1.
 	return WIDE_COAST if headlands else WIDE_MEADOW
 
@@ -52,8 +59,9 @@ static func terrain_mix(s:Dictionary) -> Dictionary:
 	return TERRAIN_MIX[s.options.get("landscape",0)]
 
 static func valid(values: Variant) -> bool:
-	if not values is Dictionary or values.size()!=STANDARD.size()+int(values.has("landscape")):
+	if not values is Dictionary or values.size()!=STANDARD.size()+int(values.has("landscape"))+int(values.has("opponents")):
 		return false
+	if values.has("opponents") and (not values.opponents is int or values.opponents not in range(1,5)):return false
 	if values.has("landscape") and (not values.landscape is int or values.landscape<1 or values.landscape>=Shores.NAMES.size()):
 		return false
 	for field in STANDARD:

@@ -49,6 +49,7 @@ static func form(s:Dictionary) -> PackedByteArray:
 		if G.coast(s.land,cell):continue
 		var p:=G.ground(G.offset(cell))
 		var d:=p.length()
+		for home in s.get("camps",[]):d=minf(d,G.distance(cell,home))
 		if d<=1.5:continue
 		var small:=rough.get_noise_2dv(p)
 		var hills:=5.+12.*smoothstep(-.46,.65,small)

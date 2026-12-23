@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Frontier=preload("frontier.gd")
 const Blueprint = preload("blueprints.gd")
 const Patrol=preload("patrol.gd")
 const Geology=preload("geology.gd")
@@ -56,6 +57,9 @@ var s: Dictionary:
 		veins={}
 var linked: Dictionary
 var territory: Dictionary
+var excluded:={}
+var enemies:={}
+var rivals:=[]
 # Owned points beside land outside the claim carry the border stones.
 # As in Settlers II they take no flag, road or building.
 var border: Dictionary
@@ -83,17 +87,24 @@ func update_sight() -> void:
 	Vision.rebuild(self)
 	relics = Landmarks.discover(self)
 
-func prepare_island(world_seed: int, culture: int, options: Dictionary, original: bool, grouped: bool) -> void:
-	assert(Options.valid(options) and (not original or options["size"]==2))
-	revealed=false
-	sea_chart=PackedByteArray()
+func empty_town(world_seed:int,culture:int,options:Dictionary) -> void:
 	s = {
-		"seed": world_seed, "culture":culture, "options":options.duplicate(), "land": G.generate(world_seed,options,original,grouped), "stumps": {}, "regrowth": {}, "fields": {}, "fish": {}, "roads": {}, "sites": {},
+		"seed": world_seed, "culture":culture, "options":options.duplicate(), "land": {}, "stumps": {}, "regrowth": {}, "fields": {}, "fish": {}, "roads": {}, "sites": {},
 		"carriers": [], "markers": {}, "freight": {}, "serial": 0, "badges": 0,
 		"contracts":0, "feast_until":0, "fortified": {}, "wear": {}, "handoffs": 0, "team": 2, "tick": 0, "orders": 0, "deliveries": 0,
 		"made": {}, "eaten": 0, "history": [], "traffic": {}, "chapter": 0,
 		"ribbon": false
 	}
+
+func prepare_island(world_seed: int, culture: int, options: Dictionary, original: bool, grouped: bool) -> void:
+	assert(Options.valid(options) and (not original or options["size"]==2))
+	revealed=false
+	excluded={}
+	enemies={}
+	rivals=[]
+	sea_chart=PackedByteArray()
+	empty_town(world_seed,culture,options)
+	s.land=G.generate(world_seed,options,original,grouped)
 	if original:s.original_coast=true
 	if grouped:
 		s.hinterland=true
@@ -105,10 +116,12 @@ func prepare_island(world_seed: int, culture: int, options: Dictionary, original
 	# Settlers II terrain per triangle, then the relief it shapes and the
 	# ore under every mountain point.
 	s.terrain=Geology.Terrain.paint(s)
+	if s.options.has("opponents"):Frontier.survey(s)
 	Relief.start(s)
 	s.deposits=Geology.deposit(s)
 	veins=Geology.formations(s)
 	Geology.Terrain.settle(s,s.land)
+	if s.has("camps"):Frontier.stock(s)
 	notices.clear()
 	Garrison.start(s)
 	put(G.HOME, "hall", true,true,G.SIDE)
@@ -117,25 +130,32 @@ func prepare_island(world_seed: int, culture: int, options: Dictionary, original
 # flag, leaving the player every other plot and the first street.
 func start_at_hall(world_seed: int, culture: int, options: Dictionary, shore: bool) -> void:
 	prepare_island(world_seed,culture,options,false,true)
-	s.sites[G.HOME].founding=true
-	s.roads[front(G.HOME)]=true
+	found(G.HOME,shore)
+	Landmarks.populate(s,HALL_RADIUS,func(cell,kind):return can_build(cell,kind)=="")
+	if s.has("camps"):
+		# Independent villages remain in the peaceful games. Here every
+		# rival is a real settlement, and treasure still rewards scouting.
+		for n in s.landmarks.keys():
+			if s.landmarks[n].id>=Landmarks.CULTURE or s.camps.any(func(k):return G.hops(n,k)<=9):
+				s.landmarks.erase(n)
+	Harbours.start(s)
+	Wildlife.start(s)
+	reindex()
+
+func found(hall:int,shore:bool) -> void:
+	s.sites[hall].founding=true
+	s.roads[front(hall)]=true
 	s.links={}
 	Entrances.survey(s)
 	Residents.start(s)
 	Residents.founders(s)
 	PackTrains.start(s)
-	Options.fund(s,G.HOME,shore)
+	Options.fund(s,hall,shore)
 	s.landmarks={}
 	s.mission={}
 	reindex()
-	Landmarks.populate(s,HALL_RADIUS,func(cell,kind):return can_build(cell,kind)=="")
-	Harbours.start(s)
-	Wildlife.start(s)
-	reindex()
 
-# The prepared district obeys the same rules as a player's town: flags
-# two edges apart along the main street, no building beside another, and
-# the three points behind each large building left open.
+# The established campaign district leaves room behind its large buildings.
 const DISTRICT := [["lodge",-3,0,G.SIDE],["forester",-4,1,1],
 	["quarry",0,-3,G.SIDE+1],["farm",3,3,-1],["pier",5,1,-1]]
 const STREETS := [[[-3,1],[-2,1],[-1,1],[0,1]],[[0,1],[1,1],[2,1]],[[2,1],[3,1],[4,1]],
@@ -248,7 +268,12 @@ func reindex() -> void:
 	Relay.rebuild(s,sections)
 	linked = G.connected(s.roads,sections.walking,G.hubs(s))
 	closing = Roadworks.plan(self,s.get("cuts",{}))
-	territory = coverage()
+	set_claim(coverage())
+	Posts.stray(self)
+
+func set_claim(claim:Dictionary) -> void:
+	territory=claim
+	if s.has("camps"):s.domain=territory
 	border = {}
 	for cell in territory:
 		for d in G.FAN:
@@ -258,7 +283,6 @@ func reindex() -> void:
 	update_sight()
 	paths.clear()
 	refresh_land()
-	Posts.stray(self)
 
 # Cutting, planting and quarrying change which plots and footpaths
 # are available without breaking up any of the existing road crews.
@@ -301,6 +325,11 @@ func havens() -> Array:
 		return b.kind==Harbours.KIND and not b.closing and (b.ready or b.has("sea")))
 
 func coverage(change_cell := -1, staff := 0) -> Dictionary:
+	var land:=claimable(change_cell,staff)
+	for cell in excluded:land.erase(cell)
+	return land
+
+func claimable(change_cell := -1, staff := 0) -> Dictionary:
 	var land := {}
 	for hall in G.halls(s):
 		for cell in G.within(hall,hall_reach(hall)):
@@ -568,7 +597,7 @@ func build(cell: int, kind: String, auto_road := true, facing := Entrances.AUTO)
 # A new landing is a Hall with its flag, as a Settlers II harbour. The
 # landing party lives in the Hall.
 func landing(cell:int) -> Dictionary:
-	if territory.has(cell) or not sees(cell) or capacity(cell)<Blueprint.Size.LARGE:return {}
+	if excluded.has(cell) or territory.has(cell) or not sees(cell) or capacity(cell)<Blueprint.Size.LARGE:return {}
 	var busy:={}
 	for trail in field_trips().values():
 		for point in trail:busy[point]=true

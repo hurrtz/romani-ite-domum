@@ -258,7 +258,7 @@ static func generate(world_seed: int, options := Options.STANDARD, original:=fal
 	var rng := RandomNumberGenerator.new()
 	rng.seed = world_seed
 	var pieces:=Shores.profile(world_seed,options)
-	var size:int=Options.ORIGINAL if original else options["size"]
+	var size:int=Options.ORIGINAL if original else Options.map_size(options)
 	# A ground circle of this radius spans 2/sqrt(3) as many lattice steps.
 	var radius:=mini(CENTER-1,ceili(17.76*Options.extent(size,not pieces.is_empty())/RISE)+1)
 	for y in range(-radius,radius+1):
@@ -295,7 +295,7 @@ static func generate(world_seed: int, options := Options.STANDARD, original:=fal
 		land[at(off.x, off.y)] = "rock"
 	for off in [Vector2i(-4, 1), Vector2i(4, -1), Vector2i(4, 0), Vector2i(4, 1), Vector2i(4, 2), Vector2i(3, 3)]:
 		land[at(off.x, off.y)] = ""
-	if size==2 or not pieces.is_empty():
+	if size>=2 or not pieces.is_empty():
 		# A beach may include offshore sandbars. No plot, tree, animal
 		# or discovery belongs there if a road cannot reach it.
 		var mainland:=connected(land)
@@ -551,4 +551,4 @@ static func connected(roads: Dictionary, edges = null, roots:=[HOME]) -> Diction
 
 # Once a building stops trading its fire still occupies the ground.
 static func occupied(s:Dictionary,cell:int) -> bool:
-	return s.sites.has(cell) or (s.has("burns") and s.burns is Dictionary and s.burns.has(cell))
+	return s.sites.has(cell) or (s.has("foreign") and s.foreign.has(cell)) or (s.has("burns") and s.burns is Dictionary and s.burns.has(cell))
