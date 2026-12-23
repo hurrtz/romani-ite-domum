@@ -2,6 +2,12 @@
 
 Draw each asset from original shapes on an integer pixel lattice. Use a dark warm contour, sunlit upper left facets, cooler shadows, lively silhouettes and small activity cues. Turquoise roofs and vermilion tiles anchor the village. Keep working figures visible against ochre roads. Assets are transparent and independent of terrain.
 
+## Mac icon studies
+
+**Open question · 2026-12-23.** Which emblem should replace the striped lighthouse? [Compare all three](icon-studies/index.html) with the current icon at 32, 48, 64 and 96 points on both backgrounds. The [Beacon](icon-studies/01-the-beacon.png) follows the stepped [Aurelian lighthouse](shoreline/light-aur.png) with its open brazier. The [Aureus](icon-studies/02-the-aureus.png) uses a helmeted profile in relief. [Homeward](icon-studies/03-homeward.png) takes its sail from the [opening harbour](../game/art/harbour.png).
+
+Keep the three transparent 1024 px studies and their [generation prompts](icon-studies/prompts.json) outside the game export until the owner chooses. [The existing generator](icon.mjs) still supplies the shipped icon.
+
 ## Pipeline
 
 Run the Node drawing scripts from the repository root. [Check art](../scripts/check-art) rebuilds the atlases away from the working tree, checks each frame for transparent margins, and compares textures and anchors with the committed files. `pixels.mjs` owns the lossless RGBA encoder, deterministic brush randomness and drawing primitives. Commit source, generated textures in `game/art/` and Godot import metadata together. Check the sheet and a game frame with nearest filtering after changing scale or anchors.

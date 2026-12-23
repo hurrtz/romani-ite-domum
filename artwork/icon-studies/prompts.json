@@ -1,0 +1,51 @@
+{
+  "generator": "Built-in OpenAI image generation",
+  "background": "transparent",
+  "artboard": [
+    1024,
+    1024
+  ],
+  "units": "pixels",
+  "format": "The frame gives the left, top, side length and corner radius fraction within the original 1254 px square. The icon is centred on the transparent artboard at the stated width.",
+  "variants": [
+    {
+      "title": "The Beacon",
+      "asset": "01-the-beacon.png",
+      "source": "artwork/shoreline/light-aur.png",
+      "frame": [
+        61,
+        71,
+        1126,
+        0.25
+      ],
+      "width": 824,
+      "prompt": "Use case: logo-brand, visual adaptation of supplied game artwork.\nRedesign image 1, the actual little Roman lighthouse building from an original island settlement game, into a finished, beautiful pixel art macOS app icon. ONE icon only, perfectly square canvas, transparent outside the icon. Keep its character and its specific architecture. Draw the same stepped square three-storey ivory travertine beacon, each storey a little smaller and set back, narrow red brick string courses, projecting square cornices, tiny black arched windows, the attached low white keeper's cottage with terracotta tile roof on the lower right. In place of a roof on the tower there is a dark iron brazier holding a very prominent wind-tossed, forked golden-orange open FIRE with a near-white heart. No lantern room or lamp, no red stripes, no electric beams.\nCompose a single large, heroic three-quarter isometric tower rising from a tiny dark rocky outcrop, strong simplified silhouette, take up most of the picture, with its cottage a secondary detail. Turquoise waves with two or three sculptural pixel crests curl around the foot. A sky of rich inky blue violet at the top, peach and warm coral sunset at the low horizon, just a few tiny stars. Warm side light and cool shadow. The brilliantly glowing flame against the navy is the focal point and should read at small size. Everything is contained in one centered continuous rounded-square app tile with crisp corners, a narrow dark ink keyline, exactly equal breathing room about 8 percent on all four sides. Fill the tile to its edges with the scene, with no gaps inside the tile. The surrounding margin must be truly alpha transparent.\nArt direct like the best 1990s hand-clustered 16-bit pixel art, large designed pixel blocks on a consistent roughly 112px grid enlarged with nearest-neighbor, restrained palette, stepped contours, confident shapes and an appealing little miniature, beautiful even at Dock size. No stray noise, tiny textures, soft blending, mockup, extra symbols, characters, text, letters, badges, watermark or drop shadow outside the tile."
+    },
+    {
+      "title": "The Aureus",
+      "asset": "02-the-aureus.png",
+      "source": null,
+      "frame": [
+        14,
+        20,
+        1216,
+        0.5
+      ],
+      "width": 860,
+      "prompt": "Use case: logo-brand.\nCreate a single highly distinctive macOS game icon as a real ancient Roman gold coin with a sculpted high-relief profile. Square composition. A solitary perfectly circular, centered, front-on gold aureus, almost touching all four sides but with a completely transparent clear margin of about 8 percent. Crisp alpha cut around the entire coin with no surrounding square or background. No text, letters, date, lettering, numerals, inscription, watermark or modern elements.\nDesign the coin as an iconic miniature sculpture for an original Roman harbour settlement strategy game. Striking classical right-facing profile of a fictional Roman citizen wearing a boldly recognizable Roman galea helmet with a thick high swept-back crest. Crop just below the neck like a classical coin. A powerful simple hooked nose, chin and dignified gaze modeled in warm polished gold. The crest has a richly colored oxblood red enamel inlay that sweeps like the shape of an open fire and forms a broad graphic red arc along the top of the coin. The portrait fills most of the coin face, silhouetted against a very dark, deeply recessed antique bronze field. On the lower left, a curved sprig of five or six broad, raised gold laurel leaves. A single bold, raised gold rim and restrained beading inside it. Deep relief, burnished amber shadows, bright light grazing from upper left, subtle worn facets and sharply readable edges. One unified piece of premium crafted metalwork, tactile and weighty, with an exceptionally clear contour that also looks striking small at 48px. Face of coin parallel to camera, no tilt. No extra ornaments or props. Transparent exterior, no cast shadow, no table, no display stand. No actual historical individual, no photo of a human."
+    },
+    {
+      "title": "Homeward",
+      "asset": "03-homeward.png",
+      "source": "game/art/harbour.png",
+      "frame": [
+        129,
+        139,
+        982,
+        0.24
+      ],
+      "width": 824,
+      "prompt": "Use case: logo-brand, style transfer and simplification.\nTransform just the central sailing ship in the supplied title painting of an original Roman island settlement game into a bold iconic FLAT graphic macOS app logo. Discard all the other scenery. Vast simplification into an elegant, playful, mid-century Mediterranean travel-poster symbol. A full, billowing vermilion red sail shaped like the flick of an open flame, a crisp wide ivory sweep cut through it for the sail's stripe, a tiny mast and streaming pennant, a compact dark petrol-blue crescent wooden hull with a raised curved prow and a small ivory eye for a Roman merchant ship. Use a single warm yellow sun disk tucked behind the sail to the upper right. Two bold interlocking turquoise and deep teal wave shapes in the foreground sweep up from the left, broken by a clear creamy swoop of negative space. Give it movement toward the right. Use the shape of the sail, the peak of the wave and the tilt of the boat to make one unmistakable silhouette. The sail should dominate. Intentionally off-center internal composition, optically balanced.\nOne centered rounded-square ivory enamel-like solid tile on a transparent square canvas. Have the two geometric waves run edge to edge inside the tile and fill the lower quarter, clipped cleanly by its rounded bottom corners. Clear equal transparent breathing room around all four outside edges about 8 percent each. An instantly recognizable graphic maritime brand mark even at just 32px. Crisp, confident, mathematically clean vector-like cut-paper shapes, bold negative space and smooth visual rhythm, 5 or 6 bold solid color fills only. Absolutely flat. No linework, no small rigging, no people, no texture, no gradients, no illustrations of a landscape, no buildings, no lighthouse tower, no letters, words, numbers, watermark, logo presentation board or extra badges. Exactly one superbly proportioned icon. No cast shadow outside tile."
+    }
+  ]
+}

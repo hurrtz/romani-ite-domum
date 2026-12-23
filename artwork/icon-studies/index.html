@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Romani ite domum · App icons</title>
+<style>
+@font-face{font-family:Cinzel;src:url(../../game/interface/fonts/Cinzel.ttf)}
+@font-face{font-family:Alegreya;src:url(../../game/interface/fonts/AlegreyaSans-Medium.ttf)}
+@font-face{font-family:Alegreya;src:url(../../game/interface/fonts/AlegreyaSans-Bold.ttf);font-weight:bold}
+*{box-sizing:border-box}
+body{margin:0;color:#fff4d9;background:#10292e;--gold:#ffcc78;--soft:#bdd1c8;--line:#395053;--active:#304b4d;font:18px Alegreya,sans-serif}
+body.day{color:#183037;background:#fbf4e3;--gold:#8b451b;--soft:#516359;--line:#d0c6b0;--active:#eadcc0}
+main{width:min(1120px,93%);margin:clamp(20px,4vh,60px) auto}
+header,section>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:Cinzel,Georgia,serif;font-weight:650}
+h1{font-size:clamp(26px,3vw,40px);line-height:1.15}
+h2{font-size:clamp(18px,2vw,25px)}
+header{border-bottom:1px solid var(--line);padding-bottom:22px}
+small,.number{color:var(--gold);font-size:14px;letter-spacing:.16em;font-weight:700;text-transform:uppercase}
+small{display:block;margin:0 0 6px}
+nav{display:flex;gap:2px;border-radius:10px;padding:3px;border:1px solid var(--line)}
+button{cursor:pointer;background:none;color:var(--soft);border:none;font:700 16px Alegreya,sans-serif;padding:7px 15px;border-radius:7px}
+button[aria-pressed=true]{background:var(--active);color:var(--gold)}
+button:hover,a:hover h2{color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#choices{display:grid;grid-template-columns:repeat(3,1fr);gap:2%;text-align:center;padding:16px 0 37px}
+a{display:block;color:inherit;text-decoration:none}
+a img{display:block;width:min(100%,302px);height:auto;margin:auto;filter:drop-shadow(0 6px 5px #090f1330)}
+.number{margin-right:10px;vertical-align:3px;font-family:Alegreya,sans-serif}
+p{color:var(--soft);margin-top:5px}
+section{border-top:1px solid var(--line);padding-top:20px;--size:64px}
+h3{font-size:21px}
+#dock{border-radius:16px;isolation:isolate;position:relative;overflow:hidden;padding:24px 12px;display:grid;place-items:center;margin-top:14px;color:#fff9e9}
+#dock:before{content:"";position:absolute;inset:-14px;background:linear-gradient(#0b242c40,#0c28338c),url(../../game/art/harbour.png) center 55%/cover;filter:blur(5px);z-index:-1}
+.day #dock:before{filter:blur(5px) brightness(1.42)}
+#tray{display:grid;grid-template-columns:repeat(4,1fr);padding:12px 10px 10px;border-radius:22px;background:#10252fa6;border:1px solid #ffffff47;box-shadow:0 4px 12px #0e283233;backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px)}
+.day #tray{background:#fffcf0af;color:#0c2430}
+figure{margin:0;text-align:center;width:clamp(62px,17vw,126px);font-size:15px;font-weight:bold}
+figure:first-of-type{border-right:1px solid #aeb8ac78}
+figure img{display:block;width:min(var(--size),100%);height:auto;margin:0 auto 4px;filter:drop-shadow(0 2px 2px #08151947)}
+@media(max-width:740px){
+  header{padding-bottom:14px}
+  #choices{grid-template-columns:1fr;gap:12px;text-align:left;padding-bottom:24px}
+  a{display:grid;align-items:center;grid-template-columns:34% 1fr;gap:12px}
+  p{font-size:16px}
+  .number{vertical-align:1px}
+  button{padding:7px 11px}
+  figure{width:max(var(--size),clamp(58px,20vw,124px));font-size:14px}
+  #tray{padding-inline:6px}
+  #dock{padding-inline:3px}
+}
+@media(max-width:485px){
+  section:has(button[value="96"][aria-pressed=true]) #tray{grid-template-columns:repeat(2,1fr);gap:12px}
+  figure:first-of-type{border-right:none}
+}
+</style>
+<main>
+<header>
+  <div><small>Mac app icons</small><h1>Romani ite domum</h1></div>
+  <nav aria-label="Background" id="background">
+    <button aria-pressed="true" value="night">Dark</button>
+    <button aria-pressed="false" value="day">Light</button>
+  </nav>
+</header>
+<div id="choices">
+  <a href="01-the-beacon.png">
+    <img src="01-the-beacon.png" alt="Stepped lighthouse with an open flame against a sunset">
+    <div><h2><span class="number">01</span>The Beacon</h2><p>Aurelia’s lighthouse in pixel art</p></div>
+  </a>
+  <a href="02-the-aureus.png">
+    <img src="02-the-aureus.png" alt="Helmeted profile embossed on a gold coin">
+    <div><h2><span class="number">02</span>The Aureus</h2><p>A Roman crest in gold and enamel</p></div>
+  </a>
+  <a href="03-homeward.png">
+    <img src="03-homeward.png" alt="A scarlet sail above two turquoise waves">
+    <div><h2><span class="number">03</span>Homeward</h2><p>The ship from the opening scene</p></div>
+  </a>
+</div>
+<section aria-label="Dock comparison">
+  <div>
+    <h3>In the Dock</h3>
+    <nav id="sizes" aria-label="Icon size in points">
+      <button value="32" aria-pressed="false">32</button>
+      <button value="48" aria-pressed="false">48</button>
+      <button value="64" aria-pressed="true">64</button>
+      <button value="96" aria-pressed="false">96</button>
+    </nav>
+  </div>
+  <div id="dock">
+    <div id="tray">
+      <figure><img src="../../game/art/icon.png" alt="Striped lighthouse"><figcaption>Current</figcaption></figure>
+      <figure><img src="01-the-beacon.png" alt=""><figcaption>Beacon</figcaption></figure>
+      <figure><img src="02-the-aureus.png" alt=""><figcaption>Aureus</figcaption></figure>
+      <figure><img src="03-homeward.png" alt=""><figcaption>Homeward</figcaption></figure>
+    </div>
+  </div>
+</section>
+</main>
+<script>
+for (const bar of document.querySelectorAll('nav')) {
+  bar.addEventListener('click', event => {
+    const button = event.target.closest('button')
+    if (!button) return
+    for (const other of bar.children) other.setAttribute('aria-pressed', other === button)
+    if (bar.id === 'background') document.body.classList.toggle('day', button.value === 'day')
+    else document.querySelector('#dock').style.setProperty('--size', button.value + 'px')
+  })
+}
+</script>
+</html>
