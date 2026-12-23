@@ -18,6 +18,16 @@ for cpu in arm64 x86_64; do
     lipo "$app/Contents/MacOS/$binary" -verify_arch "$cpu"
 done
 test "$(plutil -extract LSApplicationCategoryType raw "$app/Contents/Info.plist")" = "public.app-category.strategy-games"
+# Run the long-session check against the actual template in both packaging modes.
+scratch="$(mktemp -d "$PWD/build/launch.XXXXXXXX")"
+trap '/bin/rm -rf "$scratch"' EXIT
+renderer="$PWD/logs/renderer.log"
+HOME="$scratch" CFFIXED_USER_HOME="$scratch" "$app/Contents/MacOS/$binary" \
+  --headless --audio-driver Dummy --log-file "$scratch/renderer.log" --quit-after 10 \
+  --script "$PWD/scripts/check-renderer.gd" -- --sandbox --title > "$renderer" 2>&1 || { cat "$renderer"; exit 1; }
+cat "$renderer"
+grep -q '^PASS renderer skipped the reserved RID validator' "$renderer"
+if grep -Eq 'ERROR:|WARNING:' "$renderer"; then exit 1; fi
 if [[ "${1:-}" == --headless ]]; then
     case "$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")" in
         local.alderwake.game) profile="Alderwake" ;;
@@ -25,8 +35,6 @@ if [[ "${1:-}" == --headless ]]; then
         *) echo "Unexpected game identifier" >&2; exit 1 ;;
     esac
     version="$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")"
-    scratch="$(mktemp -d "$PWD/build/launch.XXXXXXXX")"
-    trap '/bin/rm -rf "$scratch"' EXIT
     log="$PWD/logs/launch.log"
     HOME="$scratch" CFFIXED_USER_HOME="$scratch" "$app/Contents/MacOS/$binary" \
       --headless --audio-driver Dummy --log-file "$scratch/engine.log" --quit-after 200 \

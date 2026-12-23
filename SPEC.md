@@ -10,6 +10,8 @@ A private, offline island settlement game for macOS. Grow a coastal hamlet by la
 - Make the island interesting to watch when the player puts the mouse down. Keep the screen as empty as in Settlers II and the landscape readable.
 - Use original art, world layout, audio, interface and scenarios. No external game files, account or network are needed for play.
 
+**Decision · 2026-12-23.** Keep a settlement playable over a long session without asking the player to restart periodically. Each Mac build must pass the [drawing resource check](scripts/check-renderer.gd) in isolation. Keep existing island saves readable across this engine change.
+
 ## People and time
 
 **Decision · 2026-12-20.** Keep one ordinary clock. At 1× a game second takes three real seconds, matching the owner's Option+2 playtest in 0.24.0. This puts a carrier on a level unimproved road at about 66 pixels per second at default zoom. Keep delivery, production and demand in step. Pause leaves planning available. Optional playtest multipliers affect both shores equally. All island motion, production, daylight and competition follow that same clock. Controls and music stay responsive at every speed.
