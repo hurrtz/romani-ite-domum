@@ -96,6 +96,8 @@ Each flag holds eight goods. Set them down before the next crew collects them. K
 
 **Decision · 2026-12-16.** Add a voluntary shipbuilding project after the charter. Build beyond the original boundary and send a vessel on the Long Crossing. This gives the player a reason to run a longer supply network while keeping the first seven goals and the race finish within reach of a small village.
 
+**Decision · 2026-12-23.** Show the six planned civilizations alongside the five playable ones wherever a founder is chosen. Keep them unavailable to players and computer opponents until their buildings, people and rules are ready.
+
 ## The five shores
 
 **Decision · 2026-12-16.** Extend the economic game with exploration. Add four playable communities with their own architecture, people and specialties. Use original fictional settlements drawing on Roman, West African Sahelian, Norse and Chinese design traditions. They share the same production rules and can each reach every ending. The setting is fictional.

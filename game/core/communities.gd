@@ -2,6 +2,8 @@ extends RefCounted
 
 # Fictional trading communities with equal access to every craft and ending.
 const NAMES := ["Aurelia","Saffron League","Fjord Clans","Jade Rivers","Torc Kindred"]
+# Planned names have no save IDs, artwork or eligibility for a random draw.
+const PLANNED := ["Greeks","Egyptians","Parthians","Nabataeans","Dacians","Yayoi Japanese"]
 const HERITAGE := ["Roman","West African Sahel","Norse • Viking age","Chinese","Celtic • Iron Age"]
 const SPECIALTIES := [
 	["mine","foundry","smith"],

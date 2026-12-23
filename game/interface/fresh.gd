@@ -71,12 +71,13 @@ func draw(on) -> void:
 		i+=1
 	var pitch:=(RIGHT+WIDE+6)/Peoples.NAMES.size()
 	for people in Peoples.NAMES.size():
-		var card:=area(people*pitch,332,pitch-6,172)
+		var card:=area(people*pitch,328,pitch-6,144)
 		var chosen:bool=people==s.culture
 		on.raised(card,chosen,on.register(card,".people/%d"%people,Peoples.DESCRIPTIONS[people]))
-		Pen.miniature(on,"hall",people,Rect2(card.position+Vector2(14,10),Vector2(card.size.x-28,108)))
-		on.centered(Peoples.NAMES[people],Rect2(card.position+Vector2(0,122),Vector2(card.size.x,22)),17,on.CREAM if chosen else on.INK,on.display)
-		on.centered(Peoples.HERITAGE[people].replace(" • ",", "),Rect2(card.position+Vector2(0,144),Vector2(card.size.x,20)),14,on.CREAM if chosen else on.DIM,on.normal)
+		Pen.miniature(on,"hall",people,Rect2(card.position+Vector2(14,10),Vector2(card.size.x-28,84)))
+		on.centered(Peoples.NAMES[people],Rect2(card.position+Vector2(0,94),Vector2(card.size.x,22)),17,on.CREAM if chosen else on.INK,on.display)
+		on.centered(Peoples.HERITAGE[people].replace(" • ",", "),Rect2(card.position+Vector2(0,116),Vector2(card.size.x,20)),14,on.CREAM if chosen else on.DIM,on.normal)
+	on.planned(area(0,478,box.size.x,28))
 	if game.save_issue:on.write(game.save_issue,at(170,0).x,at(0,540).y,14,on.WARN)
 	on.button(area(0,518,150,36),"Back","close/"+key)
 	on.button(area(box.size.x-190,518,190,36),"Set sail","begin",true,"",true,18)
@@ -90,7 +91,8 @@ func act(words:Array) -> void:
 	match words[0]:
 		".roll":game.next_seed=randi_range(0,999999)
 		".mode":game.next_mode=words[1]
-		".people":game.next_culture=clampi(int(words[1]),0,Peoples.NAMES.size()-1)
+		".people":
+			if int(words[1]) in range(Peoples.NAMES.size()):game.next_culture=int(words[1])
 		".option":
 			if words[1]=="landscape":Options.choose_coast(game.next_options,int(words[2]))
 			else:game.next_options[words[1]]=clampi(int(words[2]),0,2)

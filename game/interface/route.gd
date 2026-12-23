@@ -23,7 +23,7 @@ func title() -> String:
 	return Story.NAME
 
 func size(_on) -> Vector2:
-	return Vector2(LIST+20+WIDE,512)
+	return Vector2(LIST+20+WIDE,548)
 
 func draw(on) -> void:
 	var journal=game.journal
@@ -56,11 +56,12 @@ func draw(on) -> void:
 	if port==LAST:
 		for i in Peoples.NAMES.size():
 			on.button(area(x+i*(WIDE+2)/5.,434,(WIDE+2)/5.-2,28),Peoples.NAMES[i].get_slice(" ",0),".pilot/%d"%i,pilot==i,Peoples.NAMES[i]+"\n"+Peoples.DESCRIPTIONS[i],true,14)
+		on.planned(area(0,468,box.size.x,26))
 	var note:String=game.save_issue if game.save_issue else journal.notice()
-	if note:on.write(note,at(0,0).x,at(0,462).y,14,on.WARN)
-	on.button(area(0,474,150,36),"Back","close/"+key)
-	if journal.pending:on.button(area(x,474,150,36),"Try again","retry")
-	on.button(area(box.size.x-190,474,190,36),"Set sail","setsail/%d/%d"%[port,pilot],true,"",port<=journal.unlocked,18)
+	if note:on.write(note,at(0,0).x,at(0,508).y,14,on.WARN)
+	on.button(area(0,510,150,36),"Back","close/"+key)
+	if journal.pending:on.button(area(x,510,150,36),"Try again","retry")
+	on.button(area(box.size.x-190,510,190,36),"Set sail","setsail/%d/%d"%[port,pilot],true,"",port<=journal.unlocked,18)
 
 static func minutes(ticks:int) -> int:
 	return maxi(1,floori(ticks*preload("../core/calendar.gd").REAL_SECONDS/10./60.))
@@ -70,7 +71,8 @@ func act(words:Array) -> void:
 		".port":
 			port=clampi(int(words[1]),0,LAST)
 			reply=false
-		".pilot":pilot=clampi(int(words[1]),0,Peoples.NAMES.size()-1)
+		".pilot":
+			if int(words[1]) in range(Peoples.NAMES.size()):pilot=int(words[1])
 		".reply":reply=not reply
 
 func press(code:int) -> bool:

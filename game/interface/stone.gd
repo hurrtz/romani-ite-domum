@@ -299,3 +299,11 @@ func slider(box:Rect2,value:int,top:int,command:String,hint:="",enabled:=true) -
 	for i in top:
 		var step:=groove.size.x/top
 		register(Rect2(groove.position.x+i*step,box.position.y,step,side),command+"/%d"%(i+1),hint)
+
+func planned(box:Rect2) -> void:
+	const PEOPLE=preload("../core/communities.gd").PLANNED
+	centered("Planned",Rect2(box.position,Vector2(70,box.size.y)),14,DIM)
+	var pitch:=(box.size.x-70)/PEOPLE.size()
+	for i in PEOPLE.size():
+		var tab:=Rect2(box.position+Vector2(72+pitch*i,0),Vector2(pitch-2,box.size.y))
+		button(tab,PEOPLE[i],"",false,"Planned for a future release",false,14)

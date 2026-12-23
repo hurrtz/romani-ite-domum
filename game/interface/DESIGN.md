@@ -44,3 +44,5 @@ flowchart LR
 **Decision · 2026-12-16.** Captures and scripted scenes switch live input off. The world and the interface read the same staged pointer, so a mouse moved elsewhere changes nothing in a recorded frame.
 
 **Decision · 2026-12-16.** A visit shows the neighbour's town through the same pages. The home camera waits, and a save taken meanwhile restores the home camera and both towns.
+
+**Decision · 2026-12-23.** The [community list](../core/communities.gd) keeps planned names separate from the numbered playable cultures. Draw them with the standard disabled button so the title never requests an unavailable Hall image and existing culture numbers in saves remain stable.
