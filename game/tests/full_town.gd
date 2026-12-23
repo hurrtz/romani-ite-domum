@@ -51,7 +51,8 @@ static func play(origin: int) -> RefCounted:
 	for id in sim.s.guards.size():assert(sim.s.guards[id].wins==victories.get(id,0))
 	assert(sim.s.sites[Plan.site(sim,Plan.CAMP)].output >= 11 and sim.s.guards.size()>=16)
 	# The home community and the three neighbours on this island.
-	for culture in sim.Fair.guests(sim.s):
+	for culture in range(5):
+		if culture!=sim.s.culture and not sim.s.landmarks.values().any(func(e):return e.id==sim.Landmarks.CULTURE+culture):continue
 		for kind in sim.Communities.SPECIALTIES[culture]:
 			assert(sim.rate(kind) >= 1.25)
 	print("%s united in %.1f min, mustered %d guards after %.1f min and %d deliveries" % [sim.Communities.NAMES[origin],sim.s.united_tick/600.0,sim.s.guards.size(),sim.s.tick/600.0,sim.s.deliveries])
@@ -91,7 +92,7 @@ static func run_trades(sim) -> void:
 	# The west street can finish after the final caravan. Keep the
 	# journey time bound above and test its supply clock independently.
 	# The recruits and workshops draw on the Hall's helpers; Settlers II
-	# has no homes to add before opening the northern district.
+	# has no homes to add.
 	for kind in ["joiner","oil"]:s.sites[sim.of_kind(kind)].priority=true
 	var depot: Dictionary = s.sites[sim.of_kind("quartermaster")]
 	for i in 9000:
@@ -100,7 +101,6 @@ static func run_trades(sim) -> void:
 		sim.advance()
 		Plan.Layout.tools(sim,16)
 	for kind in ["joiner","oil"]:s.sites[sim.of_kind(kind)].priority=false
-	Plan.Layout.northern_road(sim,sim.Fair.guests(s),true)
 	assert(Disk.new().valid({"version":Disk.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.0}))
 	assert(depot.output>=10 and s.get("rigged",0)>0)
 	print("All %d goods, %d packs and %d fitted teams at %.2f min" % [s.made.size(),depot.output,s.rigged,s.tick/600.0])
@@ -133,7 +133,7 @@ static func visit(sim, cell: int, post: int, games: bool, deadline: int) -> void
 			var r: Dictionary = sim.stock_report(good)
 			assert(r.free+r.moving+r.booked+r.held==inventory[good])
 	if not s.mission.is_empty():
-		Plan.Layout.shortage(sim)
+		print(sim.total_stock())
 	assert(s.mission.is_empty(),"Overdue at %d, %s, waiting for %s" % [cell,s.mission.get("stage",""),sim.missing(post)])
 	assert(verified.has_all(["out","meet","back"]))
 	assert(s.report.cell==cell and s.report.result==("medal" if games else "caravan"))

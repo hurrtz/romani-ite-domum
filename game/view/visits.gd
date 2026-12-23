@@ -3,7 +3,7 @@ extends RefCounted
 const Lens=preload("lens.gd")
 
 const Way=preload("walkway.gd")
-const Guests = preload("guests.gd")
+const Rounds = preload("rounds.gd")
 const Games = preload("games.gd")
 const Duels = preload("duels.gd")
 const Caravan = preload("caravan.gd")
@@ -21,6 +21,10 @@ const SUN := Color("ffdb68")
 const INK := Color("342734")
 # The foot of the flagpole on the roof of each village's main house.
 const MAST := [Vector2(-12,-58),Vector2(-7,-60),Vector2(-10,-61),Vector2(0,-58),Vector2(0,-60)]
+
+# The merchant who walks up and down outside a village.
+static func greeting(t:float) -> Dictionary:
+	return Rounds.between(Vector2(-8,28),Vector2(24,33),t,1.58,2.)
 
 static func screened(p: Vector2, group: Rect2) -> bool:
 	return group.has_area() and group.intersects(Rect2(p-Vector2(53,78),Vector2(106,91)))
@@ -46,9 +50,6 @@ static func point(m: Dictionary, alpha: float, state := {}) -> Vector2:
 # Include heads, panniers and the centre of the group on very tight bends.
 static func sight(on) -> Rect2:
 	var s: Dictionary = on.model.s
-	if Guests.travelling(s) and on.focus==s.fair.site:
-		var group:=Rect2(Guests.position(s,0,s.tick+on.fraction)-Vector2(15,42),Vector2(30,44))
-		return group.merge(Rect2(Guests.position(s,1,s.tick+on.fraction)-Vector2(15,42),Vector2(30,44)))
 	var m: Dictionary = s.mission
 	if m.get("stage") not in ["out","back"] or m.has("rally"):
 		return Rect2()
@@ -120,8 +121,8 @@ static func place(on, p: Vector2, e: Dictionary, cell: int) -> void:
 	Hearth.chimney(on,cell,p,other,"outpost")
 	# A village that has joined flies the town's flag instead of its own.
 	Pen.mover(on,Pen.FLAGS,s.culture if Allies.ours(s,e) else other,int(t*7)%8,p+MAST[other],1.0)
-	if not present and not Guests.away(s,cell):
-		var host:=Guests.greeting(t)
+	if not present:
+		var host:=greeting(t)
 		var face:=Pen.Face.of(host.toward) if host.walking else int(host.left)
 		Pen.person(on,other,1,face,Pen.Pose.WALK if host.walking else Pen.Pose.IDLE,host.frame,p+host.point)
 

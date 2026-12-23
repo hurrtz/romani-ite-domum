@@ -26,8 +26,6 @@ A victory opens the next island and stamps the finished one. Keep the fastest fi
 
 ## Visitors and equipment
 
-**Decision · 2026-12-17.** A fair resumes with its hosts, supplies, visiting party and travel clock intact. Keep each first benefit after a pavilion is removed. Check [round trips during an event](../core/fair_test.gd).
-
 **Decision · 2026-12-18.** Preserve optional challenge rounds, ruins, scout assignment and plunder in either direction of a harbour race. Reject ruins in a peaceful settlement, extra treasure on the losing island or a ship whose scout is working elsewhere.
 
 **Decision · 2026-12-18.** Remember the camera bearing in each save. New shores start facing the original direction.

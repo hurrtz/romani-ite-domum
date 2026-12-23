@@ -2,7 +2,6 @@ extends RefCounted
 
 const G = preload("../core/grid.gd")
 const Book = preload("../core/catalog.gd")
-const Invitations = preload("invitations.gd")
 const Selling = preload("selling.gd")
 const Roster = preload("crewbook.gd")
 const Workers = preload("../view/workers.gd")
@@ -75,9 +74,6 @@ static func details(sim, cell: int) -> String:
 	if b.kind in Book.GARRISONS:
 		return "Requested %d   ·   %d in reserve" % [b.beds,Watch.standby(sim,cell).size()]
 	match b.kind:
-		"pavilion":
-			var f:Dictionary=sim.Fair.active(sim.s,cell)
-			return sim.Fair.EVENTS[f.guest].name+"   ·   Iron" if f else "Fairs held here   ·   %d"%b.output
 		"stall":
 			return "%d goods traded"%[sim.Surplus.LOT*b.output]
 		"factor":
@@ -104,7 +100,7 @@ static func details(sim, cell: int) -> String:
 				var animal: Dictionary = sim.s.wildlife[b.hunt.animal]
 				return "%s   ·   %d cuts brought home" % [sim.Wildlife.NAMES[animal.kind],b.output]
 			return "%d cuts brought home" % b.output
-		"mine","copperpit","coalpit","goldpit","granitepit":
+		"mine","coalpit","goldpit","granitepit":
 			var what:String={"coalpit":"coal","goldpit":"gold","granitepit":"granite"}.get(b.kind,"ore")
 			return "%d %s left   ·   %d extracted here"%[sim.Geology.left(sim.s,cell),what,b.output]
 		"quarry":
@@ -135,12 +131,6 @@ static func progress(sim, b: Dictionary) -> float:
 	if b.kind in Book.GARRISONS:
 		return Watch.lesson(sim.s,b) if b.has("promotion") else -1.0
 	match b.kind:
-		"pavilion":
-			var f:Dictionary=sim.s.get("fair",{})
-			if not f or not is_same(sim.s.sites[f.site],b):return -1.
-			if f.stage=="open":return b.progress/sim.work_seconds(b)
-			if f.stage=="supply":return -1.
-			return (sim.s.tick-f.since)/float(sim.Fair.duration(f))
 		"stall": return b.progress/sim.work_seconds(b) if b.sale.pair else -1.0
 		"factor": return b.progress/sim.work_seconds(b) if b.order>=0 else -1.0
 		"court","terrace": return float(sim.servings(b,sim.s.tick))/Book.HOMES[b.kind]
@@ -426,8 +416,6 @@ static func local(on, cell: int, p: Vector2) -> void:
 		var ordering:bool=b.has("skiff_for")
 		var hint:="Keep the materials and resume the ship" if ordering else "Nearest connected hut · 2 logs and 4 planks · 20% more trips"
 		on.button(Rect2(p+Vector2(0,116),Vector2(326,39)),"Cancel rowing boat" if ordering else "Build light rowing boat","rowboat",ordering,hint,"board",15)
-	if b.kind=="pavilion" and b.ready and not b.closing:
-		Invitations.details(on,cell,p)
 	if b.kind=="stall" and b.ready and not b.closing:
 		Selling.details(on,b,p)
 	if b.kind=="factor" and b.ready and not b.closing:
@@ -460,8 +448,6 @@ static func controls(on, cell: int, p: Vector2) -> void:
 	elif b.has("captor"):
 		on.button(row,"Meet the occupier","landmark/"+str(b.captor),true,"Battle or negotiate for the post","shield")
 		on.write("Seized   "+(Book.label(b.seized) if b.seized else "No goods"),p.x+4,p.y+65,14,on.GOLD,on.heavy,on.L,314)
-	elif sim.Fair.locked(sim.s,cell):
-		on.lines("Preparations are complete. Wait for the fair to finish before changing this site.",p.x+4,p.y+23,310,15,on.FAINT,21)
 	elif b.kind=="hall":
 		var stake:bool=cell==G.HOME and sim.rival and (not sim.winner() or sim.s.has("siege"))
 		on.button(Rect2(p,Vector2(185 if stake else 326,36)),"Stock and trade","ledger",false,"","chart",15)
@@ -491,5 +477,5 @@ static func controls(on, cell: int, p: Vector2) -> void:
 			on.button(Rect2(p+Vector2(167,0),Vector2(159,36)),"Resume" if b.paused else "Pause work","hold",b.paused)
 		row.position.y += 43
 		on.button(row,"Cancel site" if sim.Blueprint.grading(b) else "Destroy","retire",false,"Remove this building")
-	var view: String="Follow guests" if sim.Fair.active(sim.s,cell).get("stage") in ["arriving","leaving"] else "Watch up close"
+	var view:="Watch up close"
 	on.button(Rect2(p+Vector2(0,86),Vector2(326,38)),"Return to previous view" if game.close_up else view,"watch",game.close_up,"Focus on this workplace and see through obstructions")

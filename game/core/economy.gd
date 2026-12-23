@@ -182,8 +182,6 @@ func needs(b: Dictionary) -> Dictionary:
 	if b.has("captor"):return {}
 	if not b.ready:
 		return Book.COST[b.kind]
-	if b.kind=="pavilion":
-		return Fair.needs(s,b)
 	if b.kind=="stall":
 		return Surplus.needs(b)
 	if b.kind=="factor":
@@ -254,7 +252,7 @@ func batch(cell: int) -> Dictionary:
 func input_count(cell: int, good: String) -> int:
 	# Sites with selectable orders can be returning a newly requested good.
 	var site: Dictionary = s.sites[cell]
-	return available(cell,good) if site.has("beds") or site.kind in ["inn","factor","stall","pavilion","barracks","wharf","market","yard"] else amount(cell,good)
+	return available(cell,good) if site.has("beds") or site.kind in ["inn","factor","stall","barracks","wharf","market","yard"] else amount(cell,good)
 
 func missing(cell: int, include_routes := false) -> Dictionary:
 	var target := batch(cell)
@@ -356,7 +354,7 @@ func return_spares() -> void:
 	# Return prizes and cancelled ingredients as ordinary section traffic.
 	for cell in s.sites:
 		var b: Dictionary = s.sites[cell]
-		if not b.has("beds") and b.kind not in ["inn","factor","stall","pavilion","barracks","wharf","market","yard"] and not (b.kind in Geology.MINES and not Geology.left(s,cell)):
+		if not b.has("beds") and b.kind not in ["inn","factor","stall","barracks","wharf","market","yard"] and not (b.kind in Geology.MINES and not Geology.left(s,cell)):
 			continue
 		if not b.ready or b.closing or b.has("captor") or b.stock.is_empty() or not connected(cell):
 			continue
@@ -549,10 +547,8 @@ func collect_output(capacity:int) -> void:
 	s.erase("last_supplier")
 
 func walk() -> void:
-	# Settlers II has one pace; only the fair and the relic still reward a town.
-	var speed := 1.0
-	if Fair.hosted(s,2):speed*=1.1
-	Relay.walk(self,speed * (1.1 if relics.has(Landmarks.MOVEMENT) else 1.0))
+	# Settlers II has one pace; only the relic still rewards a town.
+	Relay.walk(self,1.1 if relics.has(Landmarks.MOVEMENT) else 1.0)
 
 func work_seconds(site: Dictionary) -> float:
 	if not site.ready:
@@ -574,8 +570,6 @@ func work_seconds(site: Dictionary) -> float:
 		return Fishery.times(site.fishing).back()
 	if site.kind == "barracks":
 		return Garrison.RECRUIT_SECONDS
-	if site.kind=="pavilion":
-		return Fair.SECONDS
 	if site.kind=="stall":
 		return Surplus.SECONDS
 	if site.kind=="factor":
@@ -752,11 +746,11 @@ func rate(kind: String) -> float:
 		var site:int=patrons[kind]
 		var b:Dictionary=s.sites[site]
 		if b.ready and not b.paused and not b.closing and connected(site):bonus*=1.25
-	return bonus * Fair.rate(s,kind) * (1.0+served().boost*.01 if s.feast_until > s.tick else 1.0)
+	return bonus * (1.0+served().boost*.01 if s.feast_until > s.tick else 1.0)
 
 func work(cell: int) -> void:
 	var b: Dictionary = s.sites[cell]
-	if b.paused or b.closing or (not connected(cell) and not Fair.locked(s,cell) and not b.has("beds")):
+	if b.paused or b.closing or (not connected(cell) and not b.has("beds")):
 		return
 	if b.ready and b.kind in Book.HOMES:
 		feed(cell,b)
@@ -793,9 +787,6 @@ func work(cell: int) -> void:
 			revision += 1
 		return
 	if b.has("errand") or b.crew.any(func(id):return s.people[id].has("return_step")):return
-	if b.kind=="pavilion":
-		Fair.work(self,cell,b)
-		return
 	if b.kind=="catapult":
 		Catapult.work(self,cell,b)
 		return
@@ -1011,7 +1002,6 @@ func advance() -> void:
 	Allies.advance(self)
 	Catapult.advance(self)
 	Counterattack.advance(self)
-	if s.has("fair"):Fair.depart(s)
 	if s.tick % 5 == 0:
 		dispatch()
 	Warehouses.advance(self)

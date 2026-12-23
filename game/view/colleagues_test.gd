@@ -44,12 +44,6 @@ func run() -> void:
 		assert(game.hud.length_of(text,15)<=326,text)
 		# Settlers II: stopping production keeps the crew; they walk in
 		# and stay inside, and no tool goes back to the Hall.
-		if kind=="pavilion":
-			# Fair hosts come only for a fair: an idle pavilion sends them back.
-			sim.Assignments.hire(sim,sim.Hiring.new(sim.s))
-			assert(b.get("crew",[]).is_empty())
-			game.reset_tools()
-			continue
 		b.paused=true
 		var stock:Dictionary=sim.s.equipment.duplicate()
 		sim.Assignments.hire(sim,sim.Hiring.new(sim.s))

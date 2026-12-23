@@ -82,10 +82,10 @@ func _init() -> void:
 	town.dispatch()
 	assert(town.s.freight.values().back().to!=cells.back())
 	# Trades of our own take turns as well, or the nearest of two empty
-	# workshops would get every bolt.
+	# workshops would get every hide.
 	town.s.sites[cells.back()].priority=false
 	var sewing := []
-	for row in [[-5,2,"tailor"],[3,2,"loft"]]:
+	for row in [[-5,2,"saddler"],[3,2,"cordwainer"]]:
 		var cell := G.at(row[0],row[1])
 		if town.can_build(cell,row[2],false)!="":
 			cell = -1
@@ -101,17 +101,17 @@ func _init() -> void:
 	town.s.erase("shares")
 	var bolts := {}
 	for round_no in 8:
-		for cell in sewing:town.s.sites[cell].stock.dyed=0
+		for cell in sewing:town.s.sites[cell].stock.leather=0
 		var before: Dictionary = town.s.duplicate(true)
-		var next: int = town.client_for(town.front(G.HOME),"dyed")
+		var next: int = town.client_for(town.front(G.HOME),"leather")
 		assert(next in sewing and town.s==before,"Looking for a buyer must not use up a turn")
-		hall.stock.dyed=1
+		hall.stock.leather=1
 		town.dispatch()
-		var last: int = town.s.freight.keys().filter(func(key):return town.s.freight[key].good=="dyed").back()
+		var last: int = town.s.freight.keys().filter(func(key):return town.s.freight[key].good=="leather").back()
 		assert(town.s.freight[last].to==next)
 		bolts[next] = bolts.get(next,0)+1
 		town.s.freight.erase(last)
-		hall.stock.dyed=0
+		hall.stock.leather=0
 	assert(bolts=={sewing[0]:4,sewing[1]:4},str(bolts))
 	print("PASS scarce charcoal is shared by the Settlers II weights, everybody fills up in the end and priority stays first")
 	quit()

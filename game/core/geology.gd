@@ -2,18 +2,17 @@ extends RefCounted
 
 const G=preload("grid.gd")
 const Terrain=preload("terrain.gd")
-const MINES:=["mine","coalpit","copperpit","granitepit","goldpit"]
+const MINES:=["mine","coalpit","granitepit","goldpit"]
 const Book=preload("catalog.gd")
-const LABEL:={"mine":"Iron ore","copperpit":"Copper ore","coalpit":"Coal","goldpit":"Gold","granitepit":"Granite"}
+const LABEL:={"mine":"Iron ore","coalpit":"Coal","goldpit":"Gold","granitepit":"Granite"}
 # Ground resources per point as in Settlers II (RttR gameTypes/Resource.h):
-# a kind and 0-15 units, packed into one byte of s.deposits. Copper is ours;
-# code 0 is nothing.
-const ORES:=["","mine","copperpit","coalpit","goldpit","granitepit"]
+# a kind and 0-15 units, packed into one byte of s.deposits. Code 0 is
+# nothing.
+const ORES:=["","mine","coalpit","goldpit","granitepit"]
 # Shares of the mountain per code (RttR mapGenerator/MapSettings.h:47-50).
-# Copper gets as much as granite.
-const SHARES:=[0,36,15,40,9,15]
+const SHARES:=[0,36,40,9,15]
 # The landing's own ridge deals its points out in this order.
-const RIDGE:=[1,3,2,5,1,3,4]
+const RIDGE:=[1,2,4,1,2,3]
 const UNITS:=15
 # RttR gameData/JobConsts.h:49: a mine digs within two points.
 const REACH:=2

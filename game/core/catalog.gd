@@ -12,21 +12,15 @@ const GOODS := {
 	"coin":"Coins", "honey":"Honey", "ration":"Provisions",
 	"clay":"Clay", "pot":"Pots", "salt":"Salt", "milk":"Milk", "cheese":"Cheese",
 	"fruit":"Apples", "cider":"Cider", "meal":"Meals", "meat":"Meat",
-	"reeds":"Reeds", "paper":"Paper", "ink":"Ink",
-	"prints":"Prints", "books":"Books", "madder":"Madder",
-	"dyed":"Dyed cloth", "clothes":"Fine coats", "pennant":"Pennants",
-	"malachite":"Copper ore", "copper":"Copper", "compass":"Compasses",
-	"charts":"Sea charts", "pastry":"Apple tarts",
 	"buckler":"Shields", "sword":"Swords", "mail":"Mail", "helm":"Helmets",
 	"boots":"Boots", "longbow":"Bows"
 }
 const SHELVES := {
 	"Village":["log","board","stone","grain","flour","bread","fish","wool","cloth"],
-	"Country":["water","ale","cattle","hide","leather","honey","ration","meat","pastry"],
-	"Mining":["coal","ore","iron","gold","coin","malachite","copper","compass"],
-	"Harvest":["clay","pot","salt","milk","cheese","fruit","cider","meal","madder"],
+	"Country":["water","ale","cattle","hide","leather","honey","ration","meat"],
+	"Mining":["coal","ore","iron","gold","coin"],
+	"Harvest":["clay","pot","salt","milk","cheese","fruit","cider","meal"],
 	"Trades":["furniture","harness","sand","olives","oil","glass","fittings"],
-	"Arts":["reeds","paper","ink","prints","books","dyed","clothes","pennant","charts"],
 	"Gear":["buckler","sword","mail","helm","boots","longbow","mule","boat"]
 }
 # The Settlers II transport order (RttR STD_TRANSPORT_PRIO), most urgent
@@ -34,9 +28,9 @@ const SHELVES := {
 # then by age. In Settlers II a donkey is no ware and walks to its road
 # unhindered. Ours is led, so it must never wait behind the freight.
 const TRANSPORT := [
-	["coin","mule"],["sword","buckler","mail","helm","boots","longbow"],["ale"],["iron","copper"],["gold"],
-	["ore","malachite"],["coal"],["hide","leather"],["board"],["stone"],["log"],["water"],
-	[],["compass","harness"],["boat"]
+	["coin","mule"],["sword","buckler","mail","helm","boots","longbow"],["ale"],["iron"],["gold"],
+	["ore"],["coal"],["hide","leather"],["board"],["stone"],["log"],["water"],
+	[],["harness"],["boat"]
 ]
 const STAPLES := 12
 # Civic designs are native to one shore. Only completed, open buildings
@@ -45,10 +39,10 @@ const CIVIC := {
 	"cistern":{"shore":0,"shops":["well","brew","mill","potter"]},
 	"forum":{"shore":0,"shops":["shieldmaker","swordsmith","armourer","foundry"]},
 	"suncourt":{"shore":1,"shops":["pan","mint","smith","tanner"]},
-	"indigo":{"shore":1,"shops":["loom","dyer","tailor","loft"]},
+	"indigo":{"shore":1,"shops":["loom","saddler","cordwainer"]},
 	"tidehall":{"shore":2,"shops":["pier","butcher","saltern","pantry"]},
 	"keelhouse":{"shore":2,"shops":["saw","bowyer","joiner","toolwright"]},
-	"archive":{"shore":3,"shops":["papermill","printer","bindery","chartroom"]},
+	"archive":{"shore":3,"shops":["potter","glassworks","joiner","fitter"]},
 	"granaries":{"shore":3,"shops":["farm","mill","oven","kitchen"]},
 	"stonecircle":{"shore":4,"shops":["quarry","ranch","fold","dairy"]},
 	"grove":{"shore":4,"shops":["brew","apiary","hunter","forester"]},
@@ -86,23 +80,16 @@ const NAMES := {
 	"apiary":"Apiary", "pantry":"Smokehouse", "inn":"Inn", "market":"Market",
 	"lookout":"Lookout tower", "picket":"Barracks", "barracks":"Drill hall", "fort":"Watchtower", "citadel":"Fortress",
 	"claypit":"Clay pit", "potter":"Pottery", "saltern":"Salt pans", "dairy":"Dairy farm",
-	"cheese":"Creamery", "orchard":"Orchard", "press":"Cider press", "kitchen":"Kitchen",
-	"reedbed":"Reed beds", "papermill":"Paper mill", "inkworks":"Ink works",
-	"printer":"Print shop", "bindery":"Bindery", "dyeplot":"Dye garden",
-	"dyer":"Dye house", "tailor":"Tailor", "loft":"Signal loft",
-	"copperpit":"Copper mine", "smeltery":"Copper works", "compassmaker":"Compass shop",
-	"chartroom":"Chart room", "pastryshop":"Pastry shop", "pavilion":"Fair pavilion"
+	"cheese":"Creamery", "orchard":"Orchard", "press":"Cider press", "kitchen":"Kitchen"
 }
 const GROUPS := {
 	"Village": ["well","store","stall","harbour","yard","wharf","light"],
 	"Craft": ["lodge","forester", "saw", "quarry", "fold", "loom", "claypit", "potter","joiner"],
-	"Food": ["farm", "mill", "oven", "pier", "apiary", "pantry", "hunter","butcher","pastryshop"],
+	"Food": ["farm", "mill", "oven", "pier", "apiary", "pantry", "hunter","butcher"],
 	"Guilds": ["brew","inn","ranch","tanner","stable","saddler","market","factor"],
-	"Metal": ["mine","coalpit","goldpit","granitepit","kiln","foundry","smith","pan","mint","glassworks","fitter","copperpit"],
+	"Metal": ["mine","coalpit","goldpit","granitepit","kiln","foundry","smith","pan","mint","glassworks","fitter"],
 	"Harvest": ["saltern","dairy","cheese","orchard","press","kitchen","sandpit","olive","oil"],
 	"Watch": ["picket","post","barracks","fort","citadel","catapult","quartermaster","lookout"],
-	"Science": ["smeltery","compassmaker","chartroom","reedbed","papermill","inkworks","printer","bindery"],
-	"Fair": ["dyeplot","dyer","tailor","loft","pavilion"],
 	"Civic":["cistern","forum","suncourt","indigo","tidehall","keelhouse","archive","granaries","stonecircle","grove"],
 	"Arms": ["shieldmaker","swordsmith","armourer","cordwainer","bowyer","toolwright"]
 }
@@ -110,10 +97,10 @@ const DESCRIPTIONS := {
 	"cistern":"Wells, breweries, mills and potteries work 25% faster.",
 	"forum":"Shield makers, swordsmiths, armourers and foundries work 25% faster.",
 	"suncourt":"Gold washers, mints, smithies and tanners work 25% faster.",
-	"indigo":"Weavers, dyers, tailors and pennant makers work 25% faster.",
+	"indigo":"Weavers, saddlers and bootmakers work 25% faster.",
 	"tidehall":"Fisheries, butchers, salt pans and smokehouses work 25% faster.",
 	"keelhouse":"Sawmills, bowyers, cabinet shops and tool joineries work 25% faster.",
-	"archive":"Paper mills, printers, binders and chartrooms work 25% faster.",
+	"archive":"Potteries, glassworks, cabinet shops and ironmongers work 25% faster.",
 	"granaries":"Farms, mills, bakeries and kitchens work 25% faster.",
 	"stonecircle":"Stonecutters, cattle farms, sheepfolds and dairies work 25% faster.",
 	"grove":"Breweries, apiaries, hunters and foresters work 25% faster.",
@@ -123,21 +110,6 @@ const DESCRIPTIONS := {
 	"cordwainer":"Cuts and stitches leather boots for recruits.",
 	"bowyer":"Shapes staves from planks and twists bowstrings from wool.",
 	"toolwright":"Carves wooden tools from planks, filling shortages first.",
-	"reedbed":"Tends a wet garden and cuts stalks for paper.",
-	"papermill":"Beats wet reeds into pulp and lifts out two sheets.",
-	"inkworks":"Grinds coal into olive oil for printing ink.",
-	"printer":"Sets type and prints pages ready for binding.",
-	"bindery":"Stitches printed pages into leather covers.",
-	"dyeplot":"Grows madder for the red dye in fine cloth.",
-	"dyer":"Sets the colour of madder in cloth with salt.",
-	"tailor":"Cuts and stitches wool-lined coats for the fair.",
-	"loft":"Sews long pennants and fits the brass rings.",
-	"copperpit":"Digs copper ore within two points. The miners eat fish, meat or bread.",
-	"smeltery":"Smelts the ore and pours copper into moulds.",
-	"compassmaker":"Mounts iron needles in copper under glass.",
-	"chartroom":"Plots the sea route on a fresh roll of paper.",
-	"pastryshop":"Bakes apple tarts with flour and honey.",
-	"pavilion":"Invite the four shores and earn permanent rewards.",
 	"stall":"Sells pairs of goods above a chosen reserve at the Hall.",
 	"factor":"Packs special orders for merchants abroad.",
 	"store":"A second Hall for goods and people, without land.",
@@ -151,7 +123,7 @@ const DESCRIPTIONS := {
 	"olive":"Waters the grove and gathers olives in a net.",
 	"oil":"Presses olives and fills the potter’s jars with oil.",
 	"glassworks":"Fires sand with coal and shapes clear glass.",
-	"fitter":"Forms iron into fittings for furniture and pennants.",
+	"fitter":"Forms iron into hinges and nails for furniture.",
 	"butcher":"Turns cattle into meat and hides.",
 	"catapult":"Hurls stones at any enemy in sight within 13 points. No orders needed.",
 	"hall": "Main store. Carriers collect surplus goods here.",
@@ -221,14 +193,6 @@ const COST := {
 	"shieldmaker":{"board":2,"stone":2}, "swordsmith":{"board":2,"stone":2},
 	"armourer":{"board":2,"stone":2}, "cordwainer":{"board":2,"stone":1},
 	"bowyer":{"board":2,"stone":1}, "toolwright":{"board":3,"stone":1},
-	"reedbed":{"board":2}, "papermill":{"board":4,"stone":3,"fittings":1},
-	"inkworks":{"board":2,"stone":3}, "printer":{"board":4,"stone":2,"iron":1},
-	"bindery":{"board":3,"stone":2,"leather":1}, "dyeplot":{"board":2},
-	"dyer":{"board":4,"stone":3,"pot":1}, "tailor":{"board":3,"stone":2},
-	"loft":{"board":4,"stone":2,"cloth":1}, "copperpit":{"board":4},
-	"smeltery":{"board":4,"stone":5}, "compassmaker":{"board":3,"stone":3,"fittings":1},
-	"chartroom":{"board":5,"stone":4,"glass":2}, "pastryshop":{"board":3,"stone":3},
-	"pavilion":{"board":7,"stone":6,"cloth":3,"glass":2},
 	"stall":{"board":2,"stone":1},
 	"factor":{"board":5,"stone":3,"cloth":2},
 	"store":{"board":4,"stone":3}, "harbour":{"board":4,"stone":6},
@@ -297,20 +261,6 @@ const RECIPES := {
 	"cordwainer":{"needs":{"leather":1},"out":"boots","units":3,"seconds":14},
 	"bowyer":{"needs":{"board":1,"wool":1},"out":"longbow","units":3,"seconds":17},
 	"toolwright":{"needs":{"board":1},"tool":"rod","units":1,"seconds":21.9},
-	"reedbed":{"needs":{"water":1},"out":"reeds","units":3,"seconds":16},
-	"papermill":{"needs":{"reeds":1,"water":1},"out":"paper","units":2,"seconds":14},
-	"inkworks":{"needs":{"coal":1,"oil":1},"out":"ink","units":3,"seconds":15},
-	"printer":{"needs":{"paper":2,"ink":1},"out":"prints","units":3,"seconds":16},
-	"bindery":{"needs":{"prints":2,"leather":1},"out":"books","units":2,"seconds":18},
-	"dyeplot":{"needs":{"water":1},"out":"madder","units":3,"seconds":17},
-	"dyer":{"needs":{"cloth":1,"madder":1,"salt":1},"out":"dyed","units":1,"seconds":15},
-	"tailor":{"needs":{"dyed":1,"wool":1},"out":"clothes","units":2,"seconds":18},
-	"loft":{"needs":{"dyed":1,"fittings":1},"out":"pennant","units":2,"seconds":15},
-	"copperpit":{"needs":MINER_FOOD,"any":true,"out":"malachite","units":1,"seconds":20.1},
-	"smeltery":{"needs":{"malachite":1,"coal":1},"out":"copper","units":2,"seconds":16},
-	"compassmaker":{"needs":{"copper":1,"glass":1,"iron":1},"out":"compass","units":2,"seconds":20},
-	"chartroom":{"needs":{"compass":1,"paper":1,"ink":1},"out":"charts","units":3,"seconds":21},
-	"pastryshop":{"needs":{"fruit":1,"flour":1,"honey":1},"out":"pastry","units":3,"seconds":14},
 	"joiner":{"needs":{"board":2,"fittings":1},"out":"furniture","units":2,"seconds":17},
 	"saddler":{"needs":{"leather":2,"cloth":1},"out":"harness","units":2,"seconds":17},
 	"sandpit":{"needs":{},"out":"sand","units":3,"seconds":16},
@@ -410,12 +360,12 @@ const ORDERS := [
 static func offer(good:String) -> Dictionary:
 	if good not in GOODS:return {}
 	match good:
-		"water","reeds","clay","sand","grain","wool","olives":return {"log":2}
-		"log","fish","stone","fruit","milk","salt","honey","madder":return {"grain":2}
-		"board","bread","flour","meat","hide","cattle","coal","ore","malachite":return {"fish":2}
-		"pot","leather","ale","paper","ink","cheese","cider","oil":return {"bread":3}
-		"iron","buckler","glass","fittings","meal","ration","cloth","pastry":return {"board":4}
-		"mule","compass","charts","books","harness","furniture","coin":return {"cloth":4}
+		"water","clay","sand","grain","wool","olives":return {"log":2}
+		"log","fish","stone","fruit","milk","salt","honey":return {"grain":2}
+		"board","bread","flour","meat","hide","cattle","coal","ore":return {"fish":2}
+		"pot","leather","ale","cheese","cider","oil":return {"bread":3}
+		"iron","buckler","glass","fittings","meal","ration","cloth":return {"board":4}
+		"mule","harness","furniture","coin":return {"cloth":4}
 		_:return {"cloth":2}
 
 # A producer can supply more than one good. Keep the primary product first
@@ -461,13 +411,8 @@ static func quantity(good: String, units: int) -> String:
 	if units == 1:
 		name = {"log":"log","board":"plank","hide":"hide","cattle":"head of cattle","mule":"donkey",
 			"olives":"olive","fittings":"fitting","boat":"boat","harness":"harness","coin":"coin","ration":"provision pack","pot":"pot","fruit":"apple","meal":"meal",
-			"reeds":"reed bundle", "paper":"sheet of paper", "ink":"pot of ink",
-			"prints":"print", "books":"book", "madder":"madder root",
-			"dyed":"dyed bolt", "clothes":"fine coat", "pennant":"pennant",
-			"malachite":"copper ore", "copper":"copper ingot", "compass":"compass",
 			"buckler":"shield", "sword":"sword", "helm":"helmet", "boots":"pair of boots",
-			"mail":"mail shirt", "longbow":"bow",
-			"charts":"sea chart", "pastry":"apple tart"}.get(good,name)
+			"mail":"mail shirt", "longbow":"bow"}.get(good,name)
 	return "%d %s" % [units,name]
 
 static func label(goods: Dictionary) -> String:

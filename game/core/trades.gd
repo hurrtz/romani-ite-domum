@@ -15,9 +15,6 @@ const SINGLE := {
 	"shieldmaker":"Shield maker", "swordsmith":"Swordsmith", "armourer":"Armourer",
 	"cordwainer":"Bootmaker", "bowyer":"Bowyer", "toolwright":"Tool joiner",
 	"lookout":"Scout", "catapult":LOADER,
-	"reedbed":"Reed cutter", "inkworks":"Inkmaker", "bindery":"Bookbinder",
-	"dyeplot":"Madder grower", "tailor":"Tailor", "loft":"Flag maker",
-	"copperpit":"Copper miner", "compassmaker":"Instrument maker", "pastryshop":"Confectioner",
 	"saddler":"Saddler","butcher":"Butcher","forester":"Forester",
 	"hunter":"Hunter","lodge":"Woodcutter","quarry":"Stonecutter","farm":"Farmer","oven":"Baker",
 	"pier":"Fisher","fold":"Shepherd","well":"Water carrier","ranch":"Cattle keeper","stable":"Donkey keeper",
@@ -26,12 +23,6 @@ const SINGLE := {
 	"dairy":"Dairy farmer","cheese":"Cheesemaker","orchard":"Apple grower","press":"Cider maker"
 }
 const JOBS := {
-	"papermill":["Papermaker","Pulp beater"],
-	"printer":["Printer","Typesetter"],
-	"dyer":["Dyer","Rinser"],
-	"smeltery":["Coppersmith","Caster"],
-	"chartroom":["Cartographer","Illuminator"],
-	"pavilion":["Steward","Musician"],
 	"stall":["Shopkeeper","Packer"],
 	"quartermaster":["Quartermaster","Packer"],
 	"factor":["Merchant","Clerk"],
@@ -81,14 +72,7 @@ const KIT := {
 	"Coiner":"die","Smelter":"tongs","Bellows operator":"bellows","Ironmonger":"file",
 	"Smith":"tongs","Striker":"sledge","Saddler":"awl","Tanner":"knife","Hide dresser":"awl",
 	"Joiner":"saw","Cabinetmaker":"plane",
-	"Instructor":"bugle",WATCH:"shield", BOW:"bow",
-	"Reed cutter":"billhook", "Papermaker":"mould", "Pulp beater":"beater",
-	"Inkmaker":"muller", "Printer":"pad", "Typesetter":"type",
-	"Bookbinder":"folder", "Madder grower":"fork", "Dyer":"dyestick",
-	"Rinser":"grip", "Tailor":"scissors", "Flag maker":"needle",
-	"Copper miner":"mattock", "Coppersmith":"crucible", "Caster":"ingot",
-	"Instrument maker":"magnet", "Cartographer":"dividers", "Illuminator":"brush",
-	"Confectioner":"whisk", "Steward":"keyring", "Musician":"lute"
+	"Instructor":"bugle",WATCH:"shield", BOW:"bow"
 }
 
 static func tools() -> Dictionary:

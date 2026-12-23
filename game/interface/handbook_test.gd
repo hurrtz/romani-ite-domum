@@ -66,7 +66,7 @@ func run() -> void:
 	await frame("partners")
 	hit("council")
 	assert(game.modal=="council")
-	for page in [11,12,13,14,15,16,17,18]:
+	for page in [11,12,13,14,15]:
 		for link in Guide.links(game,page):
 			game.act("topic/"+str(page))
 			await frame(link[0])
@@ -78,11 +78,6 @@ func run() -> void:
 				assert(game.modal=="census" and (game.census.kit!="")==(link[2]=="equipment"))
 			else:
 				assert(game.tool=="build" and game.kind==id)
-	var pavilion:=preload("../tests/fairgrounds.gd").pavilion(game.sim)
-	game.act("topic/18")
-	await frame("pavilion")
-	hit("inspect/"+str(pavilion))
-	assert(game.modal=="" and game.selected==pavilion and game.center==G.pos(pavilion))
 	for mode in game.Sim.MODES:
 		for culture in preload("res://core/communities.gd").NAMES.size():
 			var town = game.Sim.new()
@@ -112,9 +107,6 @@ func run() -> void:
 	hit("topic/13")
 	await frame("guest-orders")
 	assert(not game.hud.hits.any(func(row): return row[1] in ["choose/factor","choose/store"]))
-	hit("topic/18")
-	await frame("guest-pavilion")
-	assert(not game.hud.hits.any(func(row):return row[1]=="choose/pavilion" or row[1].begins_with("inspect/")))
 	hit("visit")
 	assert(not game.watching and game.modal=="")
 	game.sim.s.ribbon = true
@@ -124,7 +116,7 @@ func run() -> void:
 	hit("crossing")
 	assert(game.modal=="crossing")
 	game.act("title")
-	game.act("topic/21")
+	game.act("topic/17")
 	await frame("voyages")
 	hit("campaign")
 	await frame("first-chapter")

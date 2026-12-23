@@ -21,8 +21,8 @@ func _init() -> void:
 	var complete := false
 	var feast := false
 	var last := 0
-	# Bound the first district only. The trading house and the northern
-	# district have their own production and delivery checks below.
+	# Bound the first district only. The trading house has its own
+	# production and delivery checks below.
 	for tick in 58000:
 		sim.advance()
 		Layout.tools(sim)
@@ -61,7 +61,6 @@ func _init() -> void:
 	assert(complete,"Settlement stalled at order %d, teams %d" % [last,sim.s.team])
 	assert(sim.s.rigged>0)
 	trades(sim)
-	Layout.northern_road(sim,[sim.s.culture])
 	for good in Book.GOODS:
 		assert(sim.s.made.get(good,0)>0 or good not in Layout.goods(sim), "Never made "+good)
 		var r := sim.stock_report(good)
@@ -74,7 +73,7 @@ func _init() -> void:
 
 func trades(sim) -> void:
 	var s: Dictionary = sim.s
-	# The pastries on top of bread, ale and fodder take a further farm.
+	# Bread, ale and fodder take a further farm.
 	Layout.develop(sim,[[-4,6,"factor"],[-5,2,"store"],[6,6,"farm"]])
 	var warehouse: int = sim.of_kind("store")
 	var trading: int = sim.of_kind("factor")

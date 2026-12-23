@@ -14,9 +14,9 @@ static func start() -> Dictionary:
 static func proceeds(good:String) -> Dictionary:
 	if good not in Book.GOODS:return {}
 	match good:
-		"grain","wool","fish","clay","reeds","water","sand":return {"board":1}
-		"hide","cattle","leather","iron","pot","stone","coal","copper":return {"grain":1}
-		"board","ore","malachite","honey","fruit","salt","log":return {"bread":1}
+		"grain","wool","fish","clay","water","sand":return {"board":1}
+		"hide","cattle","leather","iron","pot","stone","coal":return {"grain":1}
+		"board","ore","honey","fruit","salt","log":return {"bread":1}
 		_:return {"log":1}
 
 static func list_goods(town, cell: int, good: String, keep: int) -> String:

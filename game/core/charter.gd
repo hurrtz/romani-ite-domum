@@ -100,8 +100,6 @@ func status(cell: int) -> String:
 		if not Garrison.roster(s,cell,true).is_empty():
 			return "Guards on the road"
 		return "Waiting for guards at the Hall"
-	if b.kind=="pavilion" and b.ready:
-		return Fair.status(self,cell)
 	if b.kind=="stall" and b.ready:
 		return Surplus.status(self,cell,b)
 	if b.kind in Warehouses.KINDS and b.ready:
@@ -198,7 +196,6 @@ func retirement_problem(cell:int) -> String:
 	var b: Dictionary = s.sites[cell]
 	if b.closing:
 		return "Already being cleared"
-	if Fair.locked(s,cell):return "Wait for the fair to finish"
 	if b.has("family") and b.kind not in Warehouses.KINDS:
 		if population()<=b.family.size():
 			return "Keep one home for your residents"
@@ -227,9 +224,6 @@ func fall(cell:int) -> void:
 func raze(cell:int) -> void:
 	var b:Dictionary=s.sites[cell]
 	Rowboats.remove(self,cell)
-	if Fair.active(s,cell):
-		Assignments.release(self,b)
-		s.erase("fair")
 	if b.kind in Book.GARRISONS:
 		Garrison.abandon(self,cell)
 	if b.kind=="stall" and b.ready:

@@ -81,7 +81,7 @@ func _init() -> void:
 	for nation in Town.Communities.NAMES.size():
 		s.culture=nation
 		for face in G.STEPS:
-			for kind in ["well","saw","brew","armourer","barracks","mill","smith","oven","fitter","tanner","tailor","stall","potter","mine","loom","glassworks","foundry","kitchen","quartermaster","papermill","dyer","shieldmaker","smeltery","hunter","fold","store"]:
+			for kind in ["well","saw","brew","armourer","barracks","mill","smith","oven","fitter","tanner","stall","potter","mine","loom","glassworks","foundry","kitchen","quartermaster","shieldmaker","hunter","fold","store"]:
 				town.put(site,kind,true,false,face)
 				for seat in Town.Assignments.jobs(s.sites[site]).size():
 					for back in [true,false]:check(s,site,seat,back)

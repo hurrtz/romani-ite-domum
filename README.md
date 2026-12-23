@@ -68,7 +68,7 @@ A day lasts seven minutes and thirty seconds at normal speed. Times shown for jo
 - Provisions are made of meat, bread and ale. The smokehouse packs three from one of each, the quartermaster ten from three of each.
 - In **Arms**, make shields, swords, mail and helmets, boots, bows and wooden tools. The tool joinery makes wooden implements. Under **Metal**, the toolsmith forges the rest. What you order in the tool chest comes first. The rest is drawn by the priorities under **Town orders**. Pause them to conserve materials. Choose **Watch up close** at the drill hall to see the current recruit practise sword strikes or shoot at the target.
 - Each **Drill hall** keeps one instructor. A trainee needs bread, ale, a shield, mail, a helmet, boots and either a sword or a longbow. Choose the weapon before class starts, or change the next class during training. Only the graduate joins the watch. Each swordsman can fight alongside one bowman from the same garrison for +1 combined strength. The other village can pair them too. **Town guards** counts everyone in the watch. **At the Hall** counts those available for new orders. You start with 46 guards. To claim land, choose **Watch** in the build menu or **Expand borders** at the drill hall and build a garrison at the edge. A guard already at the Hall can move straight to a new post. A Barracks holds two guards and claims 8 points around it, a Guardhouse three and 9, a Watchtower six and 10, a Fortress nine and 11, as in Settlers II. The whole claim stands as soon as the first guard is inside.
-- Select a connected **flag**. Send a **Scout** to roam the land around it or a **Geologist** to a mountain. The geologist tests points around the flag and leaves signs that fade. Check progress or recall the party from the flag card. Each sign shows which mine fits and how much ore remains. Iron, coal, gold, granite and copper each have a mine of their own. Every mine takes fish, meat or bread and stops when nothing is left within two points.
+- Select a connected **flag**. Send a **Scout** to roam the land around it or a **Geologist** to a mountain. The geologist tests points around the flag and leaves signs that fade. Check progress or recall the party from the flag card. Each sign shows which mine fits and how much ore remains. Iron, coal, gold and granite each have a mine of their own. Every mine takes fish, meat or bread and stops when nothing is left within two points.
 - A **Lookout tower** needs a scout with a bow. It reveals land up to 20 plots away. The ground darkens again when the last scout leaves. Use a staffed military post to claim land.
 - Press **E** and follow a rumour. Build and connect a barracks, guardhouse, watchtower or fortress, then wait for the guards to arrive. Garrisons fill themselves, full at the border and with a single guard inland. Press **O** for **Town orders** to change that for the whole town, along with the shares of each good, the order in which carriers lift goods and the priorities of tools, or use **Staffing and ranks** to set a number for one building or send a veteran to a different frontier. If you pull a garrison down, whatever stands on the land it held burns as well.
 - Send a carrier for discovered treasure from Council. The carrier leaves the founding Hall, collects the chest and walks straight back. Choose **Relics** there to inspect the collection. For each of the three neighbouring settlements choose an offer or a battle. Open **Council → Treasury** to see your rewards.
@@ -79,19 +79,6 @@ A day lasts seven minutes and thirty seconds at normal speed. Times shown for jo
 - Return to a joined village through **Council**. Keep the post staffed to send a loaded donkey and earn trade income. Or choose a team for tug-of-war. The winners each earn a medal.
 - Press **M** to see settlements, supply issues, road traffic or territorial reach. Press 1–4 for the layers, use the arrows to cycle places and Return to move there.
 - Use **Escape → Sound and captions** to adjust the music, the effects and the villagers’ captions.
-
-## Hosting a fair
-
-A pavilion is optional in any village. Look under **Fair** to place one. Open its programme to see what the hosts still need. You can host your own gathering right away. For a neighbour, first find their village, welcome them by treaty or victory, then visit again for trade or a friendly match. Keep a staffed post within reach while the visitors travel.
-
-| Community | What to bring | What the first fair gives you |
-| --- | --- | --- |
-| Aurelia | 3 books, 2 compasses, 3 tarts | 20% faster sawing, joinery and toolmaking |
-| Saffron League | 3 outfits, 2 pennants, 3 tarts | Space for 4 more consignments at once |
-| Fjord Clans | 2 charts, 3 copper ingots, 1 pennant | 10% faster freight |
-| Jade Rivers | 3 books, 1 chart, 2 tarts | 20% faster milling, baking and cooking |
-
-Guests bring iron to the pavilion each time. Select **Watch up close** for the guests and musician. Press **?** for the paper, dye, map and fair chapters. Under **Science**, follow reeds through a paper mill and a press to a bindery. Combine a compass with paper and ink in a chart room. Look under **Metal** for copper ore and **Food** for the pastry shop.
 
 ## Controls
 
@@ -122,7 +109,7 @@ Islands are saved under `saves/lattice` in each profile. Islands from before the
 
 Choose **Continue** to resume the last autosave. Browsing or closing the main menu leaves it alone. In play, Escape opens the island menu. Save and return to the main menu at any time. **Escape → Save or load** offers three manual slots and the previous island checkpoint. Save files live under `~/Library/Application Support/Alderwake/saves`. Starting another island replaces the previous island checkpoint. The first new save keeps the earlier valid file as its backup.
 
-The three-minute tour at `dist/Alderwake-tour.mp4` has 13 chapters. It starts in Free play, visits each shore and ends in a large trading town. It skips waiting time. The 30-second `dist/Alderwake-Lantern-Nights.mp4` follows the guests and musician. For a 46-second guide, open `dist/Alderwake-Barracks.mp4`. The captain follows a trainee to the Hall and shows how to claim land with a Watch post. Enable English subtitles in the player for a transcript. The app and movies are local build products.
+For a 46-second guide, open `dist/Alderwake-Barracks.mp4`. The captain follows a trainee to the Hall and shows how to claim land with a Watch post. Enable English subtitles in the player for a transcript. The app and movies are local build products.
 
 ## Work on the game
 
@@ -135,7 +122,6 @@ For background work during a playtest, use `scripts/test` or `scripts/engine --h
 | `scripts/setup` | Download and verify the pinned Godot 4.5.1 editor and Mac export template in `.tools`. Initial download is about 1.5 GB. |
 | `scripts/test` | Rebuild artwork in a scratch directory with Node.js, check captions and clips, import the game and run the headless suites with isolated saves. Set `ALDER_TEST_JOBS=4` to run four scenarios at once after import. |
 | `scripts/check-resumes` | Compare actual 1440 × 900 frames across reloads. See the pairs under `logs/resumes/`. |
-| `scripts/check-mix` | Record all audio channels separately, together and muted, then check the levels. |
 | `scripts/engine` | Run the game from source. Add `-- --sandbox --title` to play without accessing player saves or preferences. |
 | `scripts/package --headless` | Build and verify the local ad hoc signed universal Mac app. |
 | `scripts/preview 0.24.1 --headless` | Build the committed game as `dist/Romani ite domum Preview.app` with that preview version and its own save folder. Close the previous preview first; the script checks whether it is still running. Only the current build is kept. |
@@ -143,9 +129,7 @@ For background work during a playtest, use `scripts/test` or `scripts/engine --h
 | `scripts/shot village --ticks=81` | Render an isolated 1440 × 900 game frame into `logs/village.png`. |
 | `scripts/menus` | Refresh the Mac menu gallery in `logs/Menus/index.html`. Search the captions or select a section. Use the arrow keys to browse a full-size image and Escape to close it. |
 | `scripts/profile window` | Sample 180 frames after warm-up in nine scenes, including all five landscapes, at the fitted window size. Omit `window` to use 1440 × 900. |
-| `scripts/profile fair` | Play through a complete island, then compare the harbour, pavilion, full island and traffic view at 1× and 4×. The temporary example is removed on exit. |
 | `scripts/engine --headless --script res://tests/timing.gd` | Measure regular and dispatch ticks and hash the final state of an expanded village. |
-| `scripts/tour` | Record a gameplay tour with Godot, FFmpeg (libx265 and AAC) and FFprobe. Use `--probe` to check each event without encoding the movie. |
 | `scripts/guard-tour` | Record the 46-second guide to recruitment and borders. The film alone has a spoken captain and needs `npm install --prefix .tools/voice --no-audit --no-fund --ignore-scripts --save-exact kokoro-js@1.2.1`. Use `--probe` to check the sequence without encoding or generating the voice. |
 
 [Pixel art](artwork/SPEC.md) and [sound](game/audio/SPEC.md) include their generators. Playback and normal builds use the committed assets. No publishing or external hosting is configured.

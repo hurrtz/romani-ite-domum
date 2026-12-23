@@ -1,7 +1,6 @@
 extends Node
 
 const Work = preload("work.gd")
-const Dance = preload("dance.gd")
 const Narrator = preload("narrator.gd")
 const SCORE := [
 	["Sunlit Arcades",preload("arcades.mp3"),-0.4],
@@ -25,7 +24,6 @@ var effects := true
 var captions := true
 var narrator := Narrator.new()
 var work := Work.new()
-var dance := Dance.new()
 var levels := {"music":80, "effects":80}
 var isolated := false
 var silent := false
@@ -51,7 +49,6 @@ func setup(sandbox: bool, mute_output := false) -> void:
 			if number is int:
 				levels[key] = clampi(number,10,100)
 	work.setup(self)
-	add_child(dance)
 	add_child(narrator)
 	narrator.silent = silent
 	narrator.configure(captions)
@@ -94,9 +91,8 @@ func mix_frame(delta: float, wet: bool, reading: bool, dusk := 0.0) -> void:
 	narrator.update(delta)
 	var fade := -4.0 if reading else 0.0
 	var music_db := fade + gain("music")
-	var duck := dance.mix(delta,music_db)
-	var target: float = -15.0 + SCORE[track][2] + music_db - duck
-	song.volume_db = move_toward(song.volume_db,target if music else -80.0,60.0 * delta if duck else mix_speed)
+	var target: float = -15.0 + SCORE[track][2] + music_db
+	song.volume_db = move_toward(song.volume_db,target if music else -80.0,mix_speed)
 	var day_gain := linear_to_db(maxf(.001,1.0-dusk))
 	var night_gain := linear_to_db(maxf(.001,dusk))
 	var base := (-28.0 if wet else -20.0)+fade+gain("effects")
@@ -151,7 +147,6 @@ func configure() -> void:
 	rain.stream_paused = not effects
 	night.stream_paused = not effects
 	if not music:
-		dance.stop()
 		song.volume_db = -80.0
 	if not effects:
 		work.stop()

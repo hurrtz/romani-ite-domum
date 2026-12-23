@@ -16,7 +16,7 @@ enum Leg { OUT, BACK, HOME }
 # Ticks to bend down and let go, as a carrier does at a flag.
 const SET:=3
 # The seat that ends the batch with the good in hand. Else the first.
-const PORTER:={"mill":1,"oil":1,"dyer":1,"printer":1,"glassworks":1,"smeltery":1,"quartermaster":1}
+const PORTER:={"mill":1,"oil":1,"glassworks":1,"quartermaster":1}
 
 static func seat(kind:String) -> int:
 	return PORTER.get(kind,0)

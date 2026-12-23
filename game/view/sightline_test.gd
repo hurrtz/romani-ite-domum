@@ -21,12 +21,12 @@ func run() -> void:
 	var sim=game.sim
 	sim.begin(144,"village",1)
 	# No building stands beside another. A legal well two edges down
-	# the diagonal stands in front of the papermill's work area.
+	# the diagonal stands in front of the kitchen's work area.
 	var site:=G.at(4,2)
 	var origin:=G.pos(site)
 	var next:=G.at(6,4)
-	assert(sim.can_build(site,"papermill")=="")
-	sim.put(site,"papermill",true)
+	assert(sim.can_build(site,"kitchen")=="")
+	sim.put(site,"kitchen",true)
 	sim.reindex()
 	assert(sim.can_build(next,"well")=="")
 	sim.put(next,"well",true)

@@ -2,7 +2,6 @@ extends Node2D
 
 const Lens=preload("view/lens.gd")
 
-const Invitations = preload("interface/invitations.gd")
 const Selling = preload("interface/selling.gd")
 const Storage = preload("interface/storage.gd")
 const Inquiries = preload("interface/inquiries.gd")
@@ -392,7 +391,6 @@ func _process(delta: float) -> void:
 		campaign.clock += delta
 	if front:
 		daybreak.render(size)
-		sound.dance.stop()
 		sound.mix_frame(delta,false,modal!="title",0.0)
 		hud.queue_redraw()
 		return
@@ -431,12 +429,6 @@ func _process(delta: float) -> void:
 		workforce.refresh(self)
 	if close_up and selected>=0:
 		var job := Landscape.Life.field(shown(),selected,accumulator/Sim.STEP)
-		if shown().s.sites.get(selected,{}).get("kind")=="pavilion":
-			var s: Dictionary=shown().s
-			if s.get("fair",{}).get("site")==selected and Landscape.Life.Guests.travelling(s):
-				job={"pos":Landscape.Life.Guests.centre(s,accumulator/Sim.STEP)}
-			else:
-				job={"pos":Lens.pos(selected)+Vector2(0,13)}
 		if not job.is_empty():
 			var aim: Vector2 = job.pos+Vector2(39,-24)
 			center = aim if speed==0 or capture else center.lerp(aim,1.0-exp(-9*delta))
@@ -461,10 +453,6 @@ func _process(delta: float) -> void:
 	world.life.yard = selected if not close_up and not hidden_ui and idle() and modal.is_empty() else -1
 	shown().revealed=reveal
 	world.render(shown(), center, magnification, size, accumulator / Sim.STEP)
-	if not sound.silent and sound.music and modal.is_empty() and speed>0:
-		sound.dance.listen(shown(),speed,GAME_SECONDS_PER_SECOND,accumulator,center,magnification,size)
-	else:
-		sound.dance.stop()
 	sound.mix_frame(delta,shown().raining(),not modal.is_empty(),world.weather.night)
 	if not sound.silent and modal=="" and speed>0:
 		var listen: int = sim.s.mission.cell if council.following else world.life.focus
@@ -670,7 +658,7 @@ func act(command: String) -> void:
 	if not front and not read_only() and sim.s.sites.get(selected,{}).has("captor") and parts[0] in ["coins","staff","garrison","change","hold","priority","retire","demolish"]:
 		council.view(self,sim.s.sites[selected].captor)
 		return
-	if read_only() and parts[0] in ["course","colony","homeward","prepare","standdown","slipmode","rowboat","sitesize","siterow","siteroad","siteback","fairs","host","withdraw","orderkit","choose","palette","plots","atplot","plotflag","trail","recallfield","road","marker","extend","ferry","endroad","undoroad","flag","mulelimit","cut","cutnow","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","storepage","storerule","storeall","storekey","storenext","service","retire","demolish","track","crossing","survey","garrison","staff","unfix","priorities","setting","portion","toolrate","goodsrow","haulpick","haul","defaults","coins","weapon","recruit"]:
+	if read_only() and parts[0] in ["course","colony","homeward","prepare","standdown","slipmode","rowboat","sitesize","siterow","siteroad","siteback","orderkit","choose","palette","plots","atplot","plotflag","trail","recallfield","road","marker","extend","ferry","endroad","undoroad","flag","mulelimit","cut","cutnow","remove","buy","hold","priority","selling","sellgood","sellkeep","sellstart","sellstop","merchants","fulfil","stores","storepage","storerule","storeall","storekey","storenext","service","retire","demolish","track","crossing","survey","garrison","staff","unfix","priorities","setting","portion","toolrate","goodsrow","haulpick","haul","defaults","coins","weapon","recruit"]:
 		tell("Return to your island to make changes" if watching else "Orders are closed on this island")
 		return
 	match parts[0]:
@@ -897,8 +885,6 @@ func act(command: String) -> void:
 		"zoomout": zoom_at(0.82, get_viewport_rect().size/2)
 		"zoomin": zoom_at(1.0/0.82, get_viewport_rect().size/2)
 		"pause": set_speed(last_speed if not speed else 0)
-		"fairs","host","withdraw":
-			Invitations.handle(self,parts[0],arg)
 		"selling","sellgood","sellkeep","sellstart","sellstop":
 			selling.handle(self,parts[0],arg)
 		"merchants":
@@ -929,11 +915,9 @@ func act(command: String) -> void:
 				tell(reason if reason else "Rowing boat ordered at the shipyard")
 		"priority": sim.s.sites[selected].priority = not sim.s.sites[selected].priority
 		"hold":
-			if sim.Fair.locked(sim.s,selected):tell("Wait for the fair to finish")
-			else:
-				var worksite:Dictionary=sim.s.sites[selected]
-				worksite.paused=not worksite.paused
-				if worksite.kind=="lookout":sim.update_sight()
+			var worksite:Dictionary=sim.s.sites[selected]
+			worksite.paused=not worksite.paused
+			if worksite.kind=="lookout":sim.update_sight()
 		"retire": modal = "confirm"
 		"demolish":
 			var bare:bool=sim.Blueprint.grading(sim.s.sites[selected])

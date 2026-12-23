@@ -16,7 +16,7 @@ const NAMES:=["Size of the country","Buildings","Inhabitants","Goods","Military 
 # foods, armour and bows of this island count with their kind.
 const MADE:=[
 	["Logs","log",["log"]],["Planks","board",["board"]],["Stone","stone",["stone"]],
-	["Food","bread",["fish","bread","meat","cheese","fruit","honey","meal","pastry"]],["Water","water",["water"]],
+	["Food","bread",["fish","bread","meat","cheese","fruit","honey","meal"]],["Water","water",["water"]],
 	["Beer","ale",["ale"]],["Coal","coal",["coal"]],["Iron ore","ore",["ore"]],["Gold ore","gold",["gold"]],
 	["Iron","iron",["iron"]],["Coins","coin",["coin"]],["Tools","kit/hammer",[]],
 	["Arms","sword",["sword","buckler","mail","helm","longbow"]],["Boats","boat",["boat"]]

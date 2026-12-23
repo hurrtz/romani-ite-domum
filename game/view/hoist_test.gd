@@ -18,9 +18,10 @@ func run() -> void:
 	var observed:={}
 	var largest:=0.0
 	# No terrace: Settlers II has no homes.
-	for kind in ["saw","factor","quartermaster","papermill","dyer","bindery","pavilion"]:
+	# The great works are what still costs glass, fittings, leather and pots.
+	for kind in ["saw","factor","quartermaster","cistern","keelhouse","tidehall","granaries"]:
 		var sim=game.Sim.new()
-		sim.begin(144,"shore",observed.size()%4)
+		sim.begin(144,"shore",Assembly.Book.CIVIC[kind].shore if kind in Assembly.Book.CIVIC else observed.size()%4)
 		for home in sim.s.sites.values(): home.paused=true
 		var cell:=nearest(sim,G.at(4,2),kind)
 		assert(sim.build(cell,kind)=="")

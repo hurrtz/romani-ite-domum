@@ -28,8 +28,8 @@ func sizes() -> void:
 		assert(Town.Blueprint.size_of(kind) in [Size.SMALL,Size.MEDIUM,Size.LARGE,Size.SPECIAL])
 	assert(Town.Blueprint.size_of("hall")==Size.SPECIAL)
 	# The Settlers II sizes (RttR BuildingConsts.h): Hut, House, Castle.
-	var expected:={Size.SMALL:["picket","post","lookout","lodge","forester","quarry","pier","hunter","well","mine","copperpit"],
-		Size.MEDIUM:["fort","saw","mill","oven","brew","foundry","smith","mint","tanner","butcher","store","yard","swordsmith","toolwright","smeltery"],
+	var expected:={Size.SMALL:["picket","post","lookout","lodge","forester","quarry","pier","hunter","well","mine","coalpit"],
+		Size.MEDIUM:["fort","saw","mill","oven","brew","foundry","smith","mint","tanner","butcher","store","yard","swordsmith","toolwright","glassworks"],
 		Size.LARGE:["citadel","farm","ranch","stable","kiln","terrace"]}
 	for size in expected:
 		for name in expected[size]:assert(Town.Blueprint.size_of(name)==size,name)
@@ -142,7 +142,7 @@ func terrain() -> void:
 	sim.refresh_land()
 	assert(sim.veins.has(c) and sim.capacity(c)==Size.SMALL)
 	assert(sim.can_build(c,"well",false).contains("Mountain"))
-	assert(sim.can_build(c,"mine",false)=="" and sim.can_build(c,"copperpit",false)=="")
+	assert(sim.can_build(c,"mine",false)=="" and sim.can_build(c,"coalpit",false)=="")
 	s.rise[c]=40
 	sim.refresh_land()
 	assert(sim.capacity(c)==Size.SMALL and sim.can_build(c,"mine",false)=="")

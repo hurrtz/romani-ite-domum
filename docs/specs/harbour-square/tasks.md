@@ -12,4 +12,4 @@ The owner’s [island fair](../island-fair/tasks.md) playtest on 17 December inf
 
 The six playtest changes shipped in `preview-0.16.91` and `playtest-0.17.0`. All 679,728 frame samples in the [stride check](../../../game/view/stride_test.gd) stayed below 4.2 world pixels per step. At a junction, silhouettes can briefly overlap. The [traffic check](../../../game/view/lanes_test.gd) verifies the same feet positions with and without a crowd. The [rack check](../../../game/view/rack_test.gd) exercises two different shelf positions on a single mule and reloads during both transfers.
 
-See the [local 0.17 verification](../island-fair/tasks.md#mac-playtest--2026-12-17) for the playthrough, Mac export, [tour](../../../scripts/tour) and remaining owner feedback.
+See the [local 0.17 verification](../island-fair/tasks.md#mac-playtest--2026-12-17) for the playthrough, Mac export, tour and remaining owner feedback.

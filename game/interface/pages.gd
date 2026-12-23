@@ -28,7 +28,6 @@ func modal_panel() -> void:
 		"relief": relief_panel()
 		"stores": game.storage.draw(self)
 		"selling": game.selling.draw(self)
-		"fairs": game.Invitations.draw(self)
 		"merchants": Trading.orders(self)
 		"reports": game.reports.draw(self)
 		"ledger": ledger()

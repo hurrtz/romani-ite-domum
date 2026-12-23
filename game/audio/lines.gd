@@ -223,24 +223,6 @@ const LINES := {
 	"light": [
 		["Steward","The light is shining. Our ships can find their way home.","steward"],
 	],
-	"guild_fair": [
-		["Smith","The guild taught us a faster way to make tools!","smith"],
-	],
-	"dyers_parade": [
-		["Storekeeper","We can send four more loads at a time!","keeper"],
-	],
-	"wayfinders_day": [
-		["Carrier","Those shortcuts will speed up our deliveries.","carter"],
-	],
-	"lantern_nights": [
-		["Cook","With that new trick, we can bake much faster!","cook"],
-	],
-	"fire_feast": [
-		["Smith","The fire-keepers showed us how to work bronze faster!","smith"],
-	],
-	"after_fair": [
-		["Steward","Our guests brought iron for the forge.","envoy"],
-	],
 	"milestone": [
 		["Steward","One step closer to the lighthouse.","steward"],
 		["Steward","The charter is coming along nicely.","steward"],
@@ -402,69 +384,6 @@ const LINES := {
 	],
 	"oil": [
 		["Forester","Just a few more olives for the press.","ranger"],
-	],
-	"reedbed": [
-		["Reed cutter","Cut just above the water. They’ll grow back.","farmer"],
-	],
-	"papermill": [
-		["Papermaker","See the light through it? That’s a fine sheet.","miller"],
-	],
-	"papermill1": [
-		["Pulp beater","A little longer. I can still feel the stalks.","builder"],
-	],
-	"inkworks": [
-		["Inkmaker","One drop of oil. Now grind it smooth.","potter"],
-	],
-	"printer": [
-		["Printer","Mind the ink. That page is still wet.","artisan"],
-	],
-	"printer1": [
-		["Typesetter","Wait! That letter’s upside down.","keeper"],
-	],
-	"bindery": [
-		["Bookbinder","I’ve left a ribbon to mark your place.","ranger"],
-	],
-	"dyeplot": [
-		["Madder grower","There’s our red, right down in the roots.","farmer"],
-	],
-	"dyer": [
-		["Dyer","Leave it in a little longer. I want a deep red.","envoy"],
-	],
-	"dyer1": [
-		["Rinser","Give me that end. We’ll hang it in the sun.","carter"],
-	],
-	"tailor": [
-		["Tailor","Feel the lining. Pure wool.","keeper"],
-	],
-	"loft": [
-		["Flag maker","They’ll see this one from the far shore.","fisher"],
-	],
-	"copperpit": [
-		["Copper miner","Look for the green vein in the rock.","builder"],
-	],
-	"smeltery": [
-		["Coppersmith","Stand clear. I’m ready to pour.","smith"],
-	],
-	"smeltery1": [
-		["Caster","Two moulds here, side by side.","potter"],
-	],
-	"compassmaker": [
-		["Instrument maker","There. The needle swings back to north.","artisan"],
-	],
-	"chartroom": [
-		["Cartographer","Give those rocks a wide berth.","captain"],
-	],
-	"chartroom1": [
-		["Illuminator","I’ve marked the shallows in blue.","ranger"],
-	],
-	"pastryshop": [
-		["Confectioner","Try an apple tart. Careful, it’s hot!","cook"],
-	],
-	"pavilion": [
-		["Steward","Come in! We’ve saved a place for you.","envoy"],
-	],
-	"pavilion1": [
-		["Musician","Know this tune? Come and dance!","fisher"],
 	],
 	"stall": [
 		["Shopkeeper","What would you like to sell today?","envoy"],

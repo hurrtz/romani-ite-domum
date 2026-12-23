@@ -49,10 +49,10 @@ func _init() -> void:
 	for draw in 5:assert(Orders.next(s,"smith",{},draw)=="bow")
 	assert(Orders.valid(s))
 	assert(Orders.change(s,"bow",0)=="" and Orders.next(s,"smith",{},4)!="")
-	assert(Orders.change(s,"bow",11)!="" and Orders.change(s,"lute",1)!="")
+	assert(Orders.change(s,"bow",11)!="" and Orders.change(s,"harp",1)!="")
 	for kit in Orders.START:Orders.change(s,kit,Orders.START[kit])
 	assert(not s.has("toolkit"))
-	for bad in [{},{"axe":2},{"axe":11},{"lute":3},{"axe":true},[]]:
+	for bad in [{},{"axe":2},{"axe":11},{"harp":3},{"axe":true},[]]:
 		s.toolkit=bad
 		assert(not Orders.valid(s))
 	s.erase("toolkit")

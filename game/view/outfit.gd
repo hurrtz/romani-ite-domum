@@ -1,7 +1,7 @@
 extends RefCounted
 
 const Pen=preload("brush.gd")
-const LONG:=["spade","rake","crook","rod","pick","saw","bow","hoe","paddle","ladle","pipes","sickle","billhook","beater","fork","dyestick","mattock"]
+const LONG:=["spade","rake","crook","rod","pick","saw","bow","hoe","paddle","ladle","pipes","sickle"]
 
 static func icon(on: CanvasItem, key: String, point: Vector2, width:=32., left:=false) -> void:
 	Pen.tool(on,key,point,width,left)
@@ -18,7 +18,7 @@ static func carry(on, culture: int, role: int, direction: int, frame: int, kit: 
 	if kit in LONG:
 		size=26.
 		reach=Vector2(-3 if left else 3,-4)
-	elif kit in ["shield","basket","bellows","pail","mould","type","lute","ingot"]:
+	elif kit in ["shield","basket","bellows","pail"]:
 		size=20.
 	icon(on,kit,point+palm+reach,size,left)
 	if Pen.Face.rear(direction) and kit not in LONG:

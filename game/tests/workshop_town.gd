@@ -38,7 +38,7 @@ const HARVEST := [
 const GARDEN := [
 	[-2,2,"saw"], [2,0,"well"], [0,-1,"kiln"], [4,2,"saltern"],
 	[-2,0,"claypit"], [3,2,"potter"], [0,2,"dairy"], [4,-1,"orchard"],
-	[0,-2,"cheese"], [2,2,"press"], [1,4,"kitchen"], [-3,2,"dyeplot"]
+	[0,-2,"cheese"], [2,2,"press"], [1,4,"kitchen"]
 ]
 
 static func western_quarry(town) -> void:
@@ -242,7 +242,7 @@ static func reopen(town) -> void:
 	rewash(town)
 	refish(town)
 	sow(town)
-	for kind in ["mine","copperpit"]:
+	for kind in ["mine"]:
 		var pits:Array=s.sites.keys().filter(func(cell):return s.sites[cell].kind==kind)
 		if not pits or pits.any(func(cell):return not s.sites[cell].ready or town.Geology.left(s,cell)>LAST_LOADS):continue
 		var next:=Shift.seam(town,kind)
@@ -330,112 +330,10 @@ static func tools(town, _guards:=4, sampled:=false) -> void:
 			if not town.get_meta("resting",{}).has(forge):s.sites[forge].paused=not smith
 			s.sites[forge].priority=smith and not s.made.has("sword")
 
-const WOODS:=[[-7,0,"forester"],[-6,1,"lodge"],[-8,1,"forester"],[-7,2,"lodge"],[-4,1,"saw"]]
-
-const NORTH:=[
-	[-6,-10,"reedbed"],
-	[-5,-10,"papermill"], [-2,-10,"printer"], [-3,-11,"inkworks"],
-	[-6,-9,"bindery"], [-6,-8,"copperpit"], [-7,-7,"smeltery"],
-	[-2,-5,"compassmaker"], [-9,-4,"dyeplot"], [-9,-2,"dyer"],
-	[2,5,"pastryshop"], [0,-8,"chartroom"],
-	[-10,-4,"loft"], [-8,-5,"pavilion"], [-4,-11,"tailor"]
-]
-
 # Every good somebody makes without being asked. The shipyard builds a boat
 # only for a ferry that finds none, and the Hall opens with a dozen.
 static func goods(town) -> Array:
 	return town.Book.GOODS.keys().filter(func(good):return good!="boat")
 
-# Keep the original economy and its early time checks independent of
-# this expansion. Every later kind also has to produce before the end.
 static func village_goods(town) -> bool:
-	for good in goods(town):
-		if town.s.made.has(good):continue
-		if not NORTH.any(func(row):return town.Book.makes(row[2],good)):return false
-	return true
-
-static func shortage(town) -> void:
-	for cell in town.s.sites:
-		var b:Dictionary=town.s.sites[cell]
-		if not b.ready or b.kind in ["pavilion","cheese","dairy","kitchen","orchard","saltern","potter","farm","hunter","pastryshop","press","bindery","printer","chartroom","tailor","loft","dyer","smeltery","compassmaker","quartermaster","inn"]:
-			print(b.kind," ",town.status(cell)," ",b.output," ",b.stock," ",town.missing(cell))
-	print(town.total_stock())
-
-static func northern_road(town, invitations: Array, hall_first := false) -> void:
-	var s: Dictionary=town.s
-	var start: int=s.tick
-	var fort: int=town.of_kind("mine")
-	var before: int=s.guards.size()
-	var watch=town.Garrison
-	# The streets may have grown over the fields of the first farm. A
-	# player moves it to open meadow, or flour runs short for four fairs.
-	for cell in s.sites.keys():
-		var b:Dictionary=s.sites[cell]
-		if b.kind=="farm" and b.ready and not b.closing and not town.Fields.room(town,cell):
-			assert(town.retire(cell)=="")
-			develop(town,[[7,8,"farm"]])
-	# One log makes one board, as in Settlers II. A player doubles the wood
-	# trade before ordering a whole district.
-	develop(town,WOODS)
-	# The unification caravans can exhaust both original quarries. Open
-	# the ridge from the existing armoury road before ordering the fort.
-	if hall_first:develop(town,[[-8,-4,"quarry"]])
-	# Keep the far western trades covered. Freeze the other requests
-	# before transferring one spare guard to the new northern watch.
-	var relief:=-1
-	for site in [lot(town,4,4),lot(town,4,-1),lot(town,-5,1)]:
-		if not s.sites.has(site) or not s.sites[site].has("beds"):continue
-		var staff:int=watch.roster(s,site).size()
-		assert(watch.set_staff(town,site,staff)=="")
-		if relief<0 and staff>1 and not watch.staffing_problem(town,site,staff-1):relief=site
-	assert(relief>=0)
-	assert(watch.set_staff(town,relief,watch.roster(s,relief).size()-1)=="")
-	# Move the mine to the western ridge. Keep its old entrance.
-	assert(town.retire(fort)=="")
-	for i in 4000:
-		town.advance()
-		if not s.sites.has(fort) and not s.get("burns",{}).has(fort):break
-	assert(not s.sites.has(fort) and not s.get("burns",{}).has(fort))
-	var spot:=Vector2i(G.offset(fort))
-	develop(town,[[spot.x,spot.y,"fort"]])
-	fort=lot(town,spot.x,spot.y)
-	s.sites[fort].priority=true
-	# The nearest open land beyond the border that the fort's first sentry
-	# claims. The posts of a grown town may already hold all of it.
-	var first:=-1
-	for n in G.within(fort,watch.radius("fort",1)):
-		if s.land.get(n)=="" and not town.territory.has(n) and (first<0 or G.distance(n,fort)<G.distance(first,fort)):first=n
-	for i in 6500:
-		assert(first<0 or not town.territory.has(first))
-		town.advance()
-		if watch.roster(s,fort):break
-	assert(watch.roster(s,fort).size()>=1 and s.guards.size()==before and (first<0 or town.territory.has(first)),str([s.guards.size(),before,town.status(fort),town.missing(fort),town.total_stock().stone,s.sites[fort].stock]))
-	s.sites[fort].priority=false
-	# Automatic spurs replace the old northern streets, and each mine
-	# order sends the geologist to the nearest seams of its ore.
-	develop(town,[[-6,-3,"mine"]])
-	develop(town,NORTH)
-	# A peaceful settlement leaves the treasure on the ridge undisturbed.
-	develop(town,[[-8,-9,"quarry"]] if town.Landmarks.blocks(s,G.at(-3,-8)) else [[-3,-8,"quarry"]])
-	var site: int=town.of_kind("pavilion")
-	var hall: Dictionary=s.sites[site]
-	# A season of four fairs waits for this hall. A player builds it
-	# first, like the fort. For one fair it may stand last: its guests
-	# then find the compass maker already at work.
-	hall.priority=hall_first
-	for t in 50000:
-		town.advance()
-		tools(town,16)
-		if hall.ready and hall.priority:hall.priority=false
-		if t%10!=1 or not hall.ready or s.has("fair"):continue
-		if hall.output==invitations.size() and goods(town).all(func(good):return s.made.has(good)):break
-		if hall.output<invitations.size():
-			var guest: int=invitations[hall.output]
-			var why: String=town.Fair.request(town,site,guest)
-			assert(not why,str([guest,why]))
-	if hall.output!=invitations.size() or s.has("fair"):shortage(town)
-	assert(hall.output==invitations.size() and not s.has("fair"),str([s.tick,s.get("fair"),town.status(site)]))
-	for guest in invitations:assert(s.fairs.get(guest)==1)
-	for good in goods(town):
-		assert(s.made.get(good,0)>0,"Never made "+good)
-	print("North in %.1f s. %d residents, %d goods, %d deliveries, fairs held %d"%[(s.tick-start)*town.STEP,town.population(),s.made.size(),s.deliveries,hall.output])
+	return goods(town).all(func(good):return town.s.made.has(good))

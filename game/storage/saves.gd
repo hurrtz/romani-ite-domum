@@ -18,8 +18,7 @@ const Counterattack=preload("../core/counterattack.gd")
 const Garrison = preload("../core/garrison.gd")
 const Transport = preload("transport.gd")
 const Settlement = preload("settlement.gd")
-const Visitors = preload("visitors.gd")
-const VERSION := 24
+const VERSION := 25
 const MAX_BYTES := 16777216
 const SLOTS := ["auto", "one", "two", "three", "previous"]
 const LABELS := ["Autosave", "Slot 1", "Slot 2", "Slot 3", "Previous island"]
@@ -44,7 +43,7 @@ func valid(envelope: Dictionary) -> bool:
 		return false
 	var towns := Records.towns(envelope.get("state"))
 	for s in towns:
-		if not Village.Vision.valid(s) or not Village.Relief.valid(s) or not Village.Entrances.valid(s) or not island(s) or not Settlement.valid(s) or not Visitors.valid(s):
+		if not Village.Vision.valid(s) or not Village.Relief.valid(s) or not Village.Entrances.valid(s) or not island(s) or not Settlement.valid(s):
 			return false
 	return Challenge.valid(towns)
 

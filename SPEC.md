@@ -98,7 +98,7 @@ Each flag holds eight goods. Set them down before the next crew collects them. K
 - Reveal treasures and neighbours through expansion. Choose between persuasion and a contest for a settlement. Either route can bring new supplies and permanent advantages. A victory advances each participant. A 45-second drill spends a single coin to promote one guard from each eligible rank present. Let the player send an experienced guard to a new frontier without abandoning the old one.
 - Preserve the peaceful charter, the economic race, the crossing, local saves and camera controls. Let the player control captions, effects and music independently.
 
-**Decision · 2026-12-19.** Add the Torc Kindred as a fifth playable community, drawing on the Iron Age Celtic peoples who lived alongside Rome. Give them round houses with conical thatched roofs and their own specialties, neighbour village, relic, fair and civic works. Keep standing stones to their Hall's ring and their stone circle, not on every building. Where their own art is not ready yet, show Aurelia's in its place.
+**Decision · 2026-12-19.** Add the Torc Kindred as a fifth playable community, drawing on the Iron Age Celtic peoples who lived alongside Rome. Give them round houses with conical thatched roofs and their own specialties, neighbour village, relic and civic works. Keep standing stones to their Hall's ring and their stone circle, not on every building. Where their own art is not ready yet, show Aurelia's in its place.
 
 ## Life after unification
 
@@ -155,7 +155,7 @@ Start at an island menu with a campaign and configurable free play. Offer a choi
 
 **Decision · 2026-12-18.** Trade goods directly. Remove the shell balance and its rewards, icons and prices. Ships, contracts and the trading house list the cargo and the actual goods that come back. A missing supply can be obtained at the Hall in exchange for free stock. Let the exchange handle surplus in pairs above a chosen reserve. Existing reservations take precedence. **Decision · 2026-12-20.** Widen and pave whole sections only through sustained use. No stone is charged and no manual paving command is offered. Minted coins still serve military training.
 
-For a longer game, connect more local businesses to the five communities. Make printed books, dyed cloth and navigation instruments from local resources. Give these trades a purpose at a fair the neighbours can attend. Leave the existing charter, race, voyage and five campaign goals intact. Keep this optional economy playable without purchases.
+**Decision · 2026-12-23** (owner). Paper, ink, printing, bookbinding, sea charts, compasses, dyeing, tailoring and pennants are not Roman trades of a frontier settlement and Settlers II has none of them. They leave the game, and with them the island fairs they supplied, copper and the pastry shop, which nothing else needs. Saves from before cannot be opened.
 
 ## Domain ownership
 

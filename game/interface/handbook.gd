@@ -19,10 +19,6 @@ const TOPICS := [
 	["oil","Preserving food","Stores for a long journey"],
 	["scales","Merchant orders","Supplying the hinterland"],
 	["kit/hammer","Work crews","How to staff a workplace"],
-	["books","Printed books","From wet reeds to bound books"],
-	["pennant","Cloth & dyes","A parade in your colours"],
-	["compass","Sea charts","A needle under glass"],
-	["rosette","Island fairs","Invite the four shores"],
 	["boat","Harbours & ships","A colony on the far coast"],
 	["treaty","Five peoples","The peoples of the strait"],
 	["barter","New voyages","Campaign and free play"],
@@ -105,26 +101,6 @@ const LESSONS := [
 		["saw","board","Meet the crew","The leveller comes with a spade before the builders raise the frame. Click the site and press J to check the crew’s progress. Carriers and water drawers can work without a tool."]
 	],
 	[
-		["papermill","paper","Lift the sheets","Under Science, choose Reed beds and Paper mill. A well supplies both. The mill beats a bundle of reeds in water, then the papermaker lifts two sheets from the vat."],
-		["printer","ink","Ink the press","The ink works grinds coal into olive oil for three pots of ink. A typesetter and printer run the press. Two sheets and one pot of ink give you three prints."],
-		["bindery","books","Sew the spines","Each pair of prints needs a piece of leather. The binder stitches two books. Deliver them to the pavilion for the Guild Fair or Lantern Nights."]
-	],
-	[
-		["dyeplot","madder","Dig the roots","Choose Fair and plant a dye garden. One bucket of water grows three madder roots. Give a sheepfold room to work and send wool to a weavery for cloth."],
-		["dyer","dyed","Fix the colour","Build salt pans on the coast under Harvest. The dye house uses one salt, one madder root and one cloth per dyed bolt. Watch the dyer lower the fabric into the vat."],
-		["loft","pennant","Raise the pennants","At the signal loft, a dyed bolt and one iron fitting make two pennants. Save wool for the tailor. One wool and another bolt make two fine coats for the Dyers’ Parade."]
-	],
-	[
-		["copperpit","malachite","Find copper ore","Place a mine on mountain ground with copper within two points; a geologist's signs show where it lies. Its miners eat fish, meat or bread like those of an iron mine. Build the copper works under Science."],
-		["compassmaker","compass","Fit the needle","At the copper works, one load of ore and one of coal yield two ingots. The compass shop uses one ingot, a pane of glass and an iron bar to make two compasses."],
-		["chartroom","charts","Plot the coast","Set up a paper mill and an ink works. In the chart room, two people use a compass, a sheet of paper and a pot of ink to draw three sea charts. Send them to Wayfinders’ Day or Lantern Nights."]
-	],
-	[
-		["pavilion","host","Open your own fair","Choose Fair and build a pavilion. Select it to choose a fair for your own community. Check the supplies and click any good to find its suppliers. A steward and musician host the event."],
-		["pastryshop","pastry","Make apple tarts","The pastry shop under Food bakes three tarts from an apple, a sack of flour and a jar of honey. Guests bring iron. The first time you host each one, its benefit lasts for the rest of the game."],
-		["outpost","treaty","Invite your neighbours","Gain an ally by treaty or victory. Return for trade or a friendly match. Keep a staffed post in reach while the guests walk to the pavilion. Wait for them to get home before the next fair."]
-	],
-	[
 		["harbour","anchor","Build a harbour","Harbours stand only on the points marked with an anchor. Choose Plots to see them. A harbour is a storehouse too. It holds the land around it without any guards."],
 		["yard","board","Launch a ship","Build a shipyard near the sea and choose Ships. Ten planks and ten steps make one. The ship finds its own way to a harbour that needs it."],
 		["skylark","compass","Found a colony","Choose Expedition at the harbour. A ship loads planks, stone and a building crew. Pick a course on its card, then found the colony. Ships carry goods between coasts without a road."]
@@ -145,7 +121,7 @@ const SHORTCUTS := [
 
 static func links(game, page: int) -> Array:
 	if game.front:
-		if page in [0,21]:
+		if page in [0,17]:
 			return [["home","Main menu","menu"],["book","Campaign","campaign"]]
 		return [["home","Main menu","menu"],["chart","Free play","new"]]
 	match page:
@@ -181,18 +157,9 @@ static func links(game, page: int) -> Array:
 				return [["home","Back to my island","visit"]]
 			return [["scales","Trading house","choose/factor"],["chest","Storehouse","choose/store"]]
 		14: return [["person","Residents","census"],["kit/hammer","Equipment","equipment"]]
-		15: return [["paper","Make paper","chain/paper"],["books","Bind books","chain/books"]]
-		16: return [["clothes","Sew coats","chain/clothes"],["pennant","Sew pennants","chain/pennant"]]
-		17: return [["compass","Make compasses","chain/compass"],["charts","Draw charts","chain/charts"]]
-		18:
-			if game.watching:
-				return [["home","Back to my island","visit"],["pastry","Bake tarts","chain/pastry"]]
-			var site: int=game.sim.s.get("fair",{}).get("site",game.sim.of_kind("pavilion"))
-			var visit:="inspect/"+str(site) if site>=0 else "choose/pavilion"
-			return [["host","Find pavilion" if site>=0 else "Build pavilion",visit],["pastry","Bake tarts","chain/pastry"]]
-		19: return [["boat","Shipyard","choose/yard"],["anchor","Harbour","choose/harbour"]]
-		20: return [["book","Island charter","charter"],["home","Free play…","new"]]
-		21: return [["book","Captain’s log","logbook"] if game.sim.s.has("campaign") else ["book","Island menu","menu"],["chart","Free play…","new"]]
+		15: return [["boat","Shipyard","choose/yard"],["anchor","Harbour","choose/harbour"]]
+		16: return [["book","Island charter","charter"],["home","Free play…","new"]]
+		17: return [["book","Captain’s log","logbook"] if game.sim.s.has("campaign") else ["book","Island menu","menu"],["chart","Free play…","new"]]
 		_: return [["person","Sound and captions","audio"],["book","Island menu","menu"]]
 
 static func opening(game) -> Array:

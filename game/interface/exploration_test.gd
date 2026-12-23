@@ -39,7 +39,7 @@ func run() -> void:
 	game.act("choose/mine")
 	game.center=G.pos(pit)
 	await frame("mountain")
-	assert(game.plans.plots(sim,"mine",true).has(pit) and game.plans.plots(sim,"copperpit",true).has(pit))
+	assert(game.plans.plots(sim,"mine",true).has(pit) and game.plans.plots(sim,"coalpit",true).has(pit))
 	game.act("inspect/"+str(Flag))
 	await frame("route")
 	hit("trail/scout")

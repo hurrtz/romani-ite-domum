@@ -18,7 +18,6 @@ const Warehouses = preload("warehouses.gd")
 const Harbours = preload("harbours.gd")
 const Ships = Harbours.Ships
 const Trades = preload("trades.gd")
-const Fair = preload("fair.gd")
 const Surplus = preload("surplus.gd")
 const Options = preload("island_options.gd")
 const Landmarks = preload("landmarks.gd")
@@ -469,7 +468,6 @@ func field_trips() -> Dictionary:
 	for flag in s.get("patrols",{}):trips[-G.COUNT-flag]=s.patrols[flag].trail
 	for path in Garrison.origins(s.mission).values():trips[path.post]=path.route
 	if s.has("raid"):trips[-G.COUNT*2]=s.raid.route
-	if s.get("fair",{}).get("path"):trips[s.fair.site]=s.fair.path
 	return trips
 
 func can_build(cell: int, kind: String, auto_road := true, facing := Entrances.AUTO) -> String:
@@ -477,7 +475,6 @@ func can_build(cell: int, kind: String, auto_road := true, facing := Entrances.A
 	if reason:return reason
 	for path in field_trips().values():
 		if not path.has(cell):continue
-		if path.front()==s.get("fair",{}).get("site"):return "Wait for the guests to go home"
 		return "Wait for the party to return" if Garrison.committed(s,path.front()) else "Wait for the worker to return"
 	return ""
 

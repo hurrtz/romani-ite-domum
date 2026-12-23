@@ -190,27 +190,10 @@ func change_order(kind:String) -> void:
 		assert(resident.phase=="back" and resident.work_at==fraction)
 	if Craft.YARDS.has(kind):at_departure(sim,cell,team,fraction)
 
-func fair_exit(n:int) -> void:
-	var sim=game.Sim.new()
-	sim.begin(144,"village",n)
-	var cell:=Shift.fit(sim,"pavilion",G.STEPS[n])
-	var b:Dictionary=sim.s.sites[cell]
-	var team:Array=b.crew.duplicate()
-	assert(sim.Fair.request(sim,cell,n)=="")
-	b.stock=sim.needs(b).duplicate()
-	sim.work(cell)
-	assert(sim.s.fair.stage=="open")
-	b.progress=sim.Fair.SECONDS-sim.STEP
-	sim.advance()
-	assert(b.output==1 and not b.has("crew"))
-	at_departure(sim,cell,team,1.)
-
 func run() -> void:
 	start()
-	for n in 4:fair_exit(n)
 	for kind in ["inn","factor","stall"]:change_order(kind)
 	for kind in Craft.YARDS:
-		if kind=="pavilion":continue
 		for n in 4:await exercise(kind,n)
 	print("PASS %d end and pause positions, %d returns to work, separate batches, old saves and reloads"%[exits,restarts])
 	await finish()

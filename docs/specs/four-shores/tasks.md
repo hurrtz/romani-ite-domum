@@ -18,4 +18,4 @@ Work against the [product spec](../../../SPEC.md). Complete each item through th
 - [x] Validate loading pre-expansion islands, exact mid-action resumption, backup protection and performance under load.
 - [x] Rebuild and launch the local app from the committed game. Reconcile documentation and player guides, highlights, verification evidence and remaining playtest questions.
 
-See the [local 0.17 verification](../island-fair/tasks.md#mac-playtest--2026-12-17) for the playthrough, Mac export, [tour](../../../scripts/tour) and remaining owner feedback.
+See the [local 0.17 verification](../island-fair/tasks.md#mac-playtest--2026-12-17) for the playthrough, Mac export, tour and remaining owner feedback.

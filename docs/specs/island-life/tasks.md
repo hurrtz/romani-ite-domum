@@ -48,4 +48,4 @@ The [complete economy](../../../game/tests/workshop_town_test.gd) ships six spec
 - [x] Illustrate chapter selection and the captain’s log. Guide each task with a direct route to working controls and use original voices for story events.
 - [x] Test resuming a chapter and a finished voyage, replay, reaching the final harbour and playing on afterward.
 
-See the [local 0.17 verification](../island-fair/tasks.md#mac-playtest--2026-12-17) for the playthrough, Mac export, [tour](../../../scripts/tour) and remaining owner feedback.
+See the [local 0.17 verification](../island-fair/tasks.md#mac-playtest--2026-12-17) for the playthrough, Mac export, tour and remaining owner feedback.

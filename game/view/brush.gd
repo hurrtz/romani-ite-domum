@@ -7,7 +7,6 @@ const Hands = preload("../art/hands.gd")
 const Frames = preload("frames.gd")
 const Porters = preload("porters.gd")
 const Measurements = preload("../art/sockets.gd")
-const WHEEL = preload("../art/waterwheel_atlas.gd")
 const Calendar = preload("../core/calendar.gd")
 const BELL = preload("../art/belfry_atlas.gd")
 const LINES = preload("../art/lines_atlas.gd")
@@ -167,16 +166,6 @@ static func house(on: CanvasItem, kind: String, pos: Vector2, culture: int, scal
 	if flip:Frames.transform(on,Vector2.ZERO)
 	if kind=="mill":sails(on,culture,side,pos,scale,tint,0.)
 
-# Two full revolutions per batch. Eight equal spokes repeat the image
-# each eighth of a turn. A stopped press holds its last angular position.
-static func axle(sim, cell: int, fraction: float) -> int:
-	var b: Dictionary=sim.s.sites[cell]
-	var phase: float=b.progress
-	if fraction>0 and phase>0 and sim.producing(cell):
-		phase+=fraction*sim.STEP*sim.rate(b.kind)
-	var span:int=WHEEL.PER_BANK/WHEEL.AXLES.size()
-	return span*sim.s.culture+floori(phase*16.0*span/sim.work_seconds(b))%span
-
 static func dwelling(on, kind: String, pos: Vector2, culture: int, tint := Color.WHITE, cell := -1) -> void:
 	var id := Approach.frame(kind)
 	var frost: float = on.frost
@@ -192,9 +181,6 @@ static func dwelling(on, kind: String, pos: Vector2, culture: int, tint := Color
 		elevation(on,face,id+Measurements.STRIDE,pos,1.0,tint*Color(1,1,1,frost))
 	if cell>=0 and tint.a==1.0:
 		lamps(on,kind,pos,face,on.night,on.elapsed,cell)
-	# A paper mill whose wheel is only painted (no measured axle) keeps it still.
-	if kind=="papermill" and cell>=0 and WHEEL.AXLES[culture]!=null:
-		Frames.draw(on,WHEEL,axle(on.model,cell,on.fraction),pos+WHEEL.AXLES[culture],1.0,tint)
 	var bolts: int = on.model.amount(cell,"cloth") if kind=="loom" and cell>=0 else 0
 	linen(on,kind,pos,culture,1.0,tint,on.elapsed,bolts)
 	var staffed:bool=not site.has("beds") or on.model.on_watch(cell)>0

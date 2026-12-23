@@ -78,8 +78,6 @@ A version 2 game retains the landmark set, discovery times, in-flight mission, o
 
 ## Events and stations
 
-[Validate the event](visitors.gd) before activating a save. Allow one optional `fair` record with site, host community of the event, timing, stage, route and street endpoint. The active pavilion must agree with the route, current road works, assignments, committed stock and stage. During setup a pending delivery is legitimate. During arrival the ingredients must already be there. While guests return the award has already happened and the crew has gone home. Check island-wide counts in `fairs` against elapsed time, neighbour ties and the sum of all surviving pavilion outputs. This keeps rewards when the player replaces an older pavilion.
-
 **Decision · 2026-12-17.** Keep each [flag place](../core/flag_store.gd) on the waybill. `slot` is occupied, `berth` is promised at the next flag, and `lift` remembers where the crew picked the parcel up. A through trip into a building needs no berth. Rebuild missing bookings after migration, once the older carriers have real households. Check for duplicate places, invalid reservations and gaps in a [two-stop pannier transfer](../view/rack_test.gd). [Check the waiting time](settlement.gd) against the time of the receipt, including the walk to the second place. Never convert a booked place into more stock.
 
 A [sentry](../core/garrison.gd) at a post can carry the tick of arrival. Reject a future tick or a guard marked as both walking and stationed. Clear it on dispatch. Older guards without a recorded arrival are already on duty. A reload during the [doorway pause](../view/gates_test.gd) preserves both the guard and the territory they claim.

@@ -15,11 +15,11 @@ func urgency() -> void:
 	# Out of the Hall the oldest load goes first, in the most urgent place
 	# of the queue for its road. Other roads and led donkeys do not wait.
 	var s:={"freight":{},"sites":{G.HOME:{"kind":"hall"}}}
-	for row in [["compass",7],["water",7],["water",8],["log",7],["mule",7]]:
+	for row in [["harness",7],["water",7],["water",8],["log",7],["mule",7]]:
 		s.freight[s.freight.size()]={"good":row[0],"cursor":0,"aboard":false,"runner":-1,"from":G.HOME,"path":[G.HOME,5,row[1],9]}
 	assert(Sim.Relay.ranked(s)==[4,0,1,2,3],str(Sim.Relay.ranked(s)))
 
-# A compass at the Hall's flag, and always more water for the same road.
+# A harness at the Hall's flag, and always more water for the same road.
 # It still leaves, in the spell in which the road serves its oldest load.
 func patience() -> void:
 	var sim:=Sim.new()
@@ -31,22 +31,22 @@ func patience() -> void:
 	sim.put(G.at(-5,0),"lodge",true)
 	sim.reindex()
 	for b in s.sites.values():b.paused=true
-	s.sites[G.HOME].stock={"compass":1,"water":400}
-	var compass:int=s.serial
-	for good in ["compass","water","water","water","water","water","water","water"]:
+	s.sites[G.HOME].stock={"harness":1,"water":400}
+	var harness:int=s.serial
+	for good in ["harness","water","water","water","water","water","water","water"]:
 		sim.request(G.HOME,G.at(-5,0),good)
 		var load:Dictionary=s.freight[s.serial-1]
 		Sim.Relay.pickup(s,load)
 		Sim.Relay.pass_edge(sim,load)
 		Sim.Relay.unload(s,s.serial-1)
-	var q:Dictionary=s.freight[compass]
-	assert(q.good=="compass" and q.path[q.cursor]==G.at(0,1) and Store.new(s).count(G.at(0,1))==Store.CAPACITY)
+	var q:Dictionary=s.freight[harness]
+	assert(q.good=="harness" and q.path[q.cursor]==G.at(0,1) and Store.new(s).count(G.at(0,1))==Store.CAPACITY)
 	for i in 2400:
 		while s.freight.values().filter(func(load):return load.good=="water").size()<14:
 			sim.request(G.HOME,G.at(-5,0),"water")
 		sim.advance()
-		if not s.freight.has(compass) or q.cursor>1:break
-	assert(not s.freight.has(compass) or q.cursor>1,str(q))
+		if not s.freight.has(harness) or q.cursor>1:break
+	assert(not s.freight.has(harness) or q.cursor>1,str(q))
 
 func _init() -> void:
 	urgency()

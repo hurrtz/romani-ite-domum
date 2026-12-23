@@ -62,8 +62,6 @@ func run() -> void:
 			b.sale.pair=true
 		if kind=="factor":
 			assert(sim.commission(cell,0,true)=="")
-		if kind=="pavilion":
-			assert(sim.Fair.request(sim,cell,sim.s.culture)=="")
 		if kind=="barracks":
 			# Settlers II: recruits only fill empty beds of the watch, and the
 			# village has none beyond the Hall's four guards. Add a fort.
@@ -82,18 +80,11 @@ func run() -> void:
 		game.magnification = zoom
 		game.center = G.pos(cell)+Vector2(0,-12)
 		for index in STAGES.size():
-			if index==1 and kind=="pavilion":
-				sim.work(cell)
-				assert(sim.s.fair.stage=="open")
 			b.progress = sim.work_seconds(b)*STAGES[index]
 			await frame(kind+str(index))
 			if not index:
 				continue
 			var pose := Craft.source(kind,sim.s.culture,STAGES[index])
-			if kind=="pavilion":
-				var places: Array=sheet.PLACES[pose%sheet.PER_BANK]
-				assert(places.size()<=sim.Fair.EVENTS[sim.s.culture].cost.size())
-				if STAGES[index]>.7:assert(places.size()==3)
 			b.paused = true
 			for i in 12: sim.work(cell)
 			assert(Craft.source(kind,sim.s.culture,b.progress/sim.work_seconds(b))==pose)

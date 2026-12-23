@@ -1,7 +1,7 @@
 extends "../tests/play_scene.gd"
 
 const Watch=preload("watch.gd")
-const Guests=preload("guests.gd")
+const Visits=preload("visits.gd")
 
 func run() -> void:
 	var walking:=0
@@ -43,8 +43,7 @@ func run() -> void:
 					assert(absf(foot.x-flag.x)>10. or absf(foot.y-flag.y)>42.,str([side,kind,i,k,foot,flag]))
 	for k in 700:
 		var t:=k/120.
-		assert(Guests.host(t)==Guests.greeting(t).point)
-		assert(Guests.host(t).distance_to(Guests.host(t+.01))<.76*scale)
+		assert(Visits.greeting(t).point.distance_to(Visits.greeting(t+.01).point)<.76*scale)
 	start()
 	var sim=game.sim
 	sim.begin(144,"village")

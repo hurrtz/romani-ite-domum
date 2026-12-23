@@ -123,7 +123,6 @@ static func release(town,cut:Dictionary) -> void:
 		remember_steps(s.mission,s.mission.route,cut)
 		for trip in s.mission.get("columns",{}).values():remember_steps(trip,trip.route,cut)
 	if s.has("raid"):remember_steps(s.raid,s.raid.route,cut)
-	if s.has("fair"):remember_steps(s.fair,s.fair.path,cut)
 	# A recovery worker still collecting equipment can be called again.
 	# Once underway the expedition owns its itinerary to the gate.
 	for entry in [[s.mission,"scout"],[s.get("salvage",{}),"person"]]:
@@ -137,7 +136,6 @@ static func release(town,cut:Dictionary) -> void:
 		if cut.posts.has(flag) or (person and (cut.disconnected.has(person.home) or crosses(cut,person.path) or away(town,person,cut))):
 			town.Patrol.recall(town,flag)
 	for cell in s.sites:
-		if town.Fair.locked(s,cell):continue
 		var b:Dictionary=s.sites[cell]
 		for id in b.get("crew",[]):
 			var p:Dictionary=s.people[id]

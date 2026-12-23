@@ -35,7 +35,7 @@ See the [Four shores checklist](docs/specs/four-shores/tasks.md) for the first e
 | What can a united island do? | [Five playthroughs, one file per community](game/tests/unification_test.gd), [trade rotations](game/core/exchange_test.gd), [friendly matches](game/core/games_test.gd) and [return visits](game/interface/partners_test.gd) |
 | How do work, freight and parties move? | [Tree routes](game/view/prospect_test.gd), [busy flags](game/view/lanes_test.gd), [military parties](game/view/march_test.gd), [caravans](game/view/caravan_test.gd) and [festival replay](game/view/festivals_test.gd) |
 | Where can I find something? | [Handbook](game/interface/handbook_test.gd), [island chart](game/interface/chart_test.gd), [building panels](game/interface/inspection_test.gd) and [production maps](game/interface/recipes_test.gd) |
-| Can I hear it? | [Events](game/audio/work_test.gd), [captions](game/audio/captions_test.gd), [settings](game/interface/audio_test.gd) and [mix recording](scripts/check-mix) |
+| Can I hear it? | [Events](game/audio/work_test.gd), [captions](game/audio/captions_test.gd) and [settings](game/interface/audio_test.gd) |
 | How does the ship launch? | [Site survey and delivery stages](game/core/shipyard_test.gd), [voyage UI](game/interface/crossing_test.gd) and [coastline checks](game/view/activity_test.gd) |
 | Can an interrupted island resume? | [Backup and equality checks](game/storage/saves_test.gd), [session lifecycle](game/storage/session_test.gd) and [large town](game/tests/growth_test.gd) |
-| How are builds and performance checked? | [Mac packaging](scripts/package), [simulation timing](game/tests/timing.gd), [rendering](scripts/profile) and [gameplay tour](scripts/tour) and [workshop gallery](scripts/gallery) |
+| How are builds and performance checked? | [Mac packaging](scripts/package), [simulation timing](game/tests/timing.gd), [rendering](scripts/profile) and [workshop gallery](scripts/gallery) |

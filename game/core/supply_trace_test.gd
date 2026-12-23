@@ -140,7 +140,7 @@ func real_orders() -> void:
 	# Watch the supply chain until its first operating workshop needs
 	# inputs. One Hall door changes how quickly the district can open.
 	var states:=["free","pickup","moving","working","supply"]
-	for i in 10000:
+	for i in 24000:
 		town.advance()
 		if i%23:
 			continue
@@ -165,4 +165,4 @@ func real_orders() -> void:
 						assert(load.to==(G.HOME if step.state=="inbound" else step.to))
 		assert(before==hash(town.s))
 		if partial and seen.has_all(states):break
-	assert(partial and seen.has_all(states),str(seen))
+	assert(partial and seen.has_all(states),str([partial,town.s.tick,seen]))

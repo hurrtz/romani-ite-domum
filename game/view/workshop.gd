@@ -72,13 +72,6 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 		if Craft.dining(sim.s,b):held=1.
 		Craft.draw(on,kind,base,ratio,Lens.side(b.facing),held,Craft.banquet(sim.s,b))
 		if kind=="market":Merchants.shelves(on,base,b,maxf(ratio,held))
-		if kind=="pavilion" and ratio>0:
-			var celebration: Dictionary=sim.Fair.active(sim.s,cell)
-			if celebration.get("stage")=="open":
-				var gifts: Array=sim.Fair.EVENTS[celebration.guest].cost.keys()
-				var placing: Array=Craft.YARDS.pavilion.PLACES[Craft.source(kind,0,ratio)]
-				for i in placing.size():
-					Pen.parcel(on,gifts[i],base+Vector2(1,20)+placing[i])
 		if kind=="stall" and ratio>0 and b.sale.good:
 			var axle:Vector2=Craft.YARDS.stall.AXLES[Craft.source(kind,0,ratio)]
 			for dx in [-6,6]:

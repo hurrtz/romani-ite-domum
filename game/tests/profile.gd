@@ -2,7 +2,6 @@ extends SceneTree
 
 const Island = preload("../island.tscn")
 const Growth = preload("growth.gd")
-const BusyShore = preload("busy_shore.gd")
 var game
 var draws := 0
 
@@ -41,34 +40,6 @@ func measure(label: String) -> void:
 		label,draws-first,1000.0/samples[90],samples[171],samples[-1],peak_nodes,draw_calls/180.0
 	])
 
-func profile_fair() -> void:
-	var sim = BusyShore.load_town("two")
-	while sim.s.fair.stage=="arriving":
-		sim.advance()
-	assert(sim.s.fair.stage=="open")
-	var pavilion: int = sim.of_kind("pavilion")
-	var opening: Dictionary = sim.s
-	print("Same fair at tick %d with %d people, %d buildings, %d road sections and %d deliveries" % [
-		opening.tick,opening.people.size(),opening.sites.size(),opening.carriers.size(),opening.deliveries
-	])
-	for view in ["Harbour","Pavilion","Whole island","Traffic"]:
-		for speed in [1,4]:
-			var town = game.Sim.new()
-			town.restore(opening.duplicate(true))
-			game.replace_game(town,Vector2.ZERO,1.26)
-			match view:
-				"Pavilion":
-					game.center = town.G.pos(pavilion)+Vector2(0,-14)
-					game.magnification = 2.2
-					game.act("inspect/"+str(pavilion))
-				"Whole island","Traffic":
-					game.magnification = .52
-					game.traffic = view=="Traffic"
-			game.set_speed(speed)
-			await measure("%s %dx" % [view,speed])
-			assert(town.s.tick>opening.tick and town.s.fair.stage=="open")
-		usage(view)
-
 func run() -> void:
 	game = Island.instantiate()
 	game.isolated = true
@@ -79,10 +50,7 @@ func run() -> void:
 	await RenderingServer.frame_post_draw
 	usage("First frame")
 	print("Render size ",root.get_texture().get_image().get_size())
-	if "--fair" in OS.get_cmdline_user_args():
-		await profile_fair()
-	else:
-		await profile_village()
+	await profile_village()
 	print("PASS frame sampling")
 	await game.shutdown()
 

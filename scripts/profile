@@ -5,17 +5,10 @@ mkdir -p logs build
 log=logs/frames.log
 args=(--resolution 1440x900)
 game_options=()
-if [[ "${1:-}" = window || "${1:-}" = fair ]]; then
+if [[ "${1:-}" = window ]]; then
     log=logs/window-frames.log
     args=()
     game_options=(-- --fit-window)
-fi
-if [[ "${1:-}" = fair ]]; then
-    log=logs/fair-frames.log
-    scratch="$(mktemp -d "$PWD/build/stage.XXXXXXXX")"
-    trap '[[ "$scratch" == "$PWD/build/stage."* ]] && rm -rf "$scratch"' EXIT
-    scripts/stage-town "$scratch"
-    game_options+=(--fair --sample="$scratch")
 fi
 scripts/engine --audio-driver Dummy "${args[@]}" --quit-after 2650 --script res://tests/profile.gd "${game_options[@]}" > "$log" 2>&1 || { tail -40 "$log"; exit 1; }
 cat "$log"

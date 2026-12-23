@@ -129,11 +129,7 @@ When several orders or ingredients are waiting, describe a useful next step. Do 
 
 **Decision · 2026-12-17.** Open the island census with N or the resident count. A home shows its own household. Give access to the full roll and the tool chest from the Harbour hall. Show where a person lives, their current task and any issued trade tool. Distinguish the walk to hand back equipment from the walk home. **Decision · 2026-12-20.** Count only households as population. Include Hall carriers in Transport so roads remain inspectable without suggesting these workers can be reassigned. List the usable, reserved and issued quantities of each tool separately. Show village and fair tools in separate drawers so the symbols stay readable. Click the drawer or use the arrow keys to switch. A shortage opens the right drawer at the missing tool. Show the maker, materials and delivery stage of a missing tool. Offer a visit to the workshop or a way to build it and an order for a spare. Visiting another island permits inspection only.
 
-## The island fair
-
-**Decision · 2026-12-17.** Teach the new trades through [illustrated chapters](handbook.gd) with playable links. The Work crews chapter opens Residents and Equipment. Printed books, Cloth & dyes and Sea charts link to the production maps. Island fairs offers the existing pavilion or the plan to build one. From a rival island, return home before issuing an order.
-
-Open [the programme](invitations.gd) from a finished pavilion. Show all four events at once, their benefits, previous visits, supplies and guest requirements. A good opens its stock record. Link to Council for an unmet neighbour requirement. Distinguish an invitation from the arrival, the performance and the return trip. Until the goods are committed, allow withdrawal. Once the hosts welcome the guests, keep the performers at work. [Check](invitations_test.gd) the buttons in each phase.
+## Goods and tools
 
 **Decision · 2026-12-17.** Give the Hall two drawers, 42 village tools and 21 fair tools. Keep each shelf in the ledger and the Hall at up to nine items. Use each title’s measured length to share the narrow Hall panel. [Check](shelves_test.gd) all 59 goods, seven shelf names and every purchase area.
 

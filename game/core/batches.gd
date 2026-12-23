@@ -17,9 +17,7 @@ const DONE:={
 	"mint":.385,"joiner":.36,"saddler":.355,"glassworks":.255,"fitter":.255,
 	"well":.27,"butcher":.505,"quartermaster":.36,
 	"toolwright":.86,"pan":.8,"smith":.885,"foundry":.9,"kiln":.93,"pantry":.915,"apiary":.9,
-	"stable":.8,"ranch":.94,"loom":.95,"mill":.84,"oven":.96,"pastryshop":.94,"copperpit":.76,
-	"smeltery":.88,"compassmaker":.93,"chartroom":.94,"dyeplot":.95,"dyer":.83,"tailor":.83,
-	"loft":.66,"reedbed":.89,"papermill":.97,"inkworks":.97,"printer":.9,"bindery":.94,
+	"stable":.8,"ranch":.94,"loom":.95,"mill":.84,"oven":.96,
 	"sandpit":.84,"olive":.84,"oil":.86,"saw":.86,"brew":.95,"tanner":.9,
 	"claypit":.87,"potter":.87,"saltern":.87,"dairy":.87,"cheese":.87,"orchard":.87,"press":.87,"kitchen":.87,
 	"fold":.76,"mine":.49,"coalpit":.49,"goldpit":.49,"granitepit":.49

@@ -50,37 +50,35 @@ func run() -> void:
 		sim.advance()
 		fx.update(sim,-1,Vector2(1520,-900),3.2,screen,sound,.1)
 	assert(fx.last.is_empty())
-	# A knife cutting apples must neither use a logging trip nor call
+	# A knife cutting smoked meat must neither use a logging trip nor call
 	# out a warning to the woodcutters. Exercise the live close-up mix.
 	var bakery:=G.at(-2,2)
-	sim.put(bakery,"pastryshop",true)
+	sim.put(bakery,"pantry",true)
 	sim.reindex()
 	var tray:Dictionary=sim.s.sites[bakery]
 	sound.narrator.clear()
 	sound.narrator.update(6.1)
 	var strikes:=0
 	assert(not tray.has("harvest"))
-	for i in 84:
+	for i in 160:
 		var old:float=tray.progress
 		tray.progress+=sim.STEP
 		sim.s.tick+=1
 		fx.update(sim,bakery,G.pos(bakery),3.2,screen,sound,.1)
 		if Work.work(sim,bakery,old)=="slice":strikes+=1
-	assert(strikes==4 and fx.last.has("slice") and not fx.last.has("chop"))
+	assert(strikes==2 and fx.last.has("slice") and not fx.last.has("chop"))
 	assert(sound.narrator.event!="timber")
-	for kind in Work.Anchors.DISTRICT:
-		assert(kind in Work.SOUNDS and Work.SOUNDS[kind].size()>=2,kind)
 	# A skipped frame may contain the contact. Revisiting that same
 	# instant or pausing the workshop must not play it twice.
 	var near:=G.at(-2,2)
-	sim.put(near,"papermill",true)
+	sim.put(near,"oil",true)
 	sim.reindex()
-	var paper: Dictionary=sim.s.sites[near]
-	var contact:float=.47/Work.Batches.DONE.papermill*sim.work_seconds(paper)
-	paper.progress=contact+.1
-	assert(Work.work(sim,near,contact-.1)=="deckle")
+	var press: Dictionary=sim.s.sites[near]
+	var contact:float=.19/Work.Batches.DONE.oil*sim.work_seconds(press)
+	press.progress=contact+.1
+	assert(Work.work(sim,near,contact-.1)=="ceramic")
 	assert(Work.work(sim,near,contact+.1)=="")
-	paper.paused=true
+	press.paused=true
 	assert(Work.work(sim,near,contact-.1)=="")
 	for key in Work.SOUNDS:
 		for cue in Work.SOUNDS[key]:

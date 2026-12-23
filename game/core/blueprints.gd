@@ -18,10 +18,6 @@ const PLANS := {
 	"grove":[9,6],
 	"shieldmaker":[3,2], "swordsmith":[4,3], "armourer":[5,4],
 	"cordwainer":[2,2], "bowyer":[2,2], "toolwright":[3,2],
-	"reedbed":[2,1], "papermill":[5,3], "inkworks":[3,2], "printer":[4,4],
-	"bindery":[3,3], "dyeplot":[2,1], "dyer":[4,2], "tailor":[3,2],
-	"loft":[4,2], "copperpit":[4,3], "smeltery":[5,3], "compassmaker":[4,4],
-	"chartroom":[6,4], "pastryshop":[3,2], "pavilion":[7,5],
 	"stall":[3,1],
 	"factor":[5,3],
 	"store":[4,2], "harbour":[6,3],
@@ -54,16 +50,15 @@ const SIZES := ["Occupied", "Small", "Medium", "Large", "Special"]
 const SMALL_KINDS := [
 	"picket","post","lookout",                                  # barracks, guardhouse, lookout tower
 	"lodge","forester","quarry","pier","hunter","well",          # woodcutter, forester, quarry, fishery, hunter, well
-	"sandpit","claypit","reedbed","dyeplot","apiary","pan",
-	"mine","coalpit","goldpit","granitepit","copperpit","house"]
+	"sandpit","claypit","apiary","pan",
+	"mine","coalpit","goldpit","granitepit","house"]
 const MEDIUM_KINDS := [
 	"fort","catapult",                                          # watchtower, catapult
 	"saw","mill","oven","brew","foundry","smith","mint","tanner","store","yard",
 	"swordsmith","armourer","shieldmaker","cordwainer","bowyer","toolwright","fitter",
-	"smeltery","pantry","butcher","loom","potter","cheese","press","kitchen","pastryshop",
-	"papermill","inkworks","printer","bindery","dyer","tailor","loft","compassmaker","chartroom",
+	"pantry","butcher","loom","potter","cheese","press","kitchen",
 	"joiner","saddler","oil","glassworks","barracks","quartermaster",
-	"factor","stall","market","inn","wharf","light","pavilion","court",
+	"factor","stall","market","inn","wharf","light","court",
 	"orchard","olive","saltern"]                                # gardens and pans as broad as a workshop
 const LARGE_KINDS := [
 	"citadel",                                                  # fortress

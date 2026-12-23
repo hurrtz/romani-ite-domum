@@ -478,13 +478,6 @@ hit(.11,182,[1,1.97],.241,.31,.68)
 rustle(.13,.25,.24,.18)
 finish()
 
-begin('hoop',.76)
-rustle(.01,.13,.33,.31)
-hit(.071,127,[1,1.56,2.32,2.67],.68,.37,.56)
-hit(.073,632,[1,1.06,2.42,3.98],.22,.65,.31)
-hit(.108,320,[1,1.44],.12,.28,.52)
-finish()
-
 begin('sift',1.34)
 for(const a of [.01,.31,.72]){
   rustle(a,.48,.21,.78)
@@ -614,54 +607,6 @@ function bed(at,length,amplitude){
   }
 }
 
-// Wet fibres break away from the screen, then the last drops hit the bath.
-begin('deckle',1.18)
-rustle(.018,.39,.57,.32)
-rustle(.10,.52,.49,.18,12)
-for(let i=0;i<36;i++){
-  const p=random()**1.62
-  const t=.14+p*.85
-  drop(t,320+random()*890,(.15+.34*random())*(1-p*.31))
-  rustle(t,.036,.12,.43)
-}
-bed(.08,.47,.21)
-knock(.52,1.38,.13,false)
-drop(.827,831,.37);drop(.964,1147,.25)
-room(.37)
-finish()
-
-begin('pulp',.53)
-rustle(0,.15,.44,.17,7)
-hit(.08,138,[1,1.63,2.77],.78,.274,1.15)
-hit(.107,240,[1,1.8,2.3],.38,.13,.56)
-for(let i=0;i<12;i++){
-  const u=random()
-  drop(.11+u*.23,235+912*random(),.46*(1-u*.61))
-}
-rustle(.128,.35,.3,.28)
-bed(.071,.23,.47);room(.33)
-finish()
-
-begin('muller',.84)
-for(let i=0;i<2;i++){
-  const at=i*.415
-  rustle(at,.39,.71,.12,37)
-  rustle(at+.067,.27,.25,.49,87)
-  hit(at+.063,410,[1,2.58,4.27],.11,.124,.23)
-  for(let j=0;j<21;j++)hit(at+.018+random()*.29,520+650*random(),[1,1.78],.012+random()*.024,.017,.19)
-}
-room(.34,.08)
-finish()
-
-begin('type',.67)
-for(const [i,t] of [.012,.156,.23,.46,.53].entries()){
-  hit(t,1180+310*random(),[1,1.617,2.31,4.73],i%2?.23:.36,.084,1.5)
-  hit(t+.008,247+40*random(),[1,1.12,2.51],.52,.083,.92)
-  rustle(t+.003,.053,.73,.61)
-}
-room(.44)
-finish()
-
 // Two very light surfaces sliding past one another, then a soft slap.
 begin('page',.76)
 rustle(.012,.29,.43,.66)
@@ -674,29 +619,6 @@ for(let i=0;i<9;i++){
 }
 rustle(.53,.19,.28,.21)
 room(.51,.09)
-finish()
-
-begin('snip',.536)
-rustle(0,.224,.44,.48,51)
-hit(.023,1432,[1,1.72,3.04],.23,.12,.27)
-rustle(.19,.168,.96,.63,81)
-hit(.307,1280,[1,1.97,3.63,6.51],.45,.168,1.14)
-hit(.319,411,[1,1.7,2.11],.48,.13,.41)
-hit(.333,2470,[1,1.27,2.12],.29,.168,.56)
-room(.67)
-finish()
-
-begin('dye',1.33)
-rustle(.03,.61,.41,.09,21)
-rustle(.34,.69,.32,.14,18)
-for(let i=0;i<52;i++){
-  const u=random()**1.5
-  const f=137+u*533+random()*210
-  drop(.07+u*.86,f,.09+random()*.28)
-}
-drop(.82,359,.33);drop(.983,604,.22);drop(1.11,433,.16)
-bed(.015,.39,.39);bed(.42,.54,.23)
-room(.31,.1)
 finish()
 
 begin('pour',1.48)
@@ -712,14 +634,6 @@ for(const v of [.131,.224,.32,.61,.69,.77,1.061,1.217]){
 }
 hit(.29,163,[1,1.35,2.27],.17,.23,.96)
 room(.41,.19)
-finish()
-
-begin('needle',.66)
-for(const [i,t] of [.02,.09,.181,.292,.452].entries()){
-  hit(t,866+i*95,[1,1.58,2.55,3.7],.32/(1+i*.7),.12,.43)
-  hit(t+.004,328,[1,.87,2.51],.17/(1+i*.9),.088,.73)
-}
-room(.43,.11)
 finish()
 
 begin('whisk',1.16)

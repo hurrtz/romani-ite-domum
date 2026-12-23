@@ -19,7 +19,7 @@ const RELEASE_TICKS := 1
 const SPELL := 32
 const TURNS := 8
 const PREVIOUS_HANDS := {"log":3,"board":2,"stone":2,"ore":2,
-	"furniture":2,"glass":2,"clay":2,"sand":2,"malachite":2}
+	"furniture":2,"glass":2,"clay":2,"sand":2}
 
 # Only pre-upgrade loads can still have multiple people on the pole.
 static func hands(_s: Dictionary, p: Dictionary) -> int:

@@ -57,12 +57,10 @@ func building(kind:String,culture:int) -> void:
 		assert(sim.Surplus.list_goods(sim,cell,"hide",16)=="")
 		b.sale.pair=true
 	if kind=="factor":assert(sim.commission(cell,0,true)=="")
-	if kind=="pavilion":assert(sim.Fair.request(sim,cell,culture)=="")
 	if kind=="barracks":assert(sim.train_as(cell,"sword")=="")
-	if kind in sim.Trades.JOBS or kind in ["barracks","factor","pavilion","stall","yard"]:
+	if kind in sim.Trades.JOBS or kind in ["barracks","factor","stall","yard"]:
 		b.stock=sim.needs(b).duplicate()
 		Shift.staff(sim,cell)
-		if kind=="pavilion":sim.work(cell)
 		if kind in ["lodge","forester","quarry","hunter"]:sim.work(cell)
 		b.progress=sim.work_seconds(b)*.54
 	await capture(1)

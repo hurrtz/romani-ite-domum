@@ -182,7 +182,7 @@ func outline(cell: int, color: Color, thickness := 1.0, fill := false) -> void:
 	ring.append(ring[0])
 	draw_polyline(ring,color,thickness,true)
 
-const PLATES:={"mine":Color("f6ae75"),"copperpit":Color("8de2c4"),"coalpit":Color("a9b3c9"),
+const PLATES:={"mine":Color("f6ae75"),"coalpit":Color("a9b3c9"),
 	"goldpit":Color("ffd75e"),"granitepit":Color("efe6d6")}
 
 # A geologist's sign (RttR nodeObjs/noSign.cpp): a post with the ore's
