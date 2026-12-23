@@ -32,7 +32,7 @@ The HUD, camera, day and night renderer, and sound mixer observe the model each 
 
 | Date | Decision | Rationale and cost |
 | --- | --- | --- |
-| 2026-12-16 | Godot 4.5.1, GDScript and a local macOS app | Gives us native input, graphics, audio and a standalone export. Large simulations must be profiled for script cost. |
+| 2026-12-23 | Godot 4.8 stable, GDScript and a local macOS app | Use the engine fix for long sessions while keeping native Metal rendering. The editor matches the host CPU and exports a universal game. |
 | 2026-12-16 | Separate deterministic simulation and visual time | Allows pause, fast-forward and reproducible headless playthroughs. Actors need interpolation between ticks. |
 | 2026-12-16 | Keep behavior and architecture beside their owners | Domain changes stay reviewable through a root-to-leaf spec chain. The index must be maintained when boundaries move. |
 
@@ -47,6 +47,8 @@ The HUD, camera, day and night renderer, and sound mixer observe the model each 
 **Decision · 2026-12-16.** Keep freight, work, garrisons and encounters in the fixed-step simulation. Separate the thing being shipped from the people shipping it so routes can change hands and survive road edits. Work sites and discovered locations own their progress. Presentation reads the same state to place people, show supplies and cue sounds. An old save must be upgraded in memory and validated before replacing a live game.
 
 ## Local packaging
+
+**Decision · 2026-12-23.** Pin the [editor and Mac templates](scripts/setup) together in a versioned directory. Godot 4.8 includes the [allocator fix](https://github.com/godotengine/godot/commit/a14adb69c405c514b07964a92c23a5e16c342618) that prevents an active resource from matching the marker for a free slot. Keep Mobile on Metal and retain version 25 saves. The upgrade requires a clean asset import and a new export. An existing 4.5.1 template would put the bug back into the game.
 
 **Decision · 2026-12-23.** Test the signed Mac executable at the point where Godot reuses drawing resource numbers. In Preview 0.25.105 a polygon being freed had the same validator as a vacant slot in an unrelated resource pool. The [regression test](scripts/check-renderer.gd) advances the engine's own counter in a disposable process, creates canvas items on both sides of the boundary and requires the transition from `0x7ffffffe` to 1. This adds time to packaging but catches a stale export template even when the editor passes. Never advance the counter in the running game.
 

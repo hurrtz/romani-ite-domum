@@ -65,11 +65,11 @@ For background work during a playtest, use `scripts/test` or `scripts/engine --h
 
 | Command | Purpose |
 | --- | --- |
-| `scripts/setup` | Download and verify the pinned Godot 4.5.1 editor and Mac export template in `.tools`. Initial download is about 1.5 GB. |
+| `scripts/setup` | Install the Godot 4.8 stable editor for this Mac and its universal export template in `.tools/godot-4.8`. Run once after upgrading from 4.5.1. The download is about 1.4 GB. |
 | `scripts/test` | Rebuild artwork in a scratch directory with Node.js, import the game and run the headless suites with isolated saves. Set `ALDER_TEST_JOBS=4` to run four scenarios at once after import. |
 | `scripts/check-resumes` | Compare actual 1440 × 900 frames across reloads. See the pairs under `logs/resumes/`. |
 | `scripts/engine` | Run the game from source. Add `-- --sandbox --title` to play without accessing player saves or preferences. |
-| `scripts/package --headless` | Build and verify the local ad hoc signed universal Mac app. |
+| `scripts/package --headless` | Build and verify the signed universal Mac app, including the long-session drawing resource check. |
 | `scripts/preview 0.24.1 --headless` | Build the committed game as `dist/Romani ite domum Preview.app` with that preview version and its own save folder. Close the previous preview first; the script checks whether it is still running. Only the current build is kept. |
 | `scripts/check-specs` | Check local documentation links and coverage of the index with Node.js. |
 | `scripts/shot village --ticks=81` | Render an isolated 1440 × 900 game frame into `logs/village.png`. |
