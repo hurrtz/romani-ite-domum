@@ -60,6 +60,15 @@ func soften(light: GradientTexture2D, tone: Color) -> void:
 static func season_at(seconds: float) -> int:
 	return floori(seconds/Calendar.DAY/2.)%4
 
+# A few in spring, most in summer. Autumn and winter nights have none.
+static func fireflies(season: int) -> int:
+	return [18,44,0,0][season]
+
+# Snow falls without the sound of rain.
+static func pouring(town) -> bool:
+	var now := cycle(town.s.seed,float(town.s.tick)/Calendar.HZ)
+	return town.raining() and not frozen(town.s.seed,int(now.x))
+
 # The number of the present cycle and the seconds since it began.
 static func cycle(island: int, seconds: float) -> Vector2:
 	var t := seconds+island%45
@@ -167,6 +176,7 @@ func _draw() -> void:
 	gateway()
 	if night > 0.03:
 		var padded := area.grow(220)
+		var dry := 1.-smoothstep(0.,.3,precipitation)
 		for cell in sim.s.sites:
 			var p := Lens.pos(cell)
 			var site: Dictionary = sim.s.sites[cell]
@@ -191,7 +201,7 @@ func _draw() -> void:
 		for r in sim.sections.flags:
 			if r%4==2 and padded.has_point(Lens.pos(r)):
 				glow(Lens.ground(sim.s,r)+Pen.SCONCE,22,night*.46)
-		for i in 44:
+		for i in fireflies(sim.season()):
 			var p := Vector2(sin(i*42.1)*720.0,cos(i*17.24)*380.0)
 			p += Vector2(sin(seconds*0.8+i)*10,cos(seconds+i*0.4)*7)
-			draw_circle(p,1.2,Color(1.0,0.88,0.28,night*maxf(0.0,sin(seconds*1.52+i))))
+			draw_circle(p,1.2,Color(1.0,0.88,0.28,night*dry*maxf(0.0,sin(seconds*1.52+i))))

@@ -23,6 +23,7 @@ func schedule() -> void:
 	var mornings:=[0,0,0,0]
 	var light:=1.
 	var heavy:=0.
+	var heard:=[0,0]
 	for i in 32*1500:
 		var t:=i*.1
 		town.s.tick=i
@@ -35,6 +36,10 @@ func schedule() -> void:
 		for pair in [[rain,last[0]],[wet,last[1]],[fog,last[2]]]:
 			assert(pair[0]>=0. and pair[0]<=1. and absf(pair[0]-pair[1])<.06,str([t,pair]))
 		last=[rain,wet,fog]
+		if i%10==0:
+			var snow:=int(Weather.frozen(ISLAND,number))
+			if town.raining():heard[snow]+=int(Weather.pouring(town))+(1000 if snow else 0)
+			else:assert(not Weather.pouring(town))
 		if rain>.99:
 			var plenty:=Weather.abundance(ISLAND,number)
 			light=minf(light,plenty)
@@ -50,6 +55,8 @@ func schedule() -> void:
 			var season:=town.season()
 			mornings[season]+=1
 			foggy[season]+=int(fog>.3)
+	assert(heard[0]>50 and heard[1]>=1000 and heard[1]%1000==0,"Rain is heard, snow is not")
+	assert(Weather.fireflies(1)>Weather.fireflies(0) and not Weather.fireflies(2) and not Weather.fireflies(3))
 	assert(heavy-light>.2,str([light,heavy]))
 	assert(foggy[2]>foggy[1] and foggy[2]*2>mornings[2],str(foggy))
 	print("showers from %.2f to 1 of the heaviest %.2f; foggy mornings per season %s of %s"%[light,heavy,foggy,mornings])

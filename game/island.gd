@@ -362,7 +362,7 @@ func _process(delta: float) -> void:
 	world.life.tracking = following
 	shown().revealed=reveal
 	world.render(shown(), center, magnification, size, accumulator / Sim.STEP)
-	sound.mix_frame(delta,shown().raining(),halted,world.weather.night)
+	sound.mix_frame(delta,world.weather.pouring(shown()),halted,world.weather.night)
 	if not sound.silent and not halted and speed>0:
 		sound.work.update(shown(),sim.s.mission.cell if following else watched,center,magnification,size,sound,delta)
 	look(size)
