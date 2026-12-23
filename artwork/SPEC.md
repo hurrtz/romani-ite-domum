@@ -25,6 +25,7 @@ Run the Node drawing scripts from the repository root. [Check art](../scripts/ch
 | `node artwork/oil-trade.mjs` | `sifting.png` and `gathering.png` and `oilpress.png` | A spade and sieve fill the shared sand basket. Two people water the olives and collect them in a net. A pair works the mill and fills a [glazed jar](harvest.mjs). |
 | `node artwork/bazaar.mjs` | `bazaar.png` | A shopper presents a sealed delivery note for a barter and pushes two parcels away on a handcart. Export the axle position alongside the staff footprints so both parcel labels move with the wheel. |
 | `node artwork/merchants.mjs` | `expeditions.png` and `weighing.png` | Lay out the bread, meat and ale, bind into a pack. At the merchant’s table leave space on the balance for the [actual goods](../game/view/workshop.gd), weigh, pay and seal. |
+| [Burning timber](blaze.mjs) | `blaze.png` | 64 continuous frames at two pixels per world unit. Wind and flame size vary independently for each piece of timber. |
 | `node artwork/plumes.mjs` | `plumes.png` | Four 64-frame curves of rising smoke and steam. Resolve the combined density and light of the individual curls at two pixels per world unit. Logical 72 × 72 with the mouth of the chimney at (19,65). |
 | `node artwork/porches.mjs` | `porches.png` | Twenty-two 32-frame rows in each [community bank](porches.mjs). Three residents eat the actual serving of cured meat, fresh meat, fish or bread, with a plain bowl for an unidentified portion from an earlier save. They read or knit. The row of the storekeeper with the ledger is no longer used (2026-12-22). |
 | `node artwork/sawing.mjs` | `sawing.png` | 128 × 72 with pivot (64,53), sixteen across. Four banks of 80 frames. Frame zero in each bank shows the empty station. The [yard routines](yard.mjs) put each worker and the object they handle in a shared coordinate system. |
@@ -390,3 +391,7 @@ Every glazed window on the new pictures is measured. A pane may carry its own li
 ## Villages of the other peoples
 
 **Decision · 2026-12-22.** Each of the five peoples has a [village](village/manifest.json) of its own: a main house with two small ones around an open yard, a well, jars or a drying rack, and the flagpole on the ridge of the main house. They replace one drawing with changed colours, which put the Torc Kindred into Roman houses. The yard stays clear in front of the door, because the villagers walk out through it with their goods.
+
+## Flames on ruined buildings
+
+**Decision · 2026-12-23.** Draw [flames](blaze.mjs) with a bright yellow core, orange folds and a thin red edge. Lift broad and fine curls through a continuous field of heat. Wrap the motion at the end of the loop to avoid a visible cut. One trimmed sheet gives all sizes of [burning timber](../game/view/embers.gd) a moving silhouette without generating new textures every frame. Verify the sheet with [the art check](../scripts/check-art) and review it on both wet and dry ground.
