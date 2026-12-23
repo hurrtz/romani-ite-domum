@@ -20,6 +20,8 @@ const Plans = preload("view/plans.gd")
 const Hud = preload("interface/hud.gd")
 const HOME_CAMERA := Vector2(16, 25)
 const DEFAULT_ZOOM := 1.6
+# Godot 4.8 sends Mac trackpad pixels directly. Keep the old 22 × 0.03 travel.
+const TRACKPAD_PAN := 0.66
 const GAME_SECONDS_PER_SECOND := 1./preload("core/calendar.gd").REAL_SECONDS
 # Events that end with a fanfare. The others ring the bell.
 const FANFARES := ["discovery","united","victory","recovered","light","launch","milestone","won"]
@@ -783,7 +785,7 @@ func _input(event: InputEvent) -> void:
 		if pane:pane.page.wheel(signi(roundi(event.delta.y*4)))
 		else:
 			release_camera()
-			pan(event.delta * 22.0 / magnification)
+			pan(event.delta * TRACKPAD_PAN / magnification)
 
 func chart(point:Vector2) -> void:
 	var page=hud.page_of(charting)

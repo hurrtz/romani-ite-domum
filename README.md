@@ -41,7 +41,8 @@ Four buttons lie at the bottom: map, main menu, building sites and messages. Eve
 
 | Action | Control |
 | --- | --- |
-| Move and zoom | Drag, WASD, arrows, pinch or wheel |
+| Move | Two-finger swipe, drag, WASD or arrows |
+| Zoom | Pinch or wheel |
 | Turn the island | Q or Shift + Q |
 | Back to the Hall | H |
 | Building sites | Space |

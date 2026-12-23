@@ -159,14 +159,33 @@ func ground() -> void:
 	assert(page.side==side)
 	game.hud.close_all()
 
-func wheel() -> void:
+func gestures() -> void:
 	var zoom:float=game.magnification
+	var camera:Vector2=game.center
+	var swipe:=InputEventPanGesture.new()
+	swipe.position=Vector2(200,400)
+	swipe.delta=Vector2(20,-10)
+	# Measure the visible displacement over hills at both zoom limits.
+	for level in [.52,zoom,3.2]:
+		game.magnification=level
+		game.center=camera
+		var before:Vector2=game.Lens.lift(game.sim.s,camera)
+		game._input(swipe)
+		var moved:Vector2=(game.Lens.lift(game.sim.s,game.center)-before)*level
+		assert(moved.distance_to(Vector2(13.2,-6.6))<.01,str([level,moved]))
+		assert(game.magnification==level)
+	game.center=camera
+	game.magnification=zoom
 	press(Vector2(200,400),MOUSE_BUTTON_WHEEL_UP)
 	assert(game.magnification>zoom)
 	game.hud.open("stock")
 	await frame("wheel")
 	zoom=game.magnification
-	press(game.hud.find("stock").box.get_center()*game.hud.scale.x,MOUSE_BUTTON_WHEEL_UP)
+	swipe.position=game.hud.find("stock").box.get_center()*game.hud.scale.x
+	camera=game.center
+	game._input(swipe)
+	assert(game.center==camera)
+	press(swipe.position,MOUSE_BUTTON_WHEEL_UP)
 	assert(game.magnification==zoom)
 	game.hud.close_all()
 	game.magnification=game.DEFAULT_ZOOM
@@ -248,10 +267,10 @@ func run() -> void:
 	await ledge()
 	await dragging()
 	await ground()
-	await wheel()
+	await gestures()
 	await chart()
 	await keyboard()
 	await halting()
 	fitting()
-	print("PASS four buttons, movable windows, clicks, wheel, map, keys and questions that stop the clock")
+	print("PASS four buttons, movable windows, clicks, two-finger pan, wheel, map, keys and questions that stop the clock")
 	await finish()

@@ -81,6 +81,7 @@ Each flag holds eight goods. Set them down before the next crew collects them. K
 
 ## Decisions
 
+- **Decision · 2026-12-23.** A two-finger swipe across the island keeps the same on-screen travel at every zoom level. Preserve the Mac trackpad speed from Preview 0.25.105.
 - **Decision · 2026-12-18.** Allow four camera bearings around a fixed ground point. Buildings turn to show their chosen entrance from the new side. Geography, assignment, travel time and construction rules stay independent of the camera. Keep the chart north up.
 - **Decision · 2026-12-16.** Use high-resolution pixel art with an isometric projection and modern camera controls. Small moving figures make logistics readable while the player watches the village.
 - **Decision · 2026-12-16.** A coastal charter gives production chains a shared purpose and an ending without forcing the player to leave a successful town. The charter also works as a standalone single-player goal outside the campaign. Multiplayer is out of scope.

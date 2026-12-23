@@ -21,6 +21,8 @@ flowchart LR
 - [facts.gd](facts.gd) says in words how a building is doing. [labels.gd](labels.gd) writes names over the roofs. [point_cursor.gd](point_cursor.gd) marks the point under the pointer.
 - `island.gd` owns the clock, camera, input and saves. It knows no page by name except where a rule of the game opens one.
 
+**Decision · 2026-12-23.** [Godot 4.8 on macOS](https://github.com/godotengine/godot/blob/4.8-stable/platform/macos/godot_content_view.mm#L841-L857) passes precise trackpad deltas through in pixels. [Godot 4.5.1](https://github.com/godotengine/godot/blob/4.5.1-stable/platform/macos/godot_content_view.mm#L826-L841) scaled them by 0.03. For a swipe over the island, use 0.66 viewport pixels per input pixel to preserve the old gain of 22 × 0.03. Apply the zoom conversion once in [the input handler](../island.gd). [Window tests](windows_test.gd) measure projected travel at three zoom levels and verify that a swipe over a window leaves the island still.
+
 **Decision · 2026-12-23.** Windows are addressed by a key such as `house/9112`, `shares` or `ask/exit_error`. The first part names the page, the rest is its subject. Opening a key that is already open brings it to the front.
 
 **Decision · 2026-12-23.** Draw each pixel of the art on whole pixels of the screen, as long as that changes the size of the interface by less than a fifth. Pictures of goods and buildings exist in two sizes, so none has to be scaled down between whole steps. Pointer positions are divided by the same ratio once, in `here()`.

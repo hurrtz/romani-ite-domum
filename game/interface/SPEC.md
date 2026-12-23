@@ -52,7 +52,8 @@ Press the road button of a flag, then click where the road should lead. Each cli
 
 | Key | What it does |
 | --- | --- |
-| Drag, WASD, arrows, wheel, pinch | Move and zoom |
+| Two-finger swipe, drag, WASD, arrows | Move across the island |
+| Wheel, pinch | Zoom at the pointer |
 | Q, Shift + Q | Turn the view |
 | H | Back to the Hall |
 | Space | Building sites |
