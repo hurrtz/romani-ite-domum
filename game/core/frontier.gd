@@ -91,54 +91,116 @@ static func stock(s:Dictionary) -> void:
 static func bind(s:Dictionary,world:Dictionary) -> void:
 	for field in SHARED:s[field]=world[field]
 
-static func reconcile(players:Array) -> void:
-	var weights:={}
-	var owners:={}
+# Points around a building with their distance, nearest first. They depend
+# on the grid alone.
+static var discs:={}
+static func disc(post:int,reach:int) -> Array:
+	var key:=Vector2i(post,reach)
+	if not discs.has(key):
+		var cells:=PackedInt32Array(G.within(post,reach))
+		var steps:=PackedByteArray()
+		for n in cells:steps.append(G.hops(n,post))
+		discs[key]=[cells,steps]
+	return discs[key]
+
+static func strongholds(town) -> Dictionary:
+	var posts:={}
+	if town.s.has("lost"):return posts
+	for n in G.halls(town.s):posts[n]=town.hall_reach(n)
+	for n in town.havens():posts[n]=town.Harbours.REACH
+	var manned:={}
+	for g in town.s.guards:
+		if not g.path and not g.has("replacing") and not g.has("sea"):manned[g.station]=true
+	# The last defender may lie before the gate while the enemy walks in.
+	for n in town.s.sites:
+		var b:Dictionary=town.s.sites[n]
+		if b.has("beds") and (manned.has(n) or b.has("secured")) and b.ready and not b.closing and not b.has("captor"):posts[n]=town.Garrison.radius(b.kind,1)
+	return posts
+
+# RttR world/TerritoryRegion.cpp: a point belongs to the nearest manned
+# military building of all players, whoever built first. At equal distance
+# it stays with the one who has it. Everything on land that changes hands
+# is lost with it (GameWorld.cpp:416-444). earlier holds the land of a town
+# that has already given up a building in this step.
+static func reconcile(players:Array,earlier:=[]) -> void:
+	var posts:=players.map(strongholds)
+	var world=players.front()
+	if earlier or world.garrisoned!=posts:
+		world.garrisoned=posts
+		divide(players,posts,earlier)
+	visit(players)
+
+static func divide(players:Array,posts:Array,earlier:Array) -> void:
+	var weights:=PackedByteArray()
+	weights.resize(G.COUNT)
+	weights.fill(255)
+	var owners:=PackedByteArray()
+	owners.resize(G.COUNT)
+	var land:Dictionary=players[0].s.land
+	for i in players.size():
+		var before:Dictionary=players[i].territory
+		for post in posts[i]:
+			var field:=disc(post,posts[i][post])
+			var cells:PackedInt32Array=field[0]
+			var steps:PackedByteArray=field[1]
+			for k in cells.size():
+				var n:=cells[k]
+				var way:=steps[k]
+				if way>weights[n] or not land.has(n):continue
+				if way==weights[n] and (owners[n]==i or not before.has(n)):continue
+				weights[n]=way
+				owners[n]=i
 	var claims:=[]
-	var strongholds:={}
-	var occupied:={}
+	for i in players.size():claims.append({})
+	for n in land:
+		if weights[n]<255:claims[owners[n]][n]=true
+	var all:={}
+	for i in players.size():all.merge(posts[i])
+	var moved:=[]
 	for i in players.size():
 		var town=players[i]
-		var s:Dictionary=town.s
-		var posts:={}
-		for n in G.halls(s):posts[n]=town.hall_reach(n)
-		for n in town.havens():posts[n]=town.Harbours.REACH
-		for n in s.sites:
-			if town.on_watch(n)>0:posts[n]=town.Garrison.radius(s.sites[n].kind,1)
-		strongholds.merge(posts)
-		# Protect existing sites, doorways and roads when two claims meet.
-		var fixed:Dictionary=town.footprints.duplicate()
-		for group in [s.roads,s.sites,s.get("burns",{}),town.entrances]:
-			for n in group:fixed[n]=true
-		for n in fixed:occupied[n]=i
-		for site in s.sites.values():
-			for task in ["harvest","cutting","tending","farming"]:
-				if site.has(task):occupied[site[task].trail.back()]=i
-		for n in s.landmarks:
-			if town.Landmarks.blocks(s,n):occupied[n]=i
-		for post in posts:
-			for n in G.within(post,posts[post]):
-				if not s.land.has(n):continue
-				var distance:=G.hops(n,post)
-				if distance<weights.get(n,100):
-					weights[n]=distance
-					owners[n]=i
-		claims.append({})
-	for n in owners:
-		owners[n]=occupied.get(n,owners[n])
-		claims[owners[n]][n]=true
-	for i in players.size():
-		var town=players[i]
-		town.enemies=strongholds.duplicate()
-		for n in town.s.sites:town.enemies.erase(n)
-		town.s.foreign={}
-		for n in occupied:
-			if occupied[n]!=i:town.s.foreign[n]=not players[occupied[n]].s.roads.has(n)
+		town.enemies=all.duplicate()
+		for n in posts[i]:town.enemies.erase(n)
 		town.excluded={}
-		for n in owners:
-			if owners[n]!=i:town.excluded[n]=true
-		# Towns already refresh their own construction and harvest indexes.
-		# A change at a distant workshop need only invalidate the shared view.
-		if town.territory!=claims[i]:
-			town.set_claim(claims[i])
-		elif i==0:town.revision+=1
+		town.forts={}
+		for k in players.size():
+			if k==i:continue
+			town.excluded.merge(claims[k])
+			for n in posts[k]:
+				if players[k].s.sites.get(n,{}).has("beds"):town.forts[n]=true
+		var held:Dictionary=earlier[1] if earlier and is_same(earlier[0],town) else town.territory
+		if town.territory!=claims[i]:town.set_claim(claims[i])
+		moved.append(held)
+	# Everybody knows the new border before the first house burns.
+	for i in players.size():
+		var town=players[i]
+		if town.s.has("lost"):continue
+		for n in moved[i]:
+			if town.territory.has(n):continue
+			town.forfeit(moved[i])
+			town.clear_ruins()
+			break
+
+# What stands on the ground of the others: true where nobody passes, false
+# on their roads. Recount a town only after a change there.
+static func visit(players:Array) -> void:
+	var fresh:=false
+	for town in players:
+		if town.counted==town.revision:continue
+		town.counted=town.revision
+		fresh=true
+		var taken:={}
+		for group in [town.footprints,town.s.sites,town.s.get("burns",{}),town.entrances]:
+			for n in group:taken[n]=true
+		for n in town.s.landmarks:
+			if town.Landmarks.blocks(town.s,n):taken[n]=true
+		for n in town.s.roads:taken[n]=false
+		town.taken=taken
+	if not fresh:return
+	for i in players.size():
+		var others:={}
+		for k in players.size():
+			if k!=i:others.merge(players[k].taken)
+		players[i].s.foreign=others
+	players[0].revision+=1
+	players[0].counted=players[0].revision

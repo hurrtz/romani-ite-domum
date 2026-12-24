@@ -69,11 +69,16 @@ func think(players:Array) -> void:
 		if attempt(kind,target):return
 		skipped+=1
 		if skipped>=2:break
-	if posts<6 and (posts<2 or not sees(target) or s.tick>=2300 and not s.has("march")):
+	if posts<6 and (posts<2 or not sees(target) or s.tick>=2300 and not s.has("marches")):
 		for kind in ["fort","post","picket"]:
 			if attempt(kind,target):return
 	for kind in ["lookout","barracks","brew","ranch","tanner","smith"]:
 		if not count(kind,false) and attempt(kind,target):return
+	# Catapults come last, with six posts and fifty stones (RttR
+	# ai/aijh/BuildingPlanner.cpp:361), and never two close together.
+	if posts<6 or amount(s.home,"stone")<50:return
+	for fort in forts:
+		if sees(fort) and not s.sites.keys().any(func(n):return s.sites[n].kind=="catapult" and G.hops(n,fort)<=Catapult.REACH) and attempt("catapult",fort):return
 
 # Spend real construction goods and let normal crews deliver and build.
 # Bound the costly entrance searches, rotating retries around obstructions.
@@ -81,13 +86,14 @@ func attempt(kind:String,target:int) -> bool:
 	for good in Book.COST[kind]:
 		if reserve(good)<Book.COST[kind][good]:return false
 	var military:bool=kind in Book.GARRISONS or kind=="lookout"
-	var focus:int=target if military else s.home
+	var focus:int=target if military or kind=="catapult" else s.home
 	if kind=="forester" and count("lodge"):focus=of_kind("lodge")
 	var scores:={}
 	var want:=Blueprint.size_of(kind)
 	for n in open_land:
 		if s.roads.has(n) or entrances.has(n):continue
 		if military and G.hops(n,target)>=G.hops(s.home,target):continue
+		if kind=="catapult" and G.hops(n,target)>Catapult.REACH:continue
 		var bias:=posmod(hash(Vector3i(s.tick,n,s.seed)),20)*.1
 		scores[n]=G.hops(n,focus)+bias
 	var cells:=scores.keys()

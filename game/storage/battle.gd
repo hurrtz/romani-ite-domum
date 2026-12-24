@@ -16,6 +16,7 @@ static func pack(envelope:Dictionary) -> Dictionary:
 		record.state.foes.append(local)
 	for t in [record.state]+record.state.foes:
 		t.erase("foreign")
+		if t.has("domain"):t.held=PackedInt32Array(t.domain.keys())
 		t.erase("domain")
 	return record
 
@@ -50,6 +51,7 @@ static func towns(s:Dictionary) -> Array:
 		for field in Frontier.SHARED:
 			if army.get(field)!=s[field]:return []
 	var cells:={}
+	var owned:={}
 	var players:Array=[s]+s.foes
 	for t in players:
 		for key in ["campaign","siege","opponent","salvage","original_coast"]:
@@ -57,69 +59,71 @@ static func towns(s:Dictionary) -> Array:
 		for field in ["foreign","domain"]:
 			if not t.get(field,{}) is Dictionary:return []
 		if not Records.base(t):return []
+		if t.has("held") and not t.held is PackedInt32Array:return []
+		for n in t.get("held",t.get("domain",{})):
+			if owned.has(n) or not s.land.has(n):return []
+			owned[n]=true
 		for n in t.sites.keys()+t.roads.keys():
 			if cells.has(n):return []
 			cells[n]=true
-			if t.sites.has(n) and (t.sites[n].has("ruined") or t.sites[n].has("cleared")):return []
+			if t.sites.has(n) and (t.sites[n].has("cleared") or t.sites[n].has("ruined")!=(t.has("lost") and n==G.home(t))):return []
 	return players
 
 const Invasion=preload("../core/invasion.gd")
 const Party=Invasion.Party
+const Skirmish=Invasion.Skirmish
 
 # Check only after every town, guard and doorway passed ordinary validation.
 static func valid(players:Array) -> bool:
 	var world:Dictionary=players.front()
-	var incoming:={}
-	var by_home:={}
-	if world.has("lost") and (not is_same(world.lost,true) or not world.foes):return false
+	if world.has("lost") and not is_same(world.lost,true):return false
 	for dead in world.defeated:
 		if not dead.get("fell") is int or dead.fell<1 or dead.fell>world.tick:return false
+	var alarms:=players.map(func(_t):return {})
 	for t in players:
-		by_home[G.home(t)]=t
 		if t.has("regroup") and (not t.has("home") or not t.regroup is int or t.regroup<0):return false
-	for t in players:
-		if not t.has("march"):continue
-		var m=t.march
-		if not m is Dictionary or m.get("choice")!="battle" or m.get("stage") not in ["out","meet","back"]:return false
-		if not m.get("started") is int or m.started<0 or m.started>world.tick or not m.get("elapsed") is int or m.elapsed<0:return false
-		if not m.get("columns") is Dictionary or not m.get("crew") is Array or not m.crew:return false
-		if not m.get("cell") is int or not world.land.has(m.cell) or not m.get("target") is int or m.target==G.home(t):return false
-		if m.target!=G.HOME and m.target not in world.camps:return false
-		if not m.get("rounds") is Array or m.rounds.size()>5 or m.rounds.any(func(r):return not r is bool):return false
-		var gate:=-1
-		var enemy:Dictionary=by_home.get(m.target,{})
-		if m.stage!="back":
-			if not enemy or not enemy.sites.has(m.cell) or incoming.has(m.target):return false
-			var b:Dictionary=enemy.sites[m.cell]
-			if m.cell!=m.target and (not b.has("beds") or not b.ready or b.closing):return false
-			gate=m.cell+b.facing
-			incoming[m.target]=m.cell
-		var used:={}
-		for post in m.columns:
-			var column=m.columns[post]
-			if not post is int or not t.sites.get(post,{}).has("beds") or not column is Dictionary or column.get("post")!=post:return false
-			if not column.get("crew") is Array or not column.crew or not column.get("route") is Array:return false
-			var route:Array=column.route
-			if route.size()<2 or route.size()>Party.MAX_WALK+1 or route[0]!=post or route[1]!=post+t.sites[post].facing:return false
-			if gate>=0 and route.back()!=gate:return false
-			if not column.has("grades") or not Party.Waytimes.valid(t,column,route):return false
-			for i in range(1,route.size()):
-				if not world.land.has(route[i]) or not G.adjacent(route[i-1],route[i]):return false
-			if not soldiers(t,column.crew,post,used):return false
-		if used.size()!=m.crew.size() or not used.has_all(m.crew):return false
-		if m.stage=="meet":
-			if not m.get("defenders") is Array or not soldiers(enemy,m.defenders,m.cell,{}):return false
-			if m.elapsed>=Party.Duel.TICKS or not m.get("attack") is int or not m.get("defence") is int:return false
-			if m.attack!=Party.strength(t,m.crew) or m.defence!=Party.strength(enemy,m.defenders):return false
-		elif m.elapsed>=Party.duration(m):return false
-	for t in players:
-		if t.get("under_attack")!=incoming.get(G.home(t)):return false
+		var away:={}
+		if t.has("marches") and (not t.marches is Array or not t.marches or t.has("lost")):return false
+		for m in t.get("marches",[]):
+			if not march(players,t,m,away):return false
+			if m.stage in ["meet","enter"]:
+				for i in players.size():
+					if players[i].sites.has(m.cell):
+						if alarms[i].has(m.cell):return false
+						alarms[i][m.cell]=true
+		for g in t.guards:
+			if g.has("away")!=away.has(g.id):return false
+	for i in players.size():
+		if players[i].get("under_attack",{})!=alarms[i]:return false
 	return true
 
-static func soldiers(s:Dictionary,ids:Array,post:int,used:Dictionary) -> bool:
-	for id in ids:
-		if not id is int or id<0 or id>=s.guards.size() or used.has(id):return false
-		var guard:Dictionary=s.guards[id]
-		if guard.station!=post or guard.path or guard.has("replacing"):return false
-		used[id]=true
-	return true
+static func march(players:Array,t:Dictionary,m,away:Dictionary) -> bool:
+	var world:Dictionary=players.front()
+	if not m is Dictionary or m.get("choice")!="battle" or m.get("stage") not in ["out","meet","enter","back"]:return false
+	if not m.get("started") is int or m.started<0 or m.started>world.tick or not m.get("elapsed") is int or m.elapsed<0:return false
+	if not m.get("columns") is Dictionary or not m.get("crew") is Array or not m.crew:return false
+	if not m.get("cell") is int or not world.land.has(m.cell):return false
+	var used:={}
+	for post in m.columns:
+		var column=m.columns[post]
+		if not post is int or not column is Dictionary or column.size()!=4 or column.get("post")!=post:return false
+		if not column.get("crew") is Array or not column.crew or not column.get("route") is Array:return false
+		var route:Array=column.route
+		if route.size()<2 or route.size()>Party.MAX_WALK+1 or route[0]!=post:return false
+		for i in range(1,route.size()):
+			if not route[i] is int or not world.land.has(route[i]) or not G.adjacent(route[i-1],route[i]):return false
+		if not Party.Waytimes.valid(t,column,route):return false
+		for id in column.crew:
+			if not id is int or id<0 or id>=t.guards.size() or used.has(id) or away.has(id):return false
+			var g:Dictionary=t.guards[id]
+			if g.has("dead") or g.path or g.station not in [post,-1]:return false
+			used[id]=true
+			away[id]=true
+	if used.size()!=m.crew.size() or not used.has_all(m.crew):return false
+	if m.stage in ["out","back"]:return not m.has("fight") and m.elapsed<Party.duration(m)
+	for enemy in players:
+		if not enemy.sites.has(m.cell):continue
+		var a:={"guards":t.guards,"crew":m.crew}
+		var b:={"guards":enemy.guards,"crew":Party.Watch.present(enemy,m.cell).map(func(g):return g.id)}
+		return not is_same(enemy,t) and Skirmish.valid(m.get("fight"),a,b,Skirmish.room(enemy.sites[m.cell].kind),world.tick)
+	return false

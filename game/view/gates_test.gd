@@ -96,7 +96,7 @@ func run() -> void:
 				var inside:=0
 				for g in Guard.roster(town.s,cell):
 					if g.get("arrived")==town.s.tick:inside+=1
-				assert(inside==3)
+				assert(inside==3-town.s.guards.filter(func(g):return g.has("dead")).size())
 			game.drop_tools()
 	print("PASS %d guards at the sill, %.2f px peak at 60 Hz, changes of watch, outbound and returning parties"%[visits,peak])
 	await finish()

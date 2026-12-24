@@ -11,7 +11,7 @@ const Tracker = preload("../art/tracker_atlas.gd")
 const Anchors = preload("../art/sockets.gd")
 const Calendar = preload("../core/calendar.gd")
 const Party = preload("../core/expedition.gd")
-const Raid = preload("../core/counterattack.gd")
+const Fray = preload("../view/fray.gd")
 const Relief=preload("../core/relief.gd")
 const Assembly = preload("../core/assembly.gd")
 const Berths = preload("../core/berths.gd")
@@ -278,6 +278,15 @@ static func work(town, cell: int, old: float) -> String:
 				return cue[0]
 	return ""
 
+# Every blow that lands on a shield or a body.
+func clashes(town, events: Array) -> void:
+	for f in Fray.fights(town):
+		for d in f.fight.duels:
+			var age:int=town.s.tick-d.since
+			var before:=age-clampi(town.s.tick-tick,1,12)
+			for beat in Fray.Duel.contacts(Fray.Skirmish.plan(f.sides[0],f.sides[1],d)):
+				if crossed(before,age,beat):events.append(["shield",Fray.place(f.flag,d.at),f.post,3])
+
 # Derive effects from the simulation clock so fast play can step past an
 # exact event tick. Ordinary road traffic and expeditions share limits.
 func visit(s: Dictionary, events: Array) -> void:
@@ -286,23 +295,10 @@ func visit(s: Dictionary, events: Array) -> void:
 	if count>rounds and m.choice=="games":
 		events.append(["applause",Lens.pos(m.cell),m.cell,3])
 	rounds = count
-	if s.get("raid",{}).get("stage")=="fight":
-		var r:Dictionary=s.raid
-		var from: int = r.elapsed-clampi(s.tick-tick,1,12)
-		for beat in Party.Duel.contacts(Raid.duel(s,r)):
-			if crossed(from,r.elapsed,beat,Party.Duel.TICKS):events.append(["shield",Lens.pos(r.post),r.post,3])
 	if m.is_empty() or m.stage=="packing":
 		return
 	var before: int = m.elapsed-clampi(s.tick-tick,1,12)
 	if m.stage=="meet":
-		if m.choice=="battle":
-			var e: Dictionary = s.landmarks[m.cell]
-			var bows: bool = Party.defenders(e)[1] or Party.ranks(s,m.crew)[1]
-			for tick in Party.Duel.contacts(Party.duel(s,m,e,m.rounds.size())):
-				if crossed(before,m.elapsed,tick,Party.Duel.TICKS):
-					events.append(["shield",Lens.pos(m.cell),m.cell,3])
-				elif bows and crossed(before,m.elapsed,tick-3,Party.Duel.TICKS):
-					events.append(["bow",Lens.pos(m.cell),m.cell,2])
 		if m.choice=="games" and crossed(before,m.elapsed,8,Party.ROUND_TICKS):
 			events.append(["pull",Lens.pos(m.cell),m.cell,3])
 		if m.choice=="caravan" and crossed(before,m.elapsed,30):
@@ -393,6 +389,7 @@ func nearby(town, focus: int, center: Vector2, zoom: float, size: Vector2) -> Di
 	if tick>=0 and crossed(tick,s.tick,Calendar.FIRST_BELL,Calendar.BELL_PERIOD):
 		events.append(["belfry",Lens.pos(G.HOME)+Anchors.BELLS[s.culture],G.HOME,2])
 	visit(s,events)
+	clashes(town,events)
 	for item in events:
 		if not town.sees(Lens.pick(item[1])):continue
 		var id: String = item[0]

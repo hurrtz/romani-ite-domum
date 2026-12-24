@@ -33,7 +33,8 @@ static func count(s:Dictionary,key:String) -> void:
 # A soldier counts one point more with every rank.
 static func might(s:Dictionary) -> int:
 	var total:=0
-	for g in s.guards:total+=g.rank+1
+	for g in s.guards:
+		if not g.has("dead"):total+=g.rank+1
 	return total
 
 static func productivity(s:Dictionary) -> int:

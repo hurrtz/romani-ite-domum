@@ -40,7 +40,7 @@ static func chalk(on, p: Vector2, x: int, win: bool) -> void:
 static func draw(on, p: Vector2, m: Dictionary, e: Dictionary, t: float) -> void:
 	var s: Dictionary = on.model.s
 	var home: int = m.crew.size()
-	var away := clampi(ceili(Party.opponent(e,m.choice)/4.0),1,6)
+	var away := clampi(ceili(Party.opponent(e)/4.0),1,6)
 	var score: int = m.rounds.size()
 	var phase: float = fmod(m.elapsed+on.fraction,Party.ROUND_TICKS)/Party.ROUND_TICKS
 	var win := Party.round_won(s,m,e,score)

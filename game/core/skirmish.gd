@@ -1,0 +1,120 @@
+extends RefCounted
+
+# A fight before a gate, man against man, until one side has nobody left
+# (RttR figures/nofAttacker.cpp, nofDefender.cpp). Two walk out to a free
+# spot, one of them dies there, and the winner takes on the next. Before a
+# large place several pairs fight at once; that is our own.
+# A side is {"guards","crew","s"}: who can be named, who takes part and
+# whose record it is. The attackers are side -1 and come first.
+const Clash:=preload("clash.gd")
+const Watch:=preload("garrison.gd")
+const Duel:=preload("duel.gd")
+const Annals:=preload("annals.gd")
+const G:=Clash.G
+
+static func fresh() -> Dictionary:
+	return {"duels":[],"spots":{}}
+
+# Whoever comes takes a place in sight of the gate, on the side they came
+# from, and stays there until it is their turn.
+static func gather(ground,flag:int,fight:Dictionary,who:int,ids:Array,from:int) -> void:
+	var toward:=G.ground(G.offset(from)-G.offset(flag))
+	var places:=Clash.ring(ground,flag,fight.spots.values(),toward if toward else Vector2.DOWN,ids.size())
+	for i in ids.size():fight.spots[Vector2i(who,ids[i])]=places[i]
+
+static func side(town,crew:Array) -> Dictionary:
+	return {"guards":town.s.guards,"crew":crew,"s":town.s,"town":town}
+
+# How many pairs have room at once.
+static func room(kind:String) -> int:
+	return 3 if kind=="hall" else 1+Watch.Book.GARRISONS.get(kind,{}).get("capacity",0)/4
+
+static func health(a:Dictionary,b:Dictionary,d:Dictionary) -> Vector2i:
+	return Vector2i(Clash.health(a.guards[d.a]),Clash.health(b.guards[d.b]))
+
+static func result(a:Dictionary,b:Dictionary,d:Dictionary) -> Vector2i:
+	var strong:=health(a,b,d)
+	return Clash.outcome(d.key,strong.x,strong.y)
+
+static func plan(a:Dictionary,b:Dictionary,d:Dictionary) -> Dictionary:
+	return Duel.plan(d.key,result(a,b,d).x>0)
+
+static func spot_of(fight:Dictionary,who:int,id:int) -> Vector2:
+	return fight.spots.get(Vector2i(who,id),Vector2.INF)
+
+# One tick. → -1 once the defenders are gone, 1 once the attackers are, 0 while it goes on.
+static func step(ground,flag:int,fight:Dictionary,a:Dictionary,b:Dictionary,pairs:int,now:int) -> int:
+	for d in fight.duels.duplicate():
+		if now<d.since+Duel.TICKS:continue
+		var left:=result(a,b,d)
+		var fell:int=d.since+Duel.deadly(plan(a,b,d))
+		fight.duels.erase(d)
+		finish(ground,flag,fight,d,now,fell,[a,b] if left.x else [b,a],[-1,1] if left.x else [1,-1],maxi(left.x,left.y))
+	var ready:=[unpaired(fight,a.crew,-1),unpaired(fight,b.crew,1)]
+	while fight.duels.size()<pairs and ready[0] and ready[1]:
+		var one:int=ready[0].pop_front()
+		var two:int=ready[1].pop_front()
+		var taken:Array=fight.duels.map(func(d):return d.at)
+		for key in fight.spots:
+			if key not in [Vector2i(-1,one),Vector2i(1,two)]:taken.append(fight.spots[key])
+		a.guards[one].outside=true
+		b.guards[two].outside=true
+		fight.duels.append({"a":one,"b":two,"at":Clash.spot(ground,flag,taken) if ground else Vector2.ZERO,"since":now,
+			"key":absi(hash([a.s.seed,now,flag,one,two])),
+			"from":spot_of(fight,-1,one),"out":spot_of(fight,1,two)})
+		fight.spots.erase(Vector2i(-1,one))
+		fight.spots.erase(Vector2i(1,two))
+	if fight.duels:return 0
+	return -1 if not b.crew else 1 if not a.crew else 0
+
+# Whoever is outside already goes on before the next one comes out.
+static func unpaired(fight:Dictionary,crew:Array,who:int) -> Array:
+	var key:="a" if who<0 else "b"
+	var busy:Array=fight.duels.map(func(d):return d[key])
+	var ids:=crew.filter(func(id):return id not in busy)
+	return ids.filter(func(id):return fight.spots.has(Vector2i(who,id)))+ids.filter(func(id):return not fight.spots.has(Vector2i(who,id)))
+
+# The town whose map the fight is on keeps the body. A contest between two
+# islands has no map.
+static func finish(ground,flag:int,fight:Dictionary,d:Dictionary,now:int,fell:int,sides:Array,signs:Array,left:int) -> void:
+	var ids:=[d.a if signs[0]<0 else d.b,d.b if signs[0]<0 else d.a]
+	var winner:Dictionary=sides[0].guards[ids[0]]
+	var loser:Dictionary=sides[1].guards[ids[1]]
+	if ground:Clash.lay(ground.s,flag,d.at,fell,signs[1],loser.get("origin",sides[1].s.culture),Watch.identity(sides[1].s,loser))
+	Clash.wound(sides[0].s.seed,now,winner,left)
+	winner.wins+=1
+	fight.spots[Vector2i(signs[0],ids[0])]=d.at
+	if sides[0].has("town"):Annals.count(sides[0].s,"beaten")
+	sides[1].crew.erase(ids[1])
+	if sides[1].has("town"):Clash.slay(sides[1].town,loser)
+	else:loser.dead=true
+
+# Everybody still standing goes back inside or home.
+static func over(fight:Dictionary,sides:Array,now:int) -> void:
+	for one in sides:
+		for id in one.crew:
+			var g:Dictionary=one.guards[id]
+			if g.has("outside") and one.has("town") and not g.has("away") and not G.hub(one.s,g.station) and not Watch.invited(one.s,g.station):g.arrived=now
+			g.erase("outside")
+	fight.duels.clear()
+	fight.spots.clear()
+
+static func valid(fight,a:Dictionary,b:Dictionary,pairs:int,now:int) -> bool:
+	if not fight is Dictionary or fight.size()!=2 or not fight.get("duels") is Array or not fight.get("spots") is Dictionary:return false
+	if fight.duels.size()>pairs:return false
+	var used:=[{},{}]
+	for d in fight.duels:
+		if not d is Dictionary or d.size()!=7 or not d.get("key") is int or d.key<0:return false
+		if not d.get("since") is int or d.since<0 or d.since>now or now>=d.since+Duel.TICKS:return false
+		for field in ["at","from","out"]:
+			if not d.get(field) is Vector2 or is_nan(d[field].x) or is_nan(d[field].y):return false
+		if not d.at.is_finite() or d.at.length()>3.:return false
+		for i in 2:
+			var id=d.get("ab"[i])
+			var one:Dictionary=[a,b][i]
+			if not id is int or id not in one.crew or used[i].has(id) or not one.guards[id].has("outside"):return false
+			used[i][id]=true
+	for key in fight.spots:
+		if not key is Vector2i or key.x not in [-1,1] or key.y not in (a if key.x<0 else b).crew:return false
+		if not fight.spots[key] is Vector2 or not fight.spots[key].is_finite():return false
+	return true

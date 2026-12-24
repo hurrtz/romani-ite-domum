@@ -20,27 +20,35 @@ func _init() -> void:
 	var enemy=town.rivals[0]
 	var land:int=enemy.territory.size()
 	assert(War.send(town,enemy,enemy.s.home,1)!="")
-	for i in 3100:
+	# Almost nobody is at home.
+	for g in town.s.guards.slice(3):War.Clash.slay(town,g)
+	for i in 6000:
 		town.advance()
-		if enemy.s.has("march"):break
-	assert(enemy.s.march.stage=="out" and town.s.under_attack==G.HOME)
+		if enemy.s.has("marches"):break
+	var m:Dictionary=enemy.s.marches[0]
+	assert(m.stage=="out" and m.cell==G.HOME and not town.s.has("under_attack"))
 	assert(enemy.territory.size()>land and enemy.s.made.log>0 and enemy.s.made.board>0 and enemy.s.made.stone>0)
 	assert(town.s.made.is_empty() and town.s.sites[G.HOME].stock.board==44)
-	assert(enemy.s.march.crew.size()>6)
-	for n in enemy.s.march.columns:
+	for n in m.columns:
 		assert(enemy.Garrison.present(enemy.s,n).size()<enemy.Garrison.roster(enemy.s,n).size())
-		assert(enemy.s.march.columns[n].route[1]==enemy.front(n))
+		assert(m.columns[n].route[1]==enemy.front(n))
 	var twin=copy(town)
 	var bad:Dictionary=twin.s.duplicate(true)
-	bad.foes[0].march.crew.append(-1)
+	bad.foes[0].marches[0].crew.append(-1)
 	assert(not Disk.new().valid({"version":Disk.VERSION,"state":bad,"center":Vector2.ZERO,"zoom":1.0}))
-	for i in 600:
+	var met:=0
+	for i in 6000:
 		town.advance()
 		twin.advance()
 		if town.s.has("lost"):break
-		if enemy.s.march.stage=="meet" and enemy.s.march.elapsed==1:twin=copy(twin)
-	assert(town.s.lost and twin.s.lost and twin.s.tick==town.s.tick)
-	assert(town.rivals[0].s.march.rounds==twin.rivals[0].s.march.rounds)
+		if town.s.has("under_attack") and i%50==0:
+			met+=1
+			assert(town.s.under_attack=={G.HOME:true})
+			assert(town.s.guards==twin.s.guards and enemy.s.guards==twin.rivals[0].s.guards)
+			twin=copy(twin)
+	assert(met and town.s.lost and twin.s.lost and twin.s.tick==town.s.tick)
+	assert(town.rivals[0].s.guards==twin.rivals[0].s.guards and town.s.graves==twin.s.graves)
+	assert(town.winner()=="Your Hall fell" and town.s.burns.has(G.HOME) and town.s.sites[G.HOME].ruined)
 	assert(copy(town).s.lost)
-	print("PASS autonomous construction, expansion, production, multi-post attack, replay and defeat at ",town.s.tick)
+	print("PASS autonomous construction, expansion, production, attacks, replay and defeat at ",town.s.tick)
 	quit()

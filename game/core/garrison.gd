@@ -5,6 +5,7 @@ const Book = preload("catalog.gd")
 const People = preload("communities.gd")
 const Trails = preload("trails.gd")
 const Command = preload("command.gd")
+const Clash = preload("clash.gd")
 # The five Settlers II ranks. Its names suit the Romans alone, so each people
 # has its own five for the same steps (owner's decision 2026-12-22).
 const RANKS := [
@@ -31,11 +32,24 @@ static func prepare(b: Dictionary) -> void:
 	b.beds = Book.GARRISONS[b.kind].capacity
 	b.coins = true
 
-static func recruit(s: Dictionary, station := G.HOME, road := [], origin := -1) -> void:
-	s.guards.append({
-		"id":s.guards.size(), "station":station, "path":road, "position":0.0,
+# A recruit takes the place of the first one who has died, or a new one.
+static func recruit(s: Dictionary, station := G.HOME, road := [], origin := -1) -> Dictionary:
+	var g := {}
+	for other in s.guards:
+		if other.has("dead"):
+			g = other
+			break
+	var id: int = g.id if g else s.guards.size()
+	if not g:s.guards.append(g)
+	g.clear()
+	g.merge({
+		"id":id, "station":station, "path":road, "position":0.0,
 		"rank":0, "wins":0, "origin":s.culture if origin < 0 else origin
 	})
+	return g
+
+static func living(s: Dictionary) -> Array:
+	return s.guards.filter(func(g):return not g.has("dead"))
 
 # One volunteer per allied community. Keep their face on the return trip
 # even if the barracks adds a different recruit before the envoy gets home.
@@ -87,13 +101,15 @@ static func origins(m:Dictionary) -> Dictionary:
 	return {m.post:m} if m else {}
 
 static func committed(s:Dictionary,cell:int) -> bool:
-	return s.get("march",{}).get("columns",{}).has(cell) or s.mission.get("post")==cell or s.mission.get("columns",{}).has(cell)
+	return s.get("marches",[]).any(func(m):return m.columns.has(cell)) or invited(s,cell)
+
+# The one party for a village or a treasure leaves from here.
+static func invited(s:Dictionary,cell:int) -> bool:
+	return s.mission.get("post")==cell or s.mission.get("columns",{}).has(cell)
 
 static func present(s:Dictionary,cell:int) -> Array:
-	var here:=roster(s,cell)
-	if s.get("march",{}).get("columns",{}).has(cell):
-		return here.filter(func(g):return g.id not in s.march.crew)
-	if committed(s,cell) and s.mission.stage!="packing" and not s.mission.has("rally"):
+	var here:=roster(s,cell).filter(func(g):return not g.has("away"))
+	if invited(s,cell) and s.mission.stage!="packing" and not s.mission.has("rally"):
 		return here.filter(func(g):return g.id not in s.mission.crew)
 	return here
 
@@ -150,7 +166,7 @@ static func standby(town,cell:int) -> Array:
 
 # Whoever is inside while a duel is on at the gate stays there.
 static func fighting(s: Dictionary, cell: int) -> bool:
-	return s.get("under_attack")==cell or (s.has("raid") and s.raid.post==cell and s.raid.stage=="fight")
+	return s.get("under_attack",{}).has(cell) or (s.has("raid") and s.raid.post==cell and s.raid.stage!="back")
 
 static func relief_issue(town, cell: int, outgoing: int, reserve: int) -> String:
 	var s: Dictionary = town.s
@@ -209,7 +225,7 @@ static func staffing_problem(town, cell: int, target: int) -> String:
 # it alone holds goes with it (charter.gd, forfeit).
 static func closing_problem(town,cell:int) -> String:
 	if town.s.sites[cell].has("captor"):return "This garrison is occupied"
-	if town.s.get("under_attack")==cell:return "Your garrison is under attack"
+	if town.s.get("under_attack",{}).has(cell):return "Your garrison is under attack"
 	if committed(town.s,cell):return "Wait for the party to return"
 	if incoming(town.s,cell):return "Wait for the change of watch"
 	return ""
@@ -217,7 +233,12 @@ static func closing_problem(town,cell:int) -> String:
 static func abandon(town,cell:int) -> void:
 	var s:Dictionary=town.s
 	if s.get("raid",{}).get("post")==cell:s.erase("raid")
-	for g in roster(s,cell,true):town.Warehouses.shelter(town,g,cell)
+	for g in roster(s,cell,true):
+		# Whoever is away with an army has no home any more.
+		if g.has("away"):
+			g.station=-1
+			g.erase("stand")
+		else:town.Warehouses.shelter(town,g,cell)
 
 static func set_staff(town, cell: int, target: int) -> String:
 	var reason:=staffing_problem(town,cell,target)
@@ -261,7 +282,7 @@ static func pupils(s: Dictionary, cell: int) -> Array:
 # uses up the coins it has.
 static func purse(s: Dictionary, b: Dictionary) -> int:
 	if not b.coins:return mini(b.stock.get("coin",0),COINS[b.kind])
-	return COINS[b.kind] if s.guards.any(func(g):return g.path.is_empty() and is_same(s.sites[g.station],b)) else 0
+	return COINS[b.kind] if s.guards.any(func(g):return g.path.is_empty() and not g.has("dead") and is_same(s.sites.get(g.station),b)) else 0
 
 # Let coins in or stop them. Stopping sends back those on their way, except
 # one that is being carried in (RttR nobMilitary::SetCoinsAllowed).
@@ -321,7 +342,7 @@ static func lesson(s: Dictionary, b: Dictionary) -> float:
 
 # While a party packs, its post keeps the coins of a gift or a trade.
 static func packing(s: Dictionary, cell: int) -> bool:
-	return committed(s,cell) and s.mission.get("stage")=="packing"
+	return invited(s,cell) and s.mission.stage=="packing"
 
 static func promote(town, cell: int, b: Dictionary) -> void:
 	var s: Dictionary = town.s
@@ -409,6 +430,7 @@ static func advance(town) -> void:
 	var reliefs := []
 	for g in s.guards:
 		if g.path.is_empty():
+			if g.has("hurt"):Clash.heal(s,g)
 			continue
 		g.position=G.walk(s,g.path,g.position,G.PACE)
 		if g.position + 0.0001 >= g.path.size()-1:
@@ -461,15 +483,20 @@ static func warehouse(s:Dictionary,cell) -> bool:
 	return cell is int and s.sites.get(cell,{}).get("kind") in ["hall","store","harbour"]
 
 static func valid(s: Dictionary) -> bool:
-	if not s.get("guards") is Array or s.guards.size() < 4:
+	if not s.get("guards") is Array or not Clash.valid(s):
 		return false
 	var counts := {}
 	var changes := {}
 	var occupied:={}
 	for id in s.guards.size():
 		var g = s.guards[id]
-		if not g is Dictionary or g.get("id") != id or not s.sites.has(g.get("station")):
+		if not g is Dictionary or g.get("id") != id:return false
+		if g.has("dead"):
+			if g!={"id":id,"dead":true,"station":-1,"path":[],"position":0.,"rank":0,"wins":0}:return false
+			continue
+		if not s.sites.has(g.get("station")) and not (g.has("away") and is_same(g.station,-1)):
 			return false
+		if g.has("away") and (not is_same(g.away,true) or g.get("path")!=[] or not s.has("marches")):return false
 		if g.get("arm","sword") not in Book.WEAPONS:return false
 		if g.has("stand"):
 			var kind:String=s.sites[g.station].kind
@@ -488,11 +515,11 @@ static func valid(s: Dictionary) -> bool:
 		for field in ["rank","wins"]:
 			if not g.get(field) is int or g[field] < 0:
 				return false
-		if g.rank>TOP:return false
+		if g.rank>TOP or not Clash.sound(s,g):return false
 		var medals = g.get("medals",0)
 		if not medals is int or medals<0 or medals>s.tick:
 			return false
-		if not G.hub(s,g.station):
+		if g.station>=0 and not G.hub(s,g.station):
 			var b: Dictionary = s.sites[g.station]
 			if not Book.GARRISONS.has(b.kind) or b.closing or not b.ready:
 				return false
@@ -516,10 +543,10 @@ static func valid(s: Dictionary) -> bool:
 			if g.position != 0.0:
 				return false
 			continue
-		if g.path.size() < 3 or g.path[-1] != g.station or g.position < 0 or g.position >= g.path.size()-1:
+		if g.path.size() < (2 if g.has("footpath") else 3) or g.path[-1] != g.station or g.position < 0 or g.position >= g.path.size()-1:
 			return false
 		# A recruit sets out from the village that sends them.
-		var home:bool=s.sites.has(g.path[0]) or (g.has("levy") and s.get("landmarks",{}).has(g.path[0]))
+		var home:bool=s.sites.has(g.path[0]) or (g.has("footpath") and s.land.has(g.path[0])) or (g.has("levy") and s.get("landmarks",{}).has(g.path[0]))
 		if not home or (not warehouse(s,g.path[0]) and not G.hub(s,g.station)):
 			return false
 		for i in range(1,g.path.size()):

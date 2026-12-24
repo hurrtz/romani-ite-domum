@@ -29,7 +29,7 @@ func run() -> void:
 		begin(pair,"games",6)
 		home("medal")
 	begin(pair,"games",6)
-	assert(Party.opponent(pair.place,"games")==20)
+	assert(Party.opponent(pair.place)==20)
 	await check("festival",pair.cell,[2,14,24,39,55,66])
 	assert(game.sim.s.mission.rounds==[true,true,true],str(game.sim.s.mission.rounds))
 	home("medal")

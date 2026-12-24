@@ -47,10 +47,13 @@ static func approach(m: Dictionary, arrival: bool) -> Vector2:
 	return (Lens.pos(m.route[i])-Lens.pos(m.route[i-1])).normalized()
 
 # Where a member stands at the meeting, from the place itself. The scenes
-# around it are drawn small in one plane; a battle has the open ground.
+# around it are drawn small in one plane.
 static func arrival(s: Dictionary, m: Dictionary, index: int, home: bool) -> Vector2:
-	if m.choice=="battle" and s.get("landmarks",{}).has(m.cell):return load("res://view/duels.gd").post(s,m,index)
 	return meeting(m,index,home)*SMALL
+
+# An army halts before the place it is sent against.
+static func goal(m: Dictionary) -> int:
+	return m.route.back() if m.choice=="battle" else m.cell
 
 static func meeting(m: Dictionary, index: int, home: bool) -> Vector2:
 	match m.choice:
@@ -167,8 +170,13 @@ static func member(s: Dictionary, m: Dictionary, index: int, alpha: float) -> Tr
 			pose.x=Vector2.ZERO
 			pose.y=Vector2.ZERO
 	if length-along < reach:
-		var finish := Lens.pos(m.cell)+arrival(s,m,slot,home)
+		var finish := Lens.pos(goal(m))+arrival(s,m,slot,home)
 		pose.origin = finish.lerp(pose.origin,smoothstep(0,reach,length-along))
 	if phase==0 or phase==length:
 		pose.x = Vector2.ZERO
 	return pose
+
+# Where the soldier in this place of `m.crew` stands before the enemy's gate.
+static func post(m: Dictionary, slot: int) -> Vector2:
+	var route: Array = m.columns.values().front().route
+	return Lens.pos(route.back())+meeting({"choice":"battle"},slot,false)*SMALL

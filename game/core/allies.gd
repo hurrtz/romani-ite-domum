@@ -166,8 +166,7 @@ static func levy(town,cell:int,e:Dictionary) -> void:
 	if road.size()<2:return
 	e.levy=0
 	e.recruits=e.get("recruits",0)+1
-	town.Garrison.recruit(s,hub,[cell]+road,people(e))
-	var guard:Dictionary=s.guards.back()
+	var guard:Dictionary=town.Garrison.recruit(s,hub,[cell]+road,people(e))
 	guard.levy=e.recruits
 
 # From the door of the main house through the yard, past the well, and

@@ -19,6 +19,7 @@ const Shipping = preload("shipping.gd")
 const Visits = preload("visits.gd")
 const Gateway = preload("gateway.gd")
 const Watch = preload("watch.gd")
+const Fray = preload("fray.gd")
 const Drill = preload("drill.gd")
 const Pack = preload("pack.gd")
 const Haul = preload("hauling.gd")
@@ -96,6 +97,7 @@ var trail_seen := {}
 var lagging := {}
 var tracking := false
 var sight := Rect2()
+var fray:=Fray.new()
 var field_mask := Rect2()
 var soil_offset:=Vector2.ZERO
 var shade:CanvasGroup
@@ -427,6 +429,7 @@ func _draw() -> void:
 	Watch.collect(self,objects)
 	Visits.collect(self,objects)
 	Gateway.collect(self,objects)
+	fray.collect(self,objects)
 	carriers.clear()
 	lifters.clear()
 	mules.clear()
@@ -632,7 +635,7 @@ func _draw() -> void:
 			"meeting": Visits.meeting(self,obj[2],obj[3])
 			"trainee": Drill.draw(self,obj[3],obj[4])
 			"guard": Watch.soldier(self,obj[2],obj[3],obj[4],false,false,1.,obj[5])
-			"duel": Watch.duel(self,obj[2],obj[3])
+			"show": obj[3].call()
 			"watch": Watch.yard(self,obj[2],obj[3],obj[4],obj[5])
 			"roster": Watch.roster(self,obj[2],obj[3],obj[4])
 			"mule": Pack.draw_animal(self,obj[2],obj[3],obj[4],obj[5])

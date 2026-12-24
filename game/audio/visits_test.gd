@@ -11,13 +11,13 @@ func _init() -> void:
 		var town := Sim.new()
 		var pair := Partner.meet(town)
 		scene(town,pair,"battle",stride)
+		pair=Partner.meet(town)
+		Partner.ally(town,pair)
 		scene(town,pair,"caravan",stride)
 		scene(town,pair,"games",stride)
 		pair=Partner.meet(town,1,1)
-		town.s.guards[1].arm="longbow"
-		town.Residents.watch(town.s,town.s.guards[1],town.s.guards[1].resident)
 		scene(town,pair,"battle",stride)
-	print("PASS one sound per contest round, one exchange and hoofbeats both ways with skipped ticks")
+	print("PASS every blow, one sound per contest round, one exchange and hoofbeats both ways with skipped ticks")
 	quit()
 
 func scene(town, pair: Dictionary, choice: String, stride: int) -> void:
@@ -32,32 +32,35 @@ func scene(town, pair: Dictionary, choice: String, stride: int) -> void:
 	var sections := {}
 	fx.tick = town.s.tick
 	var blows := 0
-	var fought := -1
+	var known := {}
 	for i in 2000:
 		town.advance()
 		var m: Dictionary = town.s.mission
-		if choice=="battle" and m.get("stage")=="meet" and m.rounds.size()!=fought:
-			fought = m.rounds.size()
-			blows += Party.Duel.contacts(Party.duel(town.s,m,pair.place,fought)).size()
+		for f in Work.Fray.fights(town):
+			for d in f.fight.duels:
+				if known.has(d.key):continue
+				known[d.key]=true
+				blows += Party.Duel.contacts(Party.Skirmish.plan(f.sides[0],f.sides[1],d)).size()
 		if town.s.mission.is_empty():
 			break
 		if i%stride:
 			continue
 		events.clear()
 		fx.visit(town.s,events)
+		fx.clashes(town,events)
 		fx.tick = town.s.tick
 		for item in events:
 			heard.append(item[0])
 			assert(item[0] in Work.CLIPS and item[2]==pair.cell)
 			if item[0]=="hooves":
 				sections[town.s.mission.stage] = true
-			else:
+			elif choice!="battle":
 				assert(item[1]==G.pos(pair.cell))
 	assert(town.s.mission.is_empty())
 	if choice=="battle":
 		# One sound for each blow that meets a shield, a blade or a body.
-		assert(heard.count("shield")==blows and blows>=12)
-		assert(heard.has("bow")==(pair.place.defence>3) and heard.count("shield")+heard.count("bow")==heard.size())
+		# Two duels in the same step may sound at once.
+		assert(blows>=3 and heard.count("shield")==blows and heard.size()==blows,"%d of %d"%[heard.size(),blows])
 	elif choice=="caravan":
 		assert(heard.count("page")==1 and sections.has_all(["out","back"]))
 		assert(heard.count("hooves")==heard.size()-1)

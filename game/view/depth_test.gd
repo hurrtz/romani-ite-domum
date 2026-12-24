@@ -24,7 +24,7 @@ func _initialize() -> void:
 	# Far below the origin and without a place on the ground.
 	assert(Depth.sorted([[INF,1],[-300.5,2],[-300.5,3],[-INF,4],[0.,5]]).map(func(o):return o[1])==[4,2,3,5,1])
 	assert(Depth.sorted([]).is_empty())
-	for file in ["life","duels","onager","watch"]:
+	for file in ["life","onager","watch"]:
 		var code:=FileAccess.get_file_as_string("res://view/%s.gd"%file)
 		assert("Depth." in code and "sort_custom(func(a,b):return a[0]<b[0])" not in code and "sort_custom(func(a, b): return a[0] < b[0])" not in code)
 	print("PASS stable drawing order")

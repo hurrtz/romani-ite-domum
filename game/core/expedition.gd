@@ -8,7 +8,9 @@ const Waytimes=preload("waytimes.gd")
 const Watch = preload("garrison.gd")
 const Annals = preload("annals.gd")
 const TILE_TICKS := G.EDGE_TICKS
-const Duel = preload("duel.gd")
+const Skirmish = preload("skirmish.gd")
+const Clash = Skirmish.Clash
+const Duel = Skirmish.Duel
 const ROUND_TICKS := 24
 const TITLES := {"search":"Carrier", "offer":"Envoy", "battle":"Expedition", "caravan":"Caravan", "games":"Games team"}
 const MATCHES := ["battle","games"]
@@ -71,7 +73,7 @@ static func unit(g: Dictionary) -> String:
 	return "Bowman" if archer(g) else "Swordsman"
 
 static func muster(s: Dictionary, site: int, recruits_first:=false) -> Array:
-	var people := Watch.roster(s,site)
+	var people := Watch.present(s,site)
 	people.sort_custom(func(a,b):
 		if a.rank==b.rank:return a.id<b.id
 		return a.rank<b.rank if recruits_first else a.rank>b.rank)
@@ -97,23 +99,17 @@ static func volunteers(s: Dictionary, site: int) -> Array:
 		people.pop_back()
 	return people
 
-# Members are indices into the selected marching order. The first blade
-# and first bow fight together, then the second of each, and so on.
-static func ranks(s: Dictionary, crew: Array) -> Array:
-	var blades := []
-	var bows := []
-	for i in crew.size():
-		var g: Dictionary=s.guards[crew[i]]
-		if archer(g):bows.append(i)
-		else:blades.append(i)
-	return [blades,bows]
+# How many a village can still send out. A private strikes with four, which
+# is what the games go by (Atlas.DEFENCE).
+static func soldiers(e:Dictionary) -> int:
+	return maxi(0,ceili(e.defence/4.)-e.get("losses",0))
 
-static func defenders(e: Dictionary) -> Array:
-	var n := clampi(ceili((e.defence-e.get("damage",0))/4.0),1,4)
-	return [range(0,n,2),range(1,n,2)]
-
-static func pairs(line: Array) -> int:
-	return mini(line[0].size(),line[1].size())
+# Those at home: one is away on each raid and one in each building they took.
+static func hosts(s:Dictionary,cell:int) -> int:
+	var number:=soldiers(s.landmarks[cell])-int(s.get("raid",{}).get("camp")==cell)
+	for b in s.sites.values():
+		if b.get("captor")==cell:number-=1
+	return maxi(0,number)
 
 static func groups(s:Dictionary,crew:Array) -> Dictionary:
 	var by_post:={}
@@ -124,20 +120,18 @@ static func groups(s:Dictionary,crew:Array) -> Dictionary:
 		by_post[g.station].append(id)
 	return by_post
 
-static func support(s:Dictionary,crew:Array) -> int:
-	var count:=0
-	for ids in groups(s,crew).values():count+=pairs(ranks(s,ids))
-	return count
-
-static func strength(s: Dictionary, crew: Array, paired := true) -> int:
+static func strength(s: Dictionary, crew: Array) -> int:
 	var total := 0
 	for id in crew:
 		total += 4 + Watch.rank(s.guards[id])*2
-	if paired and crew.size()>1:total+=support(s,crew)
 	return total
 
-# Count the 25 equal roll pairs for one round, then the chance of a win
-# in three, four or five rounds. No samples are drawn from the match seed.
+# How likely these soldiers take a village as it is now.
+static func chance(s:Dictionary,crew:Array,cell:int) -> float:
+	return Clash.chance(Clash.force(s,crew),Clash.HEALTH[0]*hosts(s,cell))
+
+# Count the 25 equal roll pairs for one round, then the chance of winning a
+# match in three, four or five rounds. No samples are drawn from its seed.
 static func estimate(ours: int, theirs: int) -> float:
 	var wins := 0
 	for a in range(-2,3):
@@ -182,6 +176,9 @@ static func passage(s: Dictionary, m: Dictionary) -> bool:
 		if current and G.occupied(s,cell):return false
 	return true
 
+static func arrives(m:Dictionary,trail:Array) -> bool:
+	return trail.back() is int and (G.hops(trail.back(),m.cell)<=2 if m.choice=="battle" else trail.back()==m.cell)
+
 static func allowed(e: Dictionary, choice: String) -> bool:
 	if not TITLES.has(choice) or e.get("found",-1)<0:
 		return false
@@ -193,7 +190,7 @@ const REACH:=21
 const MAX_WALK:=40
 
 static func force_size(s:Dictionary,site:int,target:int) -> int:
-	return Watch.Command.attackers(s,Watch.roster(s,site).size(),G.hops(site,target))
+	return Watch.Command.attackers(s,Watch.present(s,site).size(),G.hops(site,target))
 
 # Everybody in the garrisons within reach. Each lets only a share of them
 # go: those who march unless told otherwise come first, the rest after them.
@@ -230,6 +227,10 @@ static func army(town,cell:int,recruits_first:=false) -> Dictionary:
 		return order[a]<order[b])
 	return {"ids":ids,"paths":paths,"share":share,"limit":ids.size()-spare.size()}
 
+# An army halts in sight of the village, and there they fight.
+static func halt(trail:Array) -> Array:
+	return trail.slice(0,maxi(2,trail.size()-2))
+
 static func campaign(town,cell:int,size:int,selected:Array) -> String:
 	var s:Dictionary=town.s
 	var pool:=army(town,cell)
@@ -244,11 +245,11 @@ static func campaign(town,cell:int,size:int,selected:Array) -> String:
 	var companies:=groups(s,crew)
 	for post in companies:
 		if companies[post].size()>pool.share[post]:return "Some of the guards have to stay at their post"
-		var trail:Array=pool.paths[post]
+		var trail:=halt(pool.paths[post])
 		columns[post]={"post":post,"route":trail,"grades":Waytimes.profile(s,trail),"crew":companies[post]}
 	var lead:Dictionary=columns.values().front()
 	s.mission={"cell":cell,"post":lead.post,"choice":"battle","crew":crew,"route":lead.route,
-		"grades":lead.grades,"stage":"packing","elapsed":0,"rounds":[],"result":"","paired":true}
+		"grades":lead.grades,"yard":lead.route.back(),"stage":"packing","elapsed":0,"rounds":[],"result":""}
 	if columns.size()>1:s.mission.columns=columns
 	return ""
 
@@ -352,48 +353,84 @@ static func score(m: Dictionary) -> int:
 	return m.rounds.count(true)
 
 static func success(m: Dictionary) -> bool:
-	return m.choice not in MATCHES or score(m) == 3
+	return m.choice!="games" or score(m)==3
 
-static func opponent(e: Dictionary, choice: String, paired := true) -> int:
-	if choice=="battle" and paired:return e.defence-e.get("damage",0)+pairs(defenders(e))
-	# Three stronger teams accept the challenge as the visitors win medals.
-	return e.defence + (2*mini(3,e.get("medals",0)) if choice=="games" else 0)
+# Three stronger teams accept the challenge as the visitors win medals.
+static func opponent(e: Dictionary) -> int:
+	return e.defence+2*mini(3,e.get("medals",0))
 
 static func result(m: Dictionary) -> String:
-	if m.choice=="games":
-		return "medal" if success(m) else "rematch"
-	return m.choice if success(m) else "defeat"
-
-# A battle is fought duel by duel, a match of games pull by pull.
-static func round_ticks(m: Dictionary) -> int:
-	return Duel.TICKS if m.choice=="battle" else ROUND_TICKS
-
-static func duel(s: Dictionary, m: Dictionary, e: Dictionary, index: int) -> Dictionary:
-	return Duel.plan(s.seed*7187+G.seed_key(m.cell)*2131+e.attempts*31+index,round_won(s,m,e,index))
+	if m.choice=="games":return "medal" if success(m) else "rematch"
+	return m.choice
 
 static func round_won(s: Dictionary, m: Dictionary, e: Dictionary, index: int) -> bool:
-	# Neither waiting nor reloading changes an unfinished contest. Keep
-	# the two attempt counters separate and preserve the original battle seed.
+	# Neither waiting nor reloading changes an unfinished contest.
 	var rng := RandomNumberGenerator.new()
-	var attempt: int = e.get("games",0)+7003 if m.choice=="games" else e.attempts
-	rng.seed = s.seed*7187 + G.seed_key(m.cell)*2131 + attempt*31 + index
-	var paired:bool=m.get("paired",false)
-	var ours := strength(s,m.crew,paired) + rng.randi_range(-2,2)
-	var theirs := opponent(e,m.choice,paired) + rng.randi_range(-2,2)
-	return ours>=theirs
+	rng.seed = s.seed*7187 + G.seed_key(m.cell)*2131 + (e.get("games",0)+7003)*31 + index
+	return strength(s,m.crew)+rng.randi_range(-2,2)>=opponent(e)+rng.randi_range(-2,2)
+
+# How many pairs the ground before a village has room for.
+const PAIRS:=2
+
+static func sides(town,m:Dictionary,e:Dictionary) -> Array:
+	var up:Array=m.hosts.filter(func(g):return not g.has("dead")).map(func(g):return g.id)
+	return [Skirmish.side(town,m.crew),{"guards":m.hosts,"crew":up,"s":{"culture":e.id-Atlas.CULTURE,"seed":town.s.seed}}]
+
+# Everybody in the village comes out, two at a time, until one side has
+# nobody left. The village keeps its losses, and so do we.
+static func storm(town,m:Dictionary,e:Dictionary) -> void:
+	var s:Dictionary=town.s
+	if not m.has("fight"):
+		m.fight=Skirmish.fresh()
+		m.fallen=0
+		m.hosts=range(hosts(s,m.cell)).map(func(i):return {"id":i,"rank":0,"wins":0,"outside":true})
+		for column in m.get("columns",{0:m}).values():Skirmish.gather(town,m.yard,m.fight,-1,column.crew,column.route[-2])
+		Skirmish.gather(town,m.yard,m.fight,1,m.hosts.map(func(g):return g.id),m.cell)
+		for id in m.crew:s.guards[id].outside=true
+	var both:=sides(town,m,e)
+	var before:=[both[0].crew.size(),both[1].crew.size()]
+	var state:=Skirmish.step(town,m.yard,m.fight,both[0],both[1],PAIRS,s.tick)
+	m.fallen+=before[0]-both[0].crew.size()
+	e.losses=e.get("losses",0)+before[1]-both[1].crew.size()
+	if not e.losses:e.erase("losses")
+	regroup(s,m)
+	if not state:return
+	Skirmish.over(m.fight,both,s.tick)
+	for key in ["fight","hosts"]:m.erase(key)
+	if state<0:
+		m.result=result(m)
+		next(m,"back")
+		return
+	e.attempts+=1
+	var label:="The attack on %s has failed. Nobody is coming back."%Atlas.NAMES[e.id]
+	s.report={"cell":m.cell,"tick":s.tick,"result":"defeat","label":label}
+	s.mission={}
+	town.notice("Council",m.cell,label,"defeat")
+
+# The columns close up. The first one left leads.
+static func regroup(s:Dictionary,m:Dictionary) -> void:
+	if not m.has("columns") or not m.crew:return
+	var members:=groups(s,m.crew)
+	for post in m.columns.keys():
+		if members.has(post):m.columns[post].crew=members[post]
+		else:m.columns.erase(post)
+	var lead:Dictionary=m.columns[members.keys().front()]
+	for key in ["post","route","grades"]:m[key]=lead[key]
+	if lead.has("lost_steps"):m.lost_steps=lead.lost_steps
+	else:m.erase("lost_steps")
+	if m.columns.size()==1:m.erase("columns")
 
 static func visit(s: Dictionary, m: Dictionary, e: Dictionary) -> void:
-	if m.choice not in MATCHES:
+	if m.choice!="games":
 		if m.elapsed >= (46 if m.choice == "search" else 60):
 			m.result = m.choice
 			if m.choice=="caravan":
 				m.pack = Exchange.packs(e,true)
 			next(m,"back")
 		return
-	if m.elapsed % round_ticks(m) != 0:
+	if m.elapsed % ROUND_TICKS != 0:
 		return
 	m.rounds.append(round_won(s,m,e,m.rounds.size()))
-	if m.choice=="battle" and m.rounds.back():Annals.count(s,"beaten")
 	if score(m) >= 3 or m.rounds.size()-score(m) >= 3:
 		m.result = result(m)
 		next(m,"back")
@@ -404,9 +441,8 @@ static func report(m: Dictionary, e: Dictionary, town) -> String:
 		"caravan": return "%s traded with you: %s."%[name,Book.label(Exchange.deal(e).bring).to_lower()]
 		"medal": return "Games at %s won by 3 to %d. A medal for each of the team." % [name,m.rounds.size()-3]
 		"rematch": return "Games at %s lost by %d to 3." % [name,score(m)]
-		"defeat": return "The attack on %s failed, %d to 3." % [name,score(m)]
 		"offer": return "%s has joined you and sends a soldier." % name
-		"battle": return "%s is yours, won by 3 to %d." % [name,m.rounds.size()-3]
+		"battle": return "%s is yours."%name+(" %s fell."%Book.numbered(m.fallen,"soldier") if m.fallen else " Nobody fell.")
 	return "%s has come home." % Atlas.RELICS[e.id]
 
 static func arrive(town, m: Dictionary, e: Dictionary) -> void:
@@ -418,7 +454,7 @@ static func arrive(town, m: Dictionary, e: Dictionary) -> void:
 	s.mission = {}
 	for id in m.crew:s.guards[id].arrived=s.tick
 	town.Counterattack.homecoming(town,m)
-	var news := {"offer":"treaty","battle":"victory","defeat":"defeat","caravan":"exchange","medal":"medal","rematch":"rematch"}
+	var news := {"offer":"treaty","battle":"victory","caravan":"exchange","medal":"medal","rematch":"rematch"}
 	town.notice("Council",m.cell,label,news.get(m.result,"recovered"))
 	if m.choice=="games":
 		e.games = e.get("games",0)+1
@@ -443,11 +479,8 @@ static func arrive(town, m: Dictionary, e: Dictionary) -> void:
 	if m.choice == "offer":
 		var road:Array=town.route(m.post,depot)
 		if not road:road=town.Residents.Withdrawal.route(town,m.post,depot)
-		Watch.recruit(s,depot,road,e.id-Atlas.CULTURE)
-		if road and not town.connected(m.post):s.guards.back().footpath=true
-	for id in m.crew:
-		var g: Dictionary = s.guards[id]
-		g.wins += 1
+		var ally:=Watch.recruit(s,depot,road,e.id-Atlas.CULTURE)
+		if road and not town.connected(m.post):ally.footpath=true
 	for good in Atlas.REWARDS[e.id]:
 		stock[good] = stock.get(good,0)+Atlas.REWARDS[e.id][good]
 	if Atlas.joined(s) == 3 and not s.has("united_tick"):
@@ -480,7 +513,8 @@ static func advance(town) -> void:
 			if m.elapsed >= duration(m):
 				next(m,"meet")
 		"meet":
-			visit(s,m,e)
+			if m.choice=="battle":storm(town,m,e)
+			else:visit(s,m,e)
 		"back":
 			if m.elapsed >= duration(m):
 				if m.has("scout"):
@@ -495,7 +529,7 @@ static func advance(town) -> void:
 			if not s.people[m.scout].has("return_hall"):arrive(town,m,e)
 
 static func valid_columns(s:Dictionary,m:Dictionary) -> bool:
-	if not m.get("columns") is Dictionary or m.choice!="battle" or not m.get("paired",false):return false
+	if not m.get("columns") is Dictionary or m.choice!="battle":return false
 	var members:=groups(s,m.crew)
 	if members.size()<2 or m.columns.size()!=members.size() or m.post!=members.keys().front():return false
 	for post in members:
@@ -504,7 +538,7 @@ static func valid_columns(s:Dictionary,m:Dictionary) -> bool:
 		var path=m.columns.get(post)
 		if not path is Dictionary or path.get("post")!=post or path.get("crew")!=members[post]:return false
 		if not path.get("route") is Array or path.route.size()<2 or path.route.size()>MAX_WALK+1:return false
-		if path.route.front()!=post or path.route.back()!=m.cell or not path.has("grades"):return false
+		if path.route.front()!=post or not arrives(m,path.route) or not path.has("grades"):return false
 		if m.stage=="packing" and members[post].size()>force_size(s,post,m.cell):return false
 		if not passage(s,path) or not Waytimes.valid(s,path,path.route):return false
 		if post==m.post and (path.route!=m.get("route") or path.grades!=m.get("grades")):return false
@@ -526,7 +560,7 @@ static func valid(s: Dictionary) -> bool:
 		if medals>victories:
 			return false
 		issued+=medals
-	if issued<victories or issued>victories*(Book.GARRISONS.citadel.capacity-1):
+	if issued>victories*(Book.GARRISONS.citadel.capacity-1):
 		return false
 	if s.has("report"):
 		if not s.report is Dictionary or not s.landmarks.has(s.report.get("cell")) or not s.report.get("label") is String:
@@ -555,7 +589,10 @@ static func valid(s: Dictionary) -> bool:
 	if m.has("scout")!=(m.choice=="search" and not m.has("former_scout") and not m.has("porter")):return false
 	if m.has("hall")!=(m.stage=="delivery"):return false
 	if m.stage=="delivery" and (not m.has("scout") or not m.hall is int or not G.hall(s,m.hall)):return false
-	if m.has("paired") and (m.choice!="battle" or not m.paired is bool or not m.paired):return false
+	var fighting:bool=m.choice=="battle" and m.stage=="meet"
+	if m.has("fight")!=m.has("hosts") or m.has("fight") and not fighting:return false
+	if m.has("yard")!=(m.choice=="battle") or m.has("yard") and (not m.yard is int or not s.land.has(m.yard) or G.hops(m.yard,m.cell)>4):return false
+	if m.has("fallen")!=(m.has("fight") or m.choice=="battle" and m.stage=="back") or not m.get("fallen",0) is int or m.get("fallen",0)<0:return false
 	if m.choice=="caravan" and m.stage!="packing":
 		if not m.get("pack") is Dictionary or m.pack!=Exchange.packs(e,m.stage=="back"):
 			return false
@@ -574,17 +611,25 @@ static func valid(s: Dictionary) -> bool:
 	if m.has("rally"):
 		if m.choice not in MATCHES or m.stage!="out" or m.elapsed!=0:return false
 		if not m.rally is int or m.rally<0 or m.rally>=assembly_ticks(s,m) or m.rally>s.tick:return false
-	if not m.get("route") is Array or m.route.size()<2 or m.route.front()!=m.post or m.route.back()!=m.cell:
+	if not m.get("route") is Array or m.route.size()<2 or m.route.front()!=m.post or not arrives(m,m.route):
 		return false
 	if not passage(s,m) or not Waytimes.valid(s,m,m.route):return false
 	if m.stage in ["out","back"] and m.elapsed >= duration(m):
 		return false
 	if not m.get("rounds") is Array or m.rounds.size()>5 or m.rounds.any(func(r): return not r is bool):
 		return false
-	if m.choice not in MATCHES or m.stage in ["packing","out"]:
+	if m.has("fight"):
+		if not m.hosts is Array or not m.hosts:return false
+		for i in m.hosts.size():
+			var host=m.hosts[i]
+			if not host is Dictionary or host.get("id")!=i or host.get("rank")!=0 or not host.get("wins") is int or host.wins<0 or not Clash.sound(s,host):return false
+			if host.has("dead") and not is_same(host.dead,true):return false
+		var up:Array=m.hosts.filter(func(g):return not g.has("dead")).map(func(g):return g.id)
+		if up.size()!=hosts(s,m.cell) or not Skirmish.valid(m.fight,{"guards":s.guards,"crew":m.crew},{"guards":m.hosts,"crew":up},PAIRS,s.tick):return false
+	if m.choice!="games" or m.stage in ["packing","out"]:
 		if not m.rounds.is_empty():
 			return false
-	elif m.stage == "meet" and (m.rounds.size() != floori(float(m.elapsed)/round_ticks(m)) or maxi(score(m),m.rounds.count(false)) >= 3):
+	elif m.stage == "meet" and (m.rounds.size() != floori(float(m.elapsed)/ROUND_TICKS) or maxi(score(m),m.rounds.count(false)) >= 3):
 		return false
 	elif m.stage == "back" and maxi(score(m),m.rounds.count(false)) != 3:
 		return false

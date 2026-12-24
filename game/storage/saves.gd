@@ -16,10 +16,11 @@ const Rowboats=preload("../core/rowboats.gd")
 const Doorstep=preload("../core/doorstep.gd")
 const Catapult=preload("../core/catapult.gd")
 const Counterattack=preload("../core/counterattack.gd")
+const Downfall=preload("../core/downfall.gd")
 const Garrison = preload("../core/garrison.gd")
 const Transport = preload("transport.gd")
 const Settlement = preload("settlement.gd")
-const VERSION := 25
+const VERSION := 26
 const MAX_BYTES := 16777216
 const SLOTS := ["auto", "one", "two", "three", "previous"]
 const LABELS := ["Autosave", "Slot 1", "Slot 2", "Slot 3", "Previous island"]
@@ -66,7 +67,7 @@ func island(s: Dictionary) -> bool:
 		return false
 	if not Landmarks.valid(s) or not Allies.valid(s) or not Expedition.valid(s) or not Village.Forester.valid(s):
 		return false
-	if not Rowboats.valid(s) or not Village.Fire.valid(s) or not Catapult.valid(s) or not Counterattack.valid(s):return false
+	if not Rowboats.valid(s) or not Village.Fire.valid(s) or not Downfall.valid(s) or not Catapult.valid(s) or not Counterattack.valid(s):return false
 	if not Village.Granite.valid(s) or not Village.Surplus.valid(s) or not Lanterns.valid(s):
 		return false
 	if not Fields.valid(s) or not Fishery.valid(s):

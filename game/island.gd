@@ -312,7 +312,13 @@ func begin_chapter(port: int, people: int) -> bool:
 # saved time is permanent. Resuming the island never repeats this scene.
 func step() -> bool:
 	var fighting:bool=sim.s.get("siege",{}).get("stage")=="duel"
+	var war:bool=sim.rivals.size()>0 and not sim.s.has("lost")
 	sim.advance()
+	if war and sim.winner():
+		drop_tools()
+		hud.open("ask/fallen" if sim.s.has("lost") else "ask/alone")
+		accumulator=0.0
+		return true
 	if fighting and sim.s.siege.stage=="ruins":
 		drop_tools()
 		hud.open("rival")
@@ -383,7 +389,7 @@ func _process(delta: float) -> void:
 	world.life.focus = watched
 	world.life.yard = -1 if close_up or hidden_ui else hud.building()
 	world.life.tracking = following
-	shown().revealed=reveal
+	shown().revealed=reveal or sim.s.has("lost")
 	world.render(shown(), center, magnification, size, accumulator / Sim.STEP)
 	sound.mix_frame(delta,world.weather.pouring(shown()),halted,world.weather.night)
 	if not sound.silent and not halted and speed>0:
@@ -583,6 +589,12 @@ func pick(point: Vector2) -> int:
 			if absf(diff.x)<40 and diff.y <= 18 and diff.y >= -52:
 				best = n
 				depth = Lens.pos(n).y
+	for rival in town.rivals:
+		for cell in rival.s.sites:
+			var p := pos - Lens.ground(town.s,cell)
+			if Lens.pos(cell).y>depth and absf(p.x)<34. and p.y<=12. and p.y>=-52. and town.charted(cell):
+				best = cell
+				depth = Lens.pos(cell).y
 	for cell in town.s.sites:
 		var base := Lens.pos(cell)
 		var p := pos - Lens.ground(town.s,cell)
@@ -680,6 +692,12 @@ func travel(word:String,arg:String) -> void:
 			else:set_speed(last_speed)
 		"recover":
 			if sim.s.get("siege",{}).get("stage")=="ruins" and Sim.Siege.won(sim.s):Sim.Siege.send(sim)
+		"giveup":
+			hud.close_sort("ask")
+			hud.close_sort("options")
+			drop_tools()
+			var why:=sim.surrender()
+			if why:tell(why)
 		"nextchapter":
 			if sim.s.get("campaign",{}).get("done",0)<=0:return
 			var port:int=sim.s.campaign.port
@@ -745,6 +763,9 @@ func world_click(cell: int) -> void:
 	elif s.sites.has(cell):
 		hud.open("house/%d"%cell,near)
 	elif watching:pass
+	elif Sim.Invasion.target(town.rivals,cell):
+		if town.sees(cell) and Sim.Invasion.valid_target(Sim.Invasion.target(town.rivals,cell),cell):hud.open("attack/%d"%cell,near)
+		else:tell("Only a Hall or a manned garrison in sight can be attacked")
 	elif s.get("burns",{}).has(cell):
 		tell(Sim.Fire.status(s,cell))
 	elif Gateway.Gate.covers(s,cell) and Gateway.Gate.found(s):
@@ -860,7 +881,7 @@ func playtest_key(event:InputEventKey) -> bool:
 		return false
 	if winter and code==KEY_F7:
 		reveal=not reveal
-		shown().revealed=reveal
+		shown().revealed=reveal or sim.s.has("lost")
 		tell("Fog lifted" if reveal else "Fog restored")
 		return true
 	var now:=Time.get_ticks_msec()

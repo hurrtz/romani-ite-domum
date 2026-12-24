@@ -18,17 +18,20 @@ static func play(origin: int) -> RefCounted:
 	saw.priority = true
 	var stage := 0
 	var last := -1
-	var victories:={}
+	var sent:=0
+	# By stage: those who came out of the village to fight.
+	var foes:={}
 	var disk := Disk.new()
 	for i in 63000:
 		sim.advance()
 		if i%10 != 0:
 			continue
 		Plan.expand(sim)
+		if sim.s.mission.has("hosts"):foes[stage]=sim.s.mission.hosts.size()
 		if sim.of_kind("armourer")>=0:saw.priority=false
 		if sim.s.mission.is_empty() and stage < Plan.JOURNEYS.size() and Plan.order(sim,stage):
 			if sim.s.mission.choice=="battle":
-				for id in sim.s.mission.crew:victories[id]=victories.get(id,0)+1
+				sent+=sim.s.mission.crew.size()
 			stage += 1
 			print("Journey %d begins after %.1f s with %d guards" % [stage,sim.s.tick*sim.STEP,sim.s.guards.size()])
 		if sim.s.has("report") and sim.s.report.tick != last:
@@ -46,9 +49,8 @@ static func play(origin: int) -> RefCounted:
 		print(sim.total_stock())
 	assert(sim.s.has("united_tick") and sim.s.ribbon)
 	assert(sim.relics.size()==6 and stage==6)
-	# The same veteran can now march from a nearby post twice.
-	assert(victories.values().reduce(func(a,b):return a+b,0)==7)
-	for id in sim.s.guards.size():assert(sim.s.guards[id].wins==victories.get(id,0))
+	# Everybody who came out was beaten, and perhaps a raider at our gate.
+	assert(sent==7 and foes.size()==2 and sim.s.annals.beaten>=foes.values().reduce(func(a,b):return a+b),"%d sent, %s against us, %d beaten"%[sent,foes,sim.s.annals.beaten])
 	assert(sim.s.sites[Plan.site(sim,Plan.CAMP)].output >= 11 and sim.s.guards.size()>=16)
 	# The home community and the three neighbours on this island.
 	for culture in range(5):

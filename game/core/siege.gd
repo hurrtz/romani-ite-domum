@@ -7,10 +7,9 @@ const CROSSING:=100
 const DELAY:=50
 const LIMIT:=6
 
+# The champions of both Halls. They fight one pair at a time.
 static func plan(town) -> Dictionary:
-	var a:=Party.volunteers(town.s,G.HOME).slice(0,LIMIT)
-	var b:=Party.volunteers(town.rival.s,G.HOME).slice(0,LIMIT)
-	return {"ours":a,"theirs":b,"attack":Party.strength(town.s,a),"defence":Party.strength(town.rival.s,b)}
+	return {"ours":Party.volunteers(town.s,G.HOME).slice(0,LIMIT),"theirs":Party.volunteers(town.rival.s,G.HOME).slice(0,LIMIT)}
 
 static func reason(town) -> String:
 	if not town.rival or town.s.has("siege") or town.winner():return "The race is already decided"
@@ -24,55 +23,41 @@ static func challenge(town) -> String:
 	var error:=reason(town)
 	if error:return error
 	var m:=plan(town)
-	m.merge({"stage":"duel","started":town.s.tick,"elapsed":0,"rounds":[]})
+	m.merge({"stage":"duel","started":town.s.tick,"elapsed":0,"fight":Party.Skirmish.fresh()})
 	town.s.sites[G.HOME].stock.bread-=1
 	town.s.siege=m
 	return ""
 
-static func roll(s:Dictionary,index:int) -> bool:
-	var m:Dictionary=s.siege
-	var rng:=RandomNumberGenerator.new()
-	rng.seed=s.seed*7187+m.started*2131+index
-	return m.attack+rng.randi_range(-2,2)>=m.defence+rng.randi_range(-2,2)
-
 static func won(s:Dictionary) -> bool:
-	return s.siege.rounds.count(true)==3
+	return s.siege.get("won",false)
 
 static func fallen(s:Dictionary) -> bool:
 	return s.sites[G.HOME].get("ruined",false)
 
-# Cancel uncollected reservations only. Nothing in a carrier's hands
-# or already waiting on a flag was in the Hall when it fell.
+# Nothing in a carrier's hands or already waiting on a flag was in the Hall
+# when it fell. The rest of the stores lies in the ruins, and the town burns.
 static func fall(loser) -> void:
-	var s:Dictionary=loser.s
-	for id in s.freight.keys():
-		var q:Dictionary=s.freight[id]
-		if q.from!=G.HOME or q.aboard:continue
-		if q.runner>=0:
-			var lane:Dictionary=s.carriers[q.runner]
-			Posts.turn_back(s,lane)
-			Posts.PackTrains.hitch(s,lane)
-		s.freight.erase(id)
-	s.sites[G.HOME].ruined=true
+	preload("downfall.gd").burn(loser,loser)
 	loser.relics=Party.Atlas.discover(loser)
 
+static func sides(town) -> Array:
+	var m:Dictionary=town.s.siege
+	return [Party.Skirmish.side(town,m.ours),Party.Skirmish.side(town.rival,m.theirs)]
+
+# Time stands still in both towns while they fight.
 static func fight(town) -> void:
 	var m:Dictionary=town.s.siege
 	m.elapsed+=1
-	if m.elapsed<Party.Duel.TICKS:return
+	var both:=sides(town)
+	var state:=Party.Skirmish.step(null,G.HOME,m.fight,both[0],both[1],1,m.started+m.elapsed)
+	if not state:return
+	Party.Skirmish.over(m.fight,both,m.started+m.elapsed)
+	m.erase("fight")
 	m.elapsed=0
-	m.rounds.append(roll(town.s,m.rounds.size()))
-	Party.Annals.count(town.s if m.rounds.back() else town.rival.s,"beaten")
-	if m.rounds.count(m.rounds.back())<3:return
 	m.stage="ruins"
-	var ours:=won(town.s)
-	var winner=town if ours else town.rival
-	var loser=town.rival if ours else town
-	for id in (m.ours if ours else m.theirs):
-		var g:Dictionary=winner.s.guards[id]
-		g.wins+=1
-	fall(loser)
-	town.notice("Watch",G.HOME,"Gullhaven’s Hall has fallen." if ours else "Your Hall has fallen.","won" if ours else "lost")
+	m.won=state<0
+	fall(town.rival if m.won else town)
+	town.notice("Watch",G.HOME,"Gullhaven’s Hall has fallen, and the town burns." if m.won else "Your Hall has fallen, and the town burns.","won" if m.won else "lost")
 
 static func relics(s:Dictionary) -> Array:
 	var result:=[]

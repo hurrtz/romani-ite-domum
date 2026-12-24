@@ -83,11 +83,16 @@ static func leisure(sim,cell:int,b:Dictionary,alpha:float) -> float:
 static func crossing(t: float) -> float:
 	return smoothstep(0,.27,t)-smoothstep(.58,1.02,t)
 
+# The armies of a town in the field.
+static func marches(s: Dictionary) -> Array:
+	return s.get("marches",[])
+
 # A moving guard uses the first and last edges. A party can be several
 # files long, so leave more room before closing the gate behind them.
 static func sentries(s: Dictionary, cell: int, alpha: float) -> float:
 	var level := 0.0
 	for g in s.guards:
+		if g.has("dead"):continue
 		if g.station==cell and g.has("arrived"):
 			var age:float=s.tick-g.arrived+alpha
 			level=maxf(level,smoothstep(1.7,3.,age)-smoothstep(4.,6.,age))
@@ -97,9 +102,11 @@ static func sentries(s: Dictionary, cell: int, alpha: float) -> float:
 		if g.path.back()==cell:
 			d=g.path.size()-1-d
 		level=maxf(level,smoothstep(0,.16,d)-smoothstep(.59,.96,d))
-	var mission: Dictionary=s.march if s.get("march",{}).get("columns",{}).has(cell) else s.mission
-	if Party.Watch.committed(s,cell) and mission.stage in ["out","back"] and not mission.has("rally"):
-		var d:=Party.distance(Party.column(mission,cell),alpha)
+	var parties:Array=marches(s).filter(func(m):return m.columns.has(cell))
+	if Party.Watch.origins(s.mission).has(cell):parties.append(s.mission)
+	for party in parties:
+		if party.stage not in ["out","back"] or party.has("rally"):continue
+		var d:=Party.distance(Party.column(party,cell),alpha)
 		level=maxf(level,smoothstep(0,.14,d)-smoothstep(.95,1.58,d))
 	return level
 

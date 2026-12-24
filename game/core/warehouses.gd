@@ -145,7 +145,7 @@ static func advance(town) -> void:
 # People and animals of this kind who are at home here.
 static func at_home(s:Dictionary,cell:int,key:String) -> Array:
 	if key==DONKEY:return s.mules.filter(func(p):return p.home==cell and p.phase=="idle")
-	if key==SOLDIER:return s.guards.filter(func(g):return g.station==cell and g.path.is_empty() and not g.has("sea"))
+	if key==SOLDIER:return s.guards.filter(func(g):return g.station==cell and g.path.is_empty() and not g.has("sea") and not g.has("away"))
 	if not key.begins_with(JOB):return []
 	var trade:=key.trim_prefix(JOB)
 	var found:=[]

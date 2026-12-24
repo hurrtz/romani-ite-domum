@@ -17,7 +17,7 @@ func _init() -> void:
 	diplomacy()
 	selection()
 	battles()
-	support()
+	relief(1)
 	print("PASS cache, supply recall, prestige, diplomacy, losses, victory and mid-round resumption")
 	quit()
 
@@ -204,67 +204,62 @@ func diplomacy() -> void:
 	assert(town.total_stock().honey == 0 and town.total_stock().coin == 6)
 	assert(Party.begin(town,cell,post,"battle",1) != "")
 
-func support() -> void:
-	prepare(5)
-	quiet()
-	var s:Dictionary=town.s
-	var bow:Dictionary=s.guards[3]
-	bow.arm="longbow"
-	town.Residents.watch(s,bow,bow.resident)
-	assert(Party.muster(s,post)==[0,3,1,2])
-	assert(Party.strength(s,[3])==4 and Party.strength(s,[1,3])==9)
-	assert(Party.strength(s,[1,3],false)==8)
-	assert(Party.strength(s,[1,2,3])==13)
-	assert(Party.pairs(Party.ranks(s,[1,2,3]))==1)
-	bow.station=G.HOME
-	assert(Party.begin(town,cell,post,"battle",2,[1,3])!="")
-	assert(Party.strength(s,[1,3])==8)
-	bow.station=post
-	for i in 3:
-		var e:={"defence":Atlas.DEFENCE[i]}
-		assert(Party.opponent(e,"battle")==e.defence+i)
-		assert(Party.opponent(e,"games")==e.defence)
-		assert(Party.opponent(e,"battle",false)==e.defence)
-	assert(Party.begin(town,cell,post,"battle",3,[3,0,2])=="")
-	assert(s.mission.paired and Party.supplies(s)=={"ration":3})
-	assert(Party.ranks(s,s.mission.crew)==[[1,2],[0]])
-	s.sites[G.HOME].stock.ration=3
-	complete()
-	assert(town.s.report.result=="battle")
-	for g in town.s.guards:
-		assert(g.station==post and g.rank==0 and g.wins==(0 if g.id==1 else 1))
-	assert(town.s.guards[3].arm=="longbow")
-
+# The village at the first tier has one soldier, at the second two and at the
+# third four, all of them privates.
 func battles() -> void:
-	prepare(6)
-	quiet()
-	town.s.sites[G.HOME].stock.ration = 3
-	assert(Party.begin(town,cell,post,"battle",5) != "")
-	assert(Party.begin(town,cell,post,"battle",1) == "")
-	complete()
-	assert(town.s.report.result == "defeat" and town.total_stock().ration == 2)
-	assert(town.s.landmarks[cell].attempts == 1 and not town.relics.has(6))
-	assert(town.s.guards.all(func(g): return g.rank == 0))
-	assert(Party.begin(town,cell,post,"offer") == "")
-	assert(Party.cancel(town) == "")
 	prepare(4)
 	quiet()
-	town.s.sites[G.HOME].stock.ration = 3
-	assert(Party.begin(town,cell,post,"battle",3) == "")
+	var s:Dictionary=town.s
+	assert(range(3).map(func(i):return Party.soldiers({"defence":Atlas.DEFENCE[i]}))==[1,2,4])
+	assert(Party.chance(s,[1,2,3],cell)>.95 and Party.chance(s,[],cell)==0.)
+	assert(Party.begin(town,cell,post,"battle",5)!="")
+	assert(Party.begin(town,cell,post,"battle",3)=="")
+	assert(s.mission.yard==s.mission.route[-1] and G.hops(s.mission.yard,cell)<=2 and Party.supplies(s)=={"ration":3})
+	s.sites[G.HOME].stock.ration=3
 	complete()
-	assert(town.s.report.result == "battle" and town.total_stock().ration == 0)
-	var veterans: Array = town.s.guards.filter(func(g): return g.rank == 0 and g.wins == 1)
-	assert(veterans.size() == 3 and Watch.valid(town.s))
-	assert(Party.strength(town.s,Party.volunteers(town.s,post)) == 12)
-	assert(town.s.guards[3].wins == 0)
-	assert(town.rate("tanner") == 1.25)
-	relief(veterans.front().id)
+	var report:Dictionary=town.s.report
+	assert(report.result=="battle" and town.total_stock().ration==0)
+	var left:int=Watch.living(town.s).size()
+	assert(("Nobody fell" in report.label)==(left==4) and town.s.graves.size()==5-left)
+	assert(town.s.landmarks[cell].losses==1 and Watch.valid(town.s))
+	assert(town.s.guards.any(func(g):return g.wins==1) and town.s.guards.all(func(g):return g.rank==0))
+	assert(town.rate("tanner")==1.25)
+	siege()
+
+# One recruit against four. Whoever is beaten is dead, and what the village
+# has lost it does not get back.
+func siege() -> void:
+	prepare(6)
+	quiet()
+	var s:Dictionary=town.s
+	# The village is far away: let it be a strong one of two soldiers.
+	s.landmarks[cell].defence=8
+	s.sites[G.HOME].stock.ration=3
+	var sent:=1
+	assert(Party.begin(town,cell,post,"battle",1)=="")
+	var stages:={}
+	for i in 1400:
+		town.advance()
+		if not town.s.mission:break
+		var m:Dictionary=town.s.mission
+		if stages.has(m.stage) and i%40:continue
+		stages[m.stage]=true
+		var twin=copied()
+		if m.has("fight"):
+			var data:Dictionary=twin.s.duplicate(true)
+			data.mission.hosts.pop_back()
+			assert(not Party.valid(data))
+	var e:Dictionary=town.s.landmarks[cell]
+	var dead:int=4-Watch.living(town.s).size()
+	assert(town.s.graves.size()==dead+e.get("losses",0))
+	if dead==sent:
+		assert(town.s.report.result=="defeat" and e.attempts==1 and not stages.has("back") and not town.relics.has(6))
+		assert(Party.begin(town,cell,post,"offer")=="" and Party.cancel(town)=="")
+	else:assert(town.s.report.result=="battle" and e.losses==2)
+	var recruit:=Watch.recruit(town.s,G.HOME)
+	assert(town.s.guards.size()==4+int(dead==0) and is_same(town.s.guards[recruit.id],recruit))
 
 func selection() -> void:
-	assert(Party.estimate(4,9)==0.0 and Party.estimate(8,4)==1.0)
-	assert(is_equal_approx(Party.estimate(4,4),.68256))
-	for delta in range(-4,5):
-		assert(Party.estimate(9+delta,9)>Party.estimate(8+delta,9))
 	prepare(4)
 	quiet()
 	assert(Party.muster(town.s,post)==[0,1,2,3])
@@ -287,11 +282,13 @@ func selection() -> void:
 	complete()
 	assert(town.s.report.result=="battle" and town.total_stock().ration==0)
 	# A victory is remembered but earns no rank, as in Settlers II.
-	assert(Party.muster(town.s,post)==[0,1,2,3])
 	for g in town.s.guards:
-		assert(g.rank==0 and g.wins==(1 if g.id in [1,3] else 0))
+		assert(g.rank==0 and (g.wins==0 or g.id in [1,3]) and (g.id in [1,3] or not g.has("dead")))
 
 func relief(id: int) -> void:
+	prepare(4)
+	quiet()
+	town.s.guards[id].wins=1
 	# Military sites stand four edges apart: take the legal post plot
 	# nearest the Hall.
 	var second := -1
@@ -307,14 +304,13 @@ func relief(id: int) -> void:
 	for i in 1900:
 		town.advance()
 		if Watch.roster(town.s,second).size()==2: break
-	assert(Watch.roster(town.s,second).size() == 2)
+	assert(Watch.roster(town.s,second).size() == 2 and Watch.set_staff(town,second,2) == "")
 	assert(Watch.relieve(town,post,id,-1) != "")
 	assert(Watch.relieve(town,post,id,4) != "")
 	Watch.recruit(town.s,G.HOME,[],3)
 	swap(post,id,6)
 	assert(town.s.guards[id].station==G.HOME)
 	swap(second,4,id)
-	# The coins of the victory have raised some of them meanwhile.
 	for g in town.s.guards:g.rank=0
 	assert(Party.strength(town.s,Party.volunteers(town.s,second))==4)
 	assert(town.s.guards[id].station==second and town.s.guards[id].wins==1)

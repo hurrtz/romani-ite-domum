@@ -59,7 +59,13 @@ var linked: Dictionary
 var territory: Dictionary
 var excluded:={}
 var enemies:={}
+# Enemy military buildings on the same island, for the catapults.
+var forts:={}
 var rivals:=[]
+# What the towns of one island know of each other (frontier.gd).
+var garrisoned:=[]
+var taken:={}
+var counted:=-1
 # Owned points beside land outside the claim carry the border stones.
 # As in Settlers II they take no flag, road or building.
 var border: Dictionary
@@ -302,11 +308,13 @@ func refresh_land() -> void:
 # The first soldier inside claims the land, with or without a road to the
 # building (RttR buildings/nobMilitary.cpp:863). Use the same rule for map
 # coverage and for flying the roof standard.
+# Once soldiers have moved in, a building holds its land until it is captured
+# or pulled down, even while nobody is left inside.
 func on_watch(cell:int,change_cell:=-1,staff:=0) -> int:
 	var b:Dictionary=s.sites[cell]
 	if b.has("captor") or not b.has("beds") or not b.ready or b.closing:
 		return 0
-	return staff if cell==change_cell else Garrison.roster(s,cell).size()
+	return staff if cell==change_cell else maxi(int(b.has("secured")),Garrison.roster(s,cell).size())
 
 # Claims count edges as in RttR, so each one is a hexagon (G.within).
 func hall_reach(hall:int) -> int:
@@ -493,7 +501,8 @@ func field_trips() -> Dictionary:
 		if p.has("detour") or p.has("footpath"):trips[-G.COUNT*3-trips.size()]=p.path
 	for flag in s.get("patrols",{}):trips[-G.COUNT-flag]=s.patrols[flag].trail
 	for path in Garrison.origins(s.mission).values():trips[path.post]=path.route
-	for path in s.get("march",{}).get("columns",{}).values():trips[path.post]=path.route
+	for m in s.get("marches",[]):
+		for path in m.columns.values():trips[-G.COUNT*4-trips.size()]=path.route
 	if s.has("raid"):trips[-G.COUNT*2]=s.raid.route
 	return trips
 
@@ -621,8 +630,7 @@ func found_hall(cell:int) -> String:
 	s.roads[plan.flag]=true
 	s.markers[plan.flag]=true
 	for i in Garrison.START_GUARDS:
-		Garrison.recruit(s,cell)
-		Residents.watch(s,s.guards.back(),s.sites[cell].family[i])
+		Residents.watch(s,Garrison.recruit(s,cell),s.sites[cell].family[i])
 	Options.fund(s,cell,s.mode=="shore")
 	reindex()
 	return ""

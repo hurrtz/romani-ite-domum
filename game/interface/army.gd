@@ -23,7 +23,7 @@ func draw(on) -> void:
 	# How many hold each rank, from the recruit upwards.
 	for rank in Watch.TOP+1:
 		var spot:=area(rank*60.+2,y,56,44)
-		var count:int=sim.s.guards.filter(func(g):return g.rank==rank).size()
+		var count:int=sim.s.guards.filter(func(g):return g.rank==rank and not g.has("dead")).size()
 		on.field(spot)
 		on.write(str(count),spot.position.x,spot.position.y+20,17,on.INK if count else on.DIM,on.heavy,on.C,56)
 		for n in rank:on.draw_rect(Rect2(spot.position+Vector2(28-rank*3.5+n*7,30),Vector2(5,5)),on.RED)

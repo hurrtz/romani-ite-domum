@@ -19,12 +19,8 @@ func _init() -> void:
 			assert(Duel.beat(fight,0).x==-1 and Duel.beat(fight,Duel.OPENING)==Vector2(0,0))
 			assert(Duel.beat(fight,Duel.OPENING+Duel.BLOW*1.5)==Vector2(1,Duel.BLOW*.5))
 			assert(Duel.beat(fight,Duel.TICKS-1).x==count)
+			assert(Duel.deadly(fight)==Array(Duel.contacts(fight)).back())
 			for tick in Duel.contacts(fight):assert(tick<Duel.TICKS-Duel.CLOSE and Duel.beat(fight,tick).y==Duel.CONTACT)
 	for answer in ["block","parry","dodge","hit"]:assert(answers[answer]>200)
-	# The beaten one goes to the back, everybody else moves up.
-	var line := [0,2,4,1]
-	assert(line.map(func(n):return Duel.place(line,n,0))==[0,1,2,3])
-	assert(line.map(func(n):return Duel.place(line,n,1))==[3,0,1,2])
-	assert(line.map(func(n):return Duel.place(line,n,2))==[2,3,0,1])
-	print("PASS duels by turns that end as the round is decided, and a line that moves up")
+	print("PASS duels by turns that end as decided, with the deadly blow last")
 	quit()

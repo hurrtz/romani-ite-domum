@@ -44,27 +44,24 @@ static func valid(towns:Array) -> bool:
 	if not s.has("siege"):return intact(s) and intact(b) and s.tick==b.tick
 	var m=s.siege
 	if not m is Dictionary or m.get("stage") not in ["duel","ruins","voyage","claimed"]:return false
-	if not m.get("started") is int or m.started<0 or m.started!=mini(s.tick,b.tick):return false
-	if not m.get("elapsed") is int or m.elapsed<0 or m.elapsed>=Siege.Party.Duel.TICKS:return false
-	if not m.get("rounds") is Array or m.rounds.size()>5:return false
+	if not m.get("started") is int or m.started<0 or m.started>s.tick:return false
+	if s.tick!=b.tick or not m.get("elapsed") is int or m.elapsed<0:return false
 	for key in ["ours","theirs"]:
 		var ids=m.get(key)
-		var power=m.get("attack" if key=="ours" else "defence")
-		if not ids is Array or not ids or ids.size()>Siege.LIMIT or not power is int:return false
+		var side:Dictionary=s if key=="ours" else b
+		if not ids is Array or ids.size()>Siege.LIMIT:return false
 		for id in ids:
 			if not id is int or id<0 or ids.count(id)!=1:return false
-		if m.stage=="duel":
-			var side:Dictionary=s if key=="ours" else b
-			if ids!=Siege.Party.volunteers(side,G.HOME).slice(0,Siege.LIMIT) or power!=Siege.Party.strength(side,ids):return false
-	var finished:=false
-	for i in m.rounds.size():
-		if finished or not is_same(m.rounds[i],Siege.roll(s,i)):return false
-		finished=m.rounds.slice(0,i+1).count(m.rounds[i])==3
-	if m.stage=="duel":return not finished and s.tick==b.tick and intact(s) and intact(b)
-	if not finished or m.elapsed:return false
-	var winner:Dictionary=s if Siege.won(s) else b
-	var loser:Dictionary=b if Siege.won(s) else s
-	if loser.tick!=m.started or loser.has("spoils") or loser.has("salvage"):return false
+			if m.stage=="duel" and (id>=side.guards.size() or side.guards[id].get("station")!=G.HOME or side.guards[id].path):return false
+	if m.has("fight")!=(m.stage=="duel") or m.has("won")==(m.stage=="duel"):return false
+	if m.stage=="duel":
+		var now:int=m.started+m.elapsed
+		if s.tick!=m.started or not m.ours or not m.theirs or not intact(s) or not intact(b):return false
+		return Siege.Party.Skirmish.valid(m.fight,{"guards":s.guards,"crew":m.ours},{"guards":b.guards,"crew":m.theirs},1,now)
+	if m.elapsed or not m.won is bool or not (m.ours if m.won else m.theirs):return false
+	var winner:Dictionary=s if m.won else b
+	var loser:Dictionary=b if m.won else s
+	if loser.has("spoils") or loser.has("salvage"):return false
 	if not Siege.fallen(loser) or Siege.fallen(winner):return false
 	if winner.has("salvage")!=(m.stage=="voyage") or winner.has("spoils")!=(m.stage=="claimed"):return false
 	if m.stage=="claimed" and (not winner.spoils is Array or winner.spoils!=Siege.relics(loser)):return false

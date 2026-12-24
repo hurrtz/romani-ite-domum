@@ -120,7 +120,7 @@ static func base(s: Variant) -> bool:
 	# survive a reload only if the chart still shows the same dry land.
 	if s.has("original_coast") and (not is_same(s.original_coast,true) or not s.has("options") or s.options["size"]!=2):return false
 	if s.get("mode") not in ["battle","army"]:
-		for field in ["camps","domain","foreign","foes","march","under_attack","defeated","orders_of_battle"]:
+		for field in ["camps","domain","foreign","foes","marches","held","under_attack","defeated","orders_of_battle"]:
 			if s.has(field):return false
 		if s.get("options",{}).has("opponents"):return false
 	if not s.has("home") and s.has("options") and (s.options.has("opponents") or s.options.has("landscape") or s.has("campaign") or s.options["size"]==2):

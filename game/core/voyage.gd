@@ -4,7 +4,6 @@ const Lanterns = preload("lanterns.gd")
 const Guild = preload("guild.gd")
 const Invasion=preload("invasion.gd")
 const Army=preload("army.gd")
-var borders:=[]
 const MODES := {"battle":"Land battle", "village":"Guided village", "shore":"Bare shore", "race":"Harbour race"}
 var rival
 
@@ -68,19 +67,24 @@ func begin(world_seed: int, mode: String, culture := 0, options := Options.STAND
 func restore(state: Dictionary) -> void:
 	excluded={}
 	enemies={}
+	forts={}
 	rivals=[]
 	sea_chart=PackedByteArray()
 	s = state
 	revealed=false
 	s.mode = s.get("mode","village")
+	var land:=held(s)
 	reindex()
 	rival = null
 	if s.get("mode")=="battle":
+		keep(self,land)
 		for record in s.foes:
 			var army:=Army.new()
 			army.s=record
 			Frontier.bind(record,s)
+			land=held(record)
 			army.reindex()
+			keep(army,land)
 			rivals.append(army)
 		update_borders(true)
 	if s.mode == "race":
@@ -88,21 +92,37 @@ func restore(state: Dictionary) -> void:
 		rival.s = s.opponent
 		rival.reindex()
 
+# Between two equally near towns a point stays with the one who had it, so
+# the land of each belongs to the record.
+static func held(record:Dictionary) -> Dictionary:
+	if record.has("domain"):return record.domain
+	var land:={}
+	for n in record.get("held",[]):land[n]=true
+	record.erase("held")
+	return land
+
+static func keep(town,land:Dictionary) -> void:
+	town.territory=land
+	town.s.domain=land
+
 func update_borders(force:=false) -> void:
 	var players:=[self]+rivals
-	var versions:=players.map(func(t):return t.revision)
-	if not force and borders==versions:return
-	Frontier.reconcile(players)
-	borders=players.map(func(t):return t.revision)
+	if force or players.any(func(t):return t.counted!=t.revision):Frontier.reconcile(players)
+
+# The player gives up. Their town burns, and the others go on.
+func surrender() -> String:
+	if not rivals or s.has("lost"):return "There is nobody to give up to"
+	Downfall.fall(self,self,[self]+rivals)
+	notice("Town",G.home(s),"You have given up. The town burns.","lost")
+	return ""
 
 func advance() -> void:
-	if s.has("lost"):return
 	if s.has("siege"):
 		if s.siege.stage=="duel":
 			Siege.fight(self)
 			return
-		if Siege.won(s):super.advance()
-		else:rival.advance()
+		super.advance()
+		rival.advance()
 		Siege.recover(self)
 		return
 	var result := winner()
@@ -114,9 +134,10 @@ func advance() -> void:
 			army.think(players)
 		update_borders()
 		for army in rivals:Invasion.raid(army,players)
+		Catapult.across(players)
 		for town in players.duplicate():
 			if town in players:Invasion.tick(self,town,players)
-			if s.has("lost"):break
+		Invasion.alarm(players)
 		update_borders()
 	if s.has("campaign"):
 		Lanterns.Gate.watch(self)

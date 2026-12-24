@@ -219,6 +219,7 @@ static func crews(s: Dictionary, assigned: Dictionary,legacy:=false) -> bool:
 
 static func guards(s: Dictionary, assigned: Dictionary) -> bool:
 	for g in s.guards:
+		if g.has("dead"):continue
 		if g.get("origin",s.culture)!=s.culture:
 			if g.has("resident"): return false
 			continue

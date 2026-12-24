@@ -5,16 +5,18 @@ const Watch=Party.Watch
 const Atlas=Party.Atlas
 const G=Party.G
 const Book=Party.Book
+const Skirmish=Party.Skirmish
+const Clash=Party.Clash
 
 # A village that was attacked strikes back at a garrison within its reach.
 # As in Settlers II its soldier fights whoever is inside, one after the
 # other, and takes the building only once nobody is left (RttR
 # figures/nofAttacker.cpp). A post that was never manned is left alone.
 # One soldier at a time, a private like all of a village's defenders, and
-# this pause between two marches are our own.
+# this pause between two marches are our own. The last one stays at home.
 const LULL:=1000
-# gameData/MilitaryConsts.h:76: hits a soldier takes, by rank.
-const HEALTH:=[3,4,5,6,7]
+# From the last spot of the fight to the door.
+const ENTER:=9
 
 static func hostile(s:Dictionary,camp:int) -> bool:
 	var place:Dictionary=s.landmarks.get(camp,{})
@@ -31,6 +33,7 @@ static func distance(a:int,b:int) -> float:
 
 static func march(town,camp:int) -> bool:
 	var s:Dictionary=town.s
+	if Party.hosts(s,camp)<2:return false
 	var targets:=[]
 	for post in s.sites:
 		if target(s,post) and distance(camp,post)<=Party.REACH:
@@ -39,7 +42,7 @@ static func march(town,camp:int) -> bool:
 	for post in targets:
 		var route:=Party.route(s,post,camp)
 		if not route or route.size()>Party.MAX_WALK+1 or town.Roadworks.crosses(town.closing,route):continue
-		s.raid={"post":post,"camp":camp,"route":route,"grades":Party.Waytimes.profile(s,route),"stage":"back","elapsed":0,"health":HEALTH[0]}
+		s.raid={"post":post,"camp":camp,"route":route,"grades":Party.Waytimes.profile(s,route),"stage":"back","elapsed":0,"band":[{"id":0,"rank":0,"wins":0}]}
 		town.notice("Watch",post,"%s is marching on your %s." % [Atlas.NAMES[s.landmarks[camp].id],Book.NAMES[s.sites[post].kind].to_lower()])
 		return true
 	return false
@@ -109,63 +112,60 @@ static func advance(town) -> void:
 	if s.has("raid"):
 		var r:Dictionary=s.raid
 		r.elapsed+=1
-		if r.stage=="fight":fight(town,r)
+		if r.stage!="back":fight(town,r)
 		elif r.elapsed>=Party.travel(r,true):arrive(town,r)
 	elif s.tick%10==0 and s.tick>=s.get("lull",0):
 		for camp in s.landmarks:
 			if hostile(s,camp) and march(town,camp):break
 
-# The strongest of those inside comes out to meet them.
+# Everybody inside comes out to meet them, the strongest first.
 static func arrive(town,r:Dictionary) -> void:
 	var s:Dictionary=town.s
 	if not target(s,r.post) or not hostile(s,r.camp):
 		over(s)
 		return
-	var here:=Watch.present(s,r.post)
-	if here.is_empty():
-		over(s)
-		capture(town,r.post,r.camp)
-		return
-	here.sort_custom(func(a,b):return a.rank>b.rank if a.rank!=b.rank else a.id<b.id)
 	r.stage="fight"
 	r.elapsed=0
-	r.guard=here.front().id
+	r.fight=Skirmish.fresh()
+	for key in ["grades","lost_steps"]:r.erase(key)
 
 static func over(s:Dictionary) -> void:
 	s.erase("raid")
 	s.lull=s.tick+LULL
 
-# nodeObjs/noFighting.cpp: every other blow is even odds; a higher rank only
-# stands more hits. → what the raider has left, 0 once beaten.
-static func outcome(s:Dictionary,r:Dictionary) -> int:
-	var ours:int=HEALTH[s.guards[r.guard].rank]
-	var theirs:int=r.health
-	var rng:=RandomNumberGenerator.new()
-	rng.seed=hash([s.seed,G.seed_key(r.camp),G.seed_key(r.post),r.guard,s.guards[r.guard].get("arrived",0),r.health])
-	while ours and theirs:
-		if rng.randi()%2:ours-=1
-		else:theirs-=1
-	return theirs
-
-# The raider is the visitor: side -1, as in every other battle.
-static func duel(s:Dictionary,r:Dictionary) -> Dictionary:
-	return Party.Duel.plan(s.seed*7187+G.seed_key(r.post)*2131+r.guard*31+r.health,outcome(s,r)>0)
+static func sides(town,r:Dictionary) -> Array:
+	var guards:Array=town.s.guards
+	var here:=Watch.present(town.s,r.post).map(func(g):return g.id)
+	here.sort_custom(func(a,b):
+		var one:=Clash.health(guards[a])
+		var two:=Clash.health(guards[b])
+		return one>two if one!=two else a<b)
+	var people:int=town.s.landmarks[r.camp].id-Atlas.CULTURE
+	return [{"guards":r.band,"crew":[] if r.band[0].has("dead") else [0],"s":{"culture":people,"seed":town.s.seed}},Skirmish.side(town,here)]
 
 static func fight(town,r:Dictionary) -> void:
 	var s:Dictionary=town.s
-	if r.elapsed<Party.Duel.TICKS:return
-	var left:=outcome(s,r)
-	if not left:
-		Party.Annals.count(s,"beaten")
-		town.notice("Watch",r.post,"%s was beaten back."%Atlas.NAMES[s.landmarks[r.camp].id])
+	var both:=sides(town,r)
+	if not hostile(s,r.camp):
+		Skirmish.over(r.fight,both,s.tick)
 		over(s)
 		return
-	# Nobody dies. Whoever is beaten walks home and the next one comes out.
-	r.health=left
-	town.Warehouses.shelter(town,s.guards[r.guard],r.post)
-	r.erase("guard")
-	town.reindex()
-	arrive(town,r)
+	if r.stage=="enter":
+		if both[1].crew:r.stage="fight"
+		elif r.elapsed>=ENTER:
+			over(s)
+			capture(town,r.post,r.camp)
+		return
+	var state:=Skirmish.step(town,town.front(r.post),r.fight,both[0],both[1],1,s.tick)
+	if state<0:
+		r.stage="enter"
+		r.elapsed=0
+	elif state>0:
+		Skirmish.over(r.fight,both,s.tick)
+		var place:Dictionary=s.landmarks[r.camp]
+		place.losses=place.get("losses",0)+1
+		town.notice("Watch",r.post,"Your soldiers have beaten the attacker from %s."%Atlas.NAMES[place.id])
+		over(s)
 
 static func valid(s:Dictionary) -> bool:
 	if s.has("lull") and (not s.lull is int or s.lull<=0 or s.lull>s.tick+LULL):return false
@@ -183,12 +183,14 @@ static func valid(s:Dictionary) -> bool:
 	if not r is Dictionary or not r.get("camp") is int or not hostile(s,r.camp):return false
 	if not r.get("post") is int or not s.sites.get(r.post,{}).has("beds") or s.sites[r.post].has("captor"):return false
 	if distance(r.camp,r.post)>Party.REACH or not r.get("route") is Array or r.route.size()<2 or r.route.size()>Party.MAX_WALK+1:return false
-	if r.route.front()!=r.post or r.route.back()!=r.camp or r.get("stage") not in ["back","fight"]:return false
-	if not r.get("health") is int or r.health<1 or r.health>HEALTH[0]:return false
-	if r.stage=="fight":
-		if not r.get("guard") is int or r.guard<0 or r.guard>=s.guards.size():return false
-		var g:Dictionary=s.guards[r.guard]
-		if g.station!=r.post or g.path or g.has("replacing"):return false
-		return r.get("elapsed") is int and r.elapsed>=0 and r.elapsed<Party.Duel.TICKS
+	if r.route.front()!=r.post or r.route.back()!=r.camp or r.get("stage") not in ["back","fight","enter"]:return false
+	if not r.get("band") is Array or r.band.size()!=1 or not r.band[0] is Dictionary:return false
+	var raider:Dictionary=r.band[0]
+	if raider.get("id")!=0 or raider.get("rank")!=0 or not raider.get("wins") is int or raider.has("dead") or not Clash.sound(s,raider):return false
+	if not r.get("elapsed") is int or r.elapsed<0 or r.has("fight")!=(r.stage!="back"):return false
+	if r.stage!="back":
+		if r.stage=="enter" and r.elapsed>=ENTER:return false
+		var here:=Watch.present(s,r.post).map(func(g):return g.id)
+		return Skirmish.valid(r.fight,{"guards":r.band,"crew":[0]},{"guards":s.guards,"crew":here},1,s.tick)
 	if not r.has("grades") or not Party.Waytimes.valid(s,r,r.route) or not Party.passage(s,r):return false
-	return r.get("elapsed") is int and r.elapsed>=0 and r.elapsed<Party.travel(r,true)
+	return r.elapsed<Party.travel(r,true)

@@ -86,8 +86,9 @@ func status(cell: int) -> String:
 	var staffing := Assignments.status(b)
 	if staffing:
 		return staffing
-	if s.get("under_attack")==cell:return "Under attack"
-	if s.get("march",{}).get("columns",{}).has(cell):return Expedition.status(s.march)
+	if s.get("under_attack",{}).has(cell):return "Under attack"
+	for m in s.get("marches",[]):
+		if m.columns.has(cell):return Expedition.status(m)
 	if Garrison.committed(s,cell):
 		if s.mission.stage == "packing":
 			var cargo := missing(cell)
@@ -250,6 +251,46 @@ func raze(cell:int) -> void:
 	turn_away(cell)
 	reindex()
 	Relay.Rerouting.refresh(self)
+
+# Enemy soldiers are inside. The building and its flag change hands, and the
+# roads there end (nobMilitary.cpp:1075-1130). → what the others receive.
+# If a Hall or a harbour shares the flag, the building burns instead.
+func cede(cell:int) -> Dictionary:
+	var b:Dictionary=s.sites[cell]
+	var flag:=front(cell)
+	var shared:Array=s.sites.keys().filter(func(n):return n!=cell and front(n)==flag)
+	if shared.any(func(n):return G.hall(s,n) or s.sites[n].kind==Harbours.KIND):
+		fall(cell)
+		return {}
+	for n in shared:
+		if not s.sites[n].closing:raze(n)
+	var passed:={"kind":b.kind,"facing":b.facing,"coins":b.stock.get("coin",0),"origin":b.get("origin",s.culture)}
+	b.closing=true
+	Garrison.abandon(self,cell)
+	turn_away(cell)
+	var cuts:Dictionary=s.get("cuts",{}).duplicate()
+	cuts[flag]=true
+	closing=Roadworks.plan(self,cuts)
+	Roadworks.finish(self)
+	# Whoever stood in the door steps out to the flag.
+	for p in s.people.values()+s.mules:
+		if p.path and p.path.front()==cell and p.path.size()>2:
+			Residents.Withdrawal.shorten(p)
+			p.position=maxf(0.,p.position)
+	Residents.depart(s,b)
+	s.sites.erase(cell)
+	reindex()
+	return passed
+
+# Our soldiers have taken a building. It keeps the look of its builders.
+func occupy(cell:int,b:Dictionary) -> void:
+	put(cell,b.kind,true,false,b.facing)
+	var site:Dictionary=s.sites[cell]
+	site.secured=true
+	if b.origin!=s.culture:site.origin=b.origin
+	if b.coins:site.stock.coin=b.coins
+	s.roads[cell+b.facing]=true
+	s.markers[cell+b.facing]=true
 
 # Settlers II: what stands on land that is lost, or that has become the
 # border, is destroyed: buildings, sites, flags and the roads across it. A

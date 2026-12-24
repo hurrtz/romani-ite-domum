@@ -1,0 +1,263 @@
+extends SceneTree
+
+const Town=preload("voyage.gd")
+const Disk=preload("../storage/saves.gd")
+const G=Town.G
+const War=Town.Invasion
+const Clash=War.Clash
+const Watch=Town.Garrison
+
+func _init() -> void:
+	odds()
+	places()
+	conquest()
+	holding()
+	hall()
+	surrender()
+	stones()
+	print("PASS odds, deaths, wounds, a garrison taken and held, the fallen Hall, giving up, catapults and reloads in between")
+	quit()
+
+func save_of(town) -> Dictionary:
+	return {"version":Disk.VERSION,"state":town.s,"center":Vector2.ZERO,"zoom":1.0}
+
+func copy(town):
+	var data:Dictionary=bytes_to_var(var_to_bytes(Disk.Battle.pack(save_of(town))))
+	assert(Disk.Battle.unpack(data.state) and Disk.new().valid(data),"Invalid battle at %d"%town.s.tick)
+	var restored:=Town.new()
+	restored.restore(data.state)
+	# Loading changes nobody's land and buildings, at whatever moment. Saved
+	# once more it has to be a valid battle again.
+	var before:Array=[town]+town.rivals
+	var after:Array=[restored]+restored.rivals
+	for i in before.size():
+		assert(after[i].s.sites.keys()==before[i].s.sites.keys(),"Buildings lost at %d"%town.s.tick)
+		assert(after[i].territory==before[i].territory,"Another border at %d"%town.s.tick)
+	var second:Dictionary=bytes_to_var(var_to_bytes(Disk.Battle.pack(save_of(restored))))
+	assert(Disk.Battle.unpack(second.state) and Disk.new().valid(second),"Invalid second copy at %d"%town.s.tick)
+	return restored
+
+# The chance shown to the player is the one the duels have.
+func odds() -> void:
+	assert(Clash.chance(3,0)==1. and Clash.chance(0,3)==0. and is_equal_approx(Clash.chance(5,5),.5))
+	for pair in [[3,3],[9,3],[6,14],[20,12]]:
+		var won:=0
+		for key in 4000:won+=int(Clash.outcome(key*7919,pair[0],pair[1]).x>0)
+		assert(absf(won/4000.-Clash.chance(pair[0],pair[1]))<.03)
+	assert(is_equal_approx(Clash.chance(4,9)+Clash.chance(9,4),1.))
+
+func begin():
+	var town:=Town.new()
+	town.begin_free(144,"battle",0,Town.Options.STANDARD,[{"level":0,"culture":2}])
+	return town
+
+# A recruit takes the place of the dead, and nobody else changes number.
+func places() -> void:
+	var town=begin()
+	var s:Dictionary=town.s
+	var people:int=s.people.size()
+	Clash.slay(town,s.guards[7])
+	assert(s.people.size()==people-1 and Watch.living(s).size()==45 and s.guards.size()==46)
+	copy(town)
+	var g:=Watch.recruit(s,G.HOME)
+	assert(g.id==7 and is_same(s.guards[7],g) and s.guards.size()==46)
+	g=s.guards[3]
+	Clash.wound(s.seed,s.tick,g,1)
+	assert(Clash.health(g)==1 and g.mend>s.tick)
+	for i in 400:Watch.advance(town)
+	assert(g.hurt==2)
+	for i in 400:
+		s.tick+=1
+		Watch.advance(town)
+	assert(not g.has("hurt") and not g.has("mend"))
+
+# One manned fort each, ours beside theirs, and no road to either.
+func post(town,near:int,away:int,number:int,first:=0) -> int:
+	var best:=-1
+	for n in town.open_land:
+		if town.can_build(n,"fort",false)!="":continue
+		if best<0 or G.hops(n,near)-(G.hops(n,away))*.1<G.hops(best,near)-(G.hops(best,away))*.1:best=n
+	assert(best>=0)
+	var flag:=G.SIDE
+	town.put(best,"fort",true,true,flag)
+	town.s.roads[best+flag]=true
+	town.s.markers[best+flag]=true
+	town.s.sites[best].secured=true
+	town.s.sites[best].fixed=true
+	town.s.sites[best].beds=number
+	for i in number:town.s.guards[first+i].station=best
+	town.reindex()
+	return best
+
+func setup(ours:int,theirs:int) -> Array:
+	var town=begin()
+	var enemy=town.rivals[0]
+	enemy.s.regroup=1000000
+	var there:=post(enemy,G.HOME,enemy.s.home,theirs)
+	town.update_borders()
+	var here:=post(town,there,G.HOME,ours)
+	town.s.command=Watch.Command.START.duplicate()
+	town.s.command.attack=5
+	town.update_borders()
+	town.advance()
+	# Both know the ground already.
+	for t in [town,enemy]:
+		for n in t.s.land:t.s.sight[n]=Town.Vision.HERE
+	return [town,enemy,here,there]
+
+func settled(town) -> void:
+	var all:={}
+	for t in [town]+town.rivals:
+		for n in t.territory:
+			assert(not all.has(n))
+			all[n]=true
+		for n in t.s.sites:
+			if t.s.has("lost"):continue
+			assert(t.territory.has(n) or t.s.sites[n].closing,"%s outside its land"%t.s.sites[n].kind)
+
+func conquest() -> void:
+	var both:=setup(6,1)
+	var town=both[0]
+	var enemy=both[1]
+	var here:int=both[2]
+	var there:int=both[3]
+	for t in [town,enemy]:
+		for g in t.s.guards:
+			if g.station==here:g.rank=4
+	# A house of theirs that only this fort protects.
+	var house:=-1
+	for n in enemy.open_land:
+		if G.hops(n,there)<G.hops(n,enemy.s.home)-2 and enemy.can_build(n,"well",false)=="":house=n
+	assert(house>=0 and enemy.build(house,"well",false)=="")
+	enemy.s.sites[house].ready=true
+	enemy.reindex()
+	town.update_borders()
+	copy(town)
+	var men:int=Watch.living(town.s).size()
+	var foes:int=Watch.living(enemy.s).size()
+	var troops:Dictionary=War.pool(town,enemy,there)
+	assert(troops.reason=="" and troops.ids.size()==5)
+	assert(War.send(town,enemy,there,6)!="" and War.send(town,enemy,there,5)=="")
+	assert(town.s.guards.filter(func(g):return g.has("away")).size()==5)
+	assert(Watch.present(town.s,here).size()==1 and Watch.roster(town.s,here).size()==6)
+	assert(town.retire(here)!="")
+	var twin=copy(town)
+	var seen:={}
+	for i in 1200:
+		town.advance()
+		twin.advance()
+		var m:Dictionary=town.s.get("marches",[{}]).front()
+		if m and not seen.has(m.stage) or m.get("fight",{}).get("duels",[]).size()>0 and i%60==0:
+			seen[m.stage]=true
+			assert(var_to_str(town.s.graves if town.s.has("graves") else [])==var_to_str(twin.s.graves if twin.s.has("graves") else []))
+			assert(town.s.guards==twin.s.guards and enemy.s.guards==twin.rivals[0].s.guards)
+			twin=copy(town)
+			if m.stage=="meet":
+				assert(enemy.s.under_attack=={there:true} and Watch.fighting(enemy.s,there))
+				assert(enemy.retire(there)!="")
+		if not town.s.has("marches"):break
+	assert(seen.has_all(["out","meet","enter"]) and not town.s.has("marches"))
+	assert(not enemy.s.sites.has(there) and town.s.sites[there].secured and town.s.sites[there].origin==2)
+	var fallen:int=men-Watch.living(town.s).size()+foes-Watch.living(enemy.s).size()
+	assert(Watch.living(enemy.s).size()==foes-1 and town.s.graves.size()==fallen)
+	assert(Watch.roster(town.s,there).size()+Watch.roster(town.s,here).size()==6-(men-Watch.living(town.s).size()))
+	assert(town.territory.has(there) and town.s.markers.has(town.front(there)) and not enemy.s.roads.has(town.front(there)))
+	assert(enemy.s.burns.has(house) and not enemy.territory.has(house))
+	assert(town.s.guards.any(func(g):return g.get("wins",0)>0) and town.s.annals.beaten>=1)
+	settled(town)
+	twin=copy(town)
+	assert(twin.territory==town.territory and twin.rivals[0].territory==enemy.territory)
+	# First the body, then the bones, then the grass has grown over it.
+	var body:Dictionary=town.s.graves[0]
+	assert(body.bones-body.since>=2500 and body.bones-body.since<=4167)
+	assert(body.gone-body.bones>=1667 and body.gone-body.bones<=3334)
+	town.s.tick=body.gone
+	Clash.clear(town.s)
+	assert(body not in town.s.get("graves",[]))
+
+# All of the attackers may die. Nobody comes home then.
+func holding() -> void:
+	var both:=setup(2,6)
+	var town=both[0]
+	var enemy=both[1]
+	for g in enemy.s.guards:g.rank=4
+	assert(War.send(town,enemy,both[3],1)=="")
+	for i in 900:
+		town.advance()
+		if not town.s.has("marches"):break
+	assert(Watch.living(town.s).size()==45 and Watch.living(enemy.s).size()==46)
+	assert(enemy.s.sites.has(both[3]) and not enemy.s.has("under_attack"))
+	assert(enemy.s.guards.all(func(g):return not g.has("outside")))
+	assert(town.s.graves.size()==1 and town.s.graves[0].side==-1)
+	copy(town)
+
+func hall() -> void:
+	var both:=setup(6,0)
+	var town=both[0]
+	var enemy=both[1]
+	var home:int=enemy.s.home
+	# Two weak guards are all that is left in the Hall.
+	for g in enemy.s.guards.slice(2):Clash.slay(enemy,g)
+	enemy.reindex()
+	for g in town.s.guards:g.rank=4
+	var troops:Dictionary=War.pool(town,enemy,home)
+	assert(troops.ids.size()>=2,troops.reason)
+	assert(War.send(town,enemy,home,troops.ids.size())=="")
+	var strays:=0
+	for i in 1500:
+		town.advance()
+		if not town.rivals and not strays:
+			strays=town.s.strays.size()
+			copy(town)
+		if strays and not town.s.has("marches"):break
+	assert(not town.rivals and not town.s.foes and town.s.defeated.size()==1 and town.winner()=="You won")
+	assert(strays>3 and town.s.burns.has(home) and town.s.burns[home].kind=="hall")
+	assert(not town.s.guards.any(func(g):return g.has("away") or g.has("outside")))
+	assert(town.notices.any(func(n):return n.event=="won"))
+	for i in 800:town.advance()
+	assert(not town.s.has("burns") and not town.s.has("strays"))
+	copy(town)
+
+func surrender() -> void:
+	var both:=setup(4,3)
+	var town=both[0]
+	var enemy=both[1]
+	assert(War.send(town,enemy,both[3],2)=="")
+	for i in 20:town.advance()
+	assert(town.surrender()=="" and town.surrender()!="")
+	assert(town.s.lost and town.winner()=="Your Hall fell" and not town.s.has("marches"))
+	assert(town.s.sites.size()==1 and town.s.sites[G.HOME].ruined and not town.territory and not town.s.guards)
+	assert(town.s.burns.size()==2 and town.s.strays.size()>3)
+	var twin=copy(town)
+	var before:int=enemy.s.tick
+	for i in 700:
+		town.advance()
+		twin.advance()
+	assert(enemy.s.tick==before+700 and not town.s.has("burns"))
+	assert(enemy.s.sites==twin.rivals[0].s.sites)
+	copy(town)
+
+# Every hit costs the enemy one soldier inside, and with the last one the
+# building falls. Nobody aims at a Hall or at the place they are storming.
+func stones() -> void:
+	const Catapult=Town.Catapult
+	var both:=setup(6,3)
+	var town=both[0]
+	var enemy=both[1]
+	var here:int=both[2]
+	var there:int=both[3]
+	assert(town.forts=={there:true} and enemy.forts=={here:true})
+	assert(Catapult.targets(town,here)==([there] if G.hops(here,there)<=Catapult.REACH else []))
+	var men:int=Watch.living(enemy.s).size()
+	var hits:=0
+	for i in 40:
+		if not enemy.s.sites.has(there) or enemy.s.sites[there].closing:break
+		Catapult.launch(town,here,there,false)
+		var hit:bool=town.s.shots.back().impact==there
+		copy(town)
+		for k in Catapult.FLIGHT+Catapult.IMPACT:town.advance()
+		hits+=int(hit)
+		assert(Watch.living(enemy.s).size()==men-hits and not town.s.has("shots"))
+		settled(town)
+	assert(hits==3 and not town.s.has("graves") and not town.forts.has(there))
+	copy(town)

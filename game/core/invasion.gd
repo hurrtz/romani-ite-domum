@@ -1,20 +1,36 @@
 extends RefCounted
 
+# War between towns on one island (RttR figures/nofAttacker.cpp and
+# buildings/nobMilitary.cpp). An army walks to one building. Everybody in
+# there comes out to fight, man against man, and whoever is beaten is dead.
+# With nobody left inside, the attackers move in and the border follows
+# them. The founding Hall is the town: once an enemy soldier is inside, all
+# of it burns (owner, 2026-12-24).
 const Party=preload("expedition.gd")
+const Skirmish=preload("skirmish.gd")
+const Clash=Skirmish.Clash
 const G=Party.G
 const Watch=Party.Watch
 const Ground=preload("terrain.gd")
 const Frontier=preload("frontier.gd")
-const HALL_WATCH=6
+const Downfall=preload("downfall.gd")
+# How long a rival arms before the first attack, and between two of them.
+# RttR rests 2500, 750 and 100 game frames (ai/aijh/AIPlayerJH.cpp:176-191).
 const DELAY:=[2400,1600,950]
-const REST:=[1250,825,530]
+const REST:=[417,125,17]
+# From the last spot of the fight to the door.
+const ENTER:=9
+# Whoever comes to a gate where others already fight waits this far away.
+const BEHIND:=3.
 
 static func name_of(s:Dictionary) -> String:
 	return Frontier.Peoples.NAMES[s.culture]+" "+str(s.get("seat",0)) if s.has("seat") else "Your town"
 
+# A building nobody has moved into yet holds no land and is no target.
 static func valid_target(enemy,cell:int) -> bool:
+	if enemy.s.has("lost"):return false
 	var b:Dictionary=enemy.s.sites.get(cell,{})
-	return cell==G.home(enemy.s) or (b.has("beds") and b.ready and not b.closing)
+	return cell==G.home(enemy.s) or (b.has("beds") and b.ready and not b.closing and b.has("secured"))
 
 static func target(players:Array,cell:int):
 	for t in players:
@@ -53,17 +69,15 @@ static func pool(town,enemy,cell:int) -> Dictionary:
 	var troops:={"ids":[],"paths":{},"reason":""}
 	if enemy==null or enemy==town or not town.sees(cell) or not valid_target(enemy,cell):
 		troops.reason="Find an enemy Hall or garrison in sight."
-	elif s.has("march"):troops.reason="Your army is already in the field."
-	elif enemy.s.has("under_attack"):troops.reason="This town is already under attack."
 	elif s.has("lost"):troops.reason="Your Hall has fallen."
 	if troops.reason:return troops
 	var flags:={}
 	var eligible:={}
 	for post in s.sites:
 		var b:Dictionary=s.sites[post]
-		if not b.has("beds") or not b.ready or b.closing or Watch.committed(s,post) or Watch.fighting(s,post):continue
+		if not b.has("beds") or not b.ready or b.closing or Watch.invited(s,post) or Watch.fighting(s,post):continue
 		var amount:=Party.force_size(s,post,cell)
-		if not amount or Watch.incoming(s,post) or not town.open_trip(town.depot(post),post):continue
+		if not amount or Watch.incoming(s,post):continue
 		eligible[post]=Party.muster(s,post).slice(0,amount)
 		var flag:int=town.front(post)
 		if not flags.has(flag):flags[flag]=[]
@@ -71,126 +85,202 @@ static func pool(town,enemy,cell:int) -> Dictionary:
 	if flags:
 		troops.paths=paths(town,enemy.front(cell),flags)
 		for post in troops.paths:troops.ids.append_array(eligible[post])
-		troops.ids.sort_custom(func(a,b):return s.guards[a].rank>s.guards[b].rank)
+		troops.ids.sort_custom(func(a,b):
+			var one:=Clash.health(s.guards[a])
+			var two:=Clash.health(s.guards[b])
+			return one>two if one!=two else a<b)
 	if not troops.ids:troops.reason="Staff a nearby garrison and raise the attacking share in Military settings."
 	return troops
 
+# The strongest come out first.
 static func defence(enemy,cell:int) -> Array:
-	var available:=Watch.present(enemy.s,cell).map(func(g):return g.id)
-	available.sort_custom(func(a,b):return enemy.s.guards[a].rank>enemy.s.guards[b].rank)
-	return available.slice(0,HALL_WATCH) if cell==G.home(enemy.s) else available
+	var guards:Array=enemy.s.guards
+	var ids:=Watch.present(enemy.s,cell).map(func(g):return g.id)
+	ids.sort_custom(func(a,b):
+		var one:=Clash.health(guards[a])
+		var two:=Clash.health(guards[b])
+		return one>two if one!=two else a<b)
+	return ids
 
-static func send(town,enemy,cell:int,count:int) -> String:
+# How likely these soldiers take that building from those inside now.
+static func chance(town,crew:Array,enemy,cell:int) -> float:
+	return Clash.chance(Clash.force(town.s,crew),Clash.force(enemy.s,defence(enemy,cell)))
+
+static func send(town,enemy,cell:int,count:int,weak:=false) -> String:
 	var troops:=pool(town,enemy,cell)
 	if troops.reason:return troops.reason
 	if count<1 or count>troops.ids.size():return "Choose how many soldiers should march."
 	var s:Dictionary=town.s
+	if weak:troops.ids.reverse()
 	var crew:Array=troops.ids.slice(0,count)
 	var columns:={}
 	var groups:=Party.groups(s,crew)
 	for post in groups:
 		var path:Array=troops.paths[post]
 		columns[post]={"post":post,"route":path,"grades":Party.Waytimes.profile(s,path),"crew":groups[post]}
-	s.march={"choice":"battle","cell":cell,"crew":crew,"columns":columns,"target":G.home(enemy.s),
-		"stage":"out","elapsed":0,"started":s.tick,"rounds":[]}
-	enemy.s.under_attack=cell
-	enemy.notice("Watch",cell,"%s is marching on your %s with %d soldiers."%[name_of(s),town.Book.NAMES[enemy.s.sites[cell].kind].to_lower(),count],"border")
-	town.notice("Watch",cell,"%d soldiers march against %s."%[count,name_of(enemy.s)])
+	if not s.has("marches"):s.marches=[]
+	s.marches.append({"choice":"battle","cell":cell,"crew":crew,"columns":columns,"stage":"out","elapsed":0,"started":s.tick})
+	for id in crew:s.guards[id].away=true
+	enemy.notice("Watch",cell,"%s is marching on your %s with %s."%[name_of(s),town.Book.NAMES[enemy.s.sites[cell].kind].to_lower(),town.Book.numbered(count,"soldier")],"border")
+	town.notice("Watch",cell,"%s set out against %s."%[town.Book.numbered(count,"soldier"),name_of(enemy.s)])
 	return ""
 
-# Raid visible strongholds, prioritizing the founding Hall. The level
-# changes preparation time, risk tolerance and the number sent.
+# RttR AIPlayerJH::TryToAttack: a Hall without guards first, otherwise any
+# building in sight. Only the hardest rival counts the enemy beforehand.
 static func raid(town,players:Array) -> void:
 	var s:Dictionary=town.s
-	if s.has("march") or s.tick<maxi(DELAY[s.level],s.get("regroup",0)) or s.tick%97!=s.seat*13:return
-	var candidates:=[]
+	if s.tick<maxi(DELAY[s.level],s.get("regroup",0)) or s.tick%16!=s.seat*3:return
+	s.regroup=s.tick+REST[s.level]
+	var targets:=[]
 	for other in players:
-		if other==town or other.s.has("under_attack"):continue
+		if other==town:continue
 		for n in other.s.sites:
-			if town.sees(n) and valid_target(other,n):
-				var priority:=G.hops(s.home,n)+(0 if n==G.home(other.s) else 60)
-				candidates.append([priority,n,other])
-	candidates.sort_custom(func(a,b):return a[0]<b[0])
-	for offer in candidates:
-		var pool_of:=pool(town,offer[2],offer[1])
-		if not pool_of.ids:continue
-		var ratio:float=[.55,.8,1.][s.level]
-		# Commit the rest after a long siege instead of repeating a losing attack.
-		if s.tick>DELAY[s.level]+REST[s.level]:ratio=1.
-		var number:=ceili(pool_of.ids.size()*ratio)
-		if s.level==2 and Party.strength(s,pool_of.ids)<Party.strength(offer[2].s,defence(offer[2],offer[1])):continue
-		send(town,offer[2],offer[1],number)
+			if not town.sees(n) or not valid_target(other,n):continue
+			var open:bool=n==G.home(other.s) and defence(other,n).is_empty()
+			targets.append([0 if open else 1+posmod(hash([s.seed,s.tick,s.seat,n]),1000),n,other])
+	targets.sort_custom(func(a,b):return a[0]<b[0])
+	for offer in targets.slice(0,6):
+		var troops:=pool(town,offer[2],offer[1])
+		if not troops.ids:continue
+		if chance(town,troops.ids,offer[2],offer[1])<[.1,.3,.6][s.level]:continue
+		send(town,offer[2],offer[1],troops.ids.size())
 		return
 
-static func roll(s:Dictionary,m:Dictionary) -> bool:
-	var rng:=RandomNumberGenerator.new()
-	rng.seed=s.seed*7187+m.started*2131+m.rounds.size()+m.cell
-	return m.attack+rng.randi_range(-2,2)>=m.defence+rng.randi_range(-2,2)
+static func turn_back(m:Dictionary) -> void:
+	m.stage="back"
+	m.elapsed=0
+	m.erase("fight")
 
-static func turn_back(s:Dictionary) -> void:
-	s.march.stage="back"
-	s.march.elapsed=0
-	s.march.erase("defenders")
-	if s.has("level"):s.regroup=s.tick+REST[s.level]
+# Who is left walks on in the columns they came with.
+static func muster(m:Dictionary) -> void:
+	for post in m.columns.keys():
+		m.columns[post].crew=m.columns[post].crew.filter(func(id):return id in m.crew)
+		if not m.columns[post].crew:m.columns.erase(post)
+
+static func assailed(players:Array,cell:int,but:Dictionary) -> bool:
+	return players.any(func(t):return t.s.get("marches",[]).any(func(m):return not is_same(m,but) and m.cell==cell and m.stage in ["meet","enter"]))
 
 static func tick(world,town,players:Array) -> void:
 	var s:Dictionary=town.s
-	if not s.has("march"):return
-	var m:Dictionary=s.march
-	m.elapsed+=1
+	for m in s.get("marches",[]).duplicate():
+		march(world,town,m,players)
+		if not town in players or not s.has("marches"):return
+	if s.has("marches") and not s.marches:s.erase("marches")
+
+# Which buildings have an enemy at the gate. They keep their people inside.
+static func alarm(players:Array) -> void:
+	var cells:={}
+	for t in players:
+		for m in t.s.get("marches",[]):
+			if m.stage in ["meet","enter"]:cells[m.cell]=true
+	for t in players:
+		var here:={}
+		for n in cells:
+			if t.s.sites.has(n):here[n]=true
+		if here:t.s.under_attack=here
+		else:t.s.erase("under_attack")
+
+static func march(world,town,m:Dictionary,players:Array) -> void:
+	var s:Dictionary=town.s
 	if m.stage=="back":
-		if m.elapsed>=Party.duration(m):s.erase("march")
+		m.elapsed+=1
+		if m.elapsed>=Party.duration(m):home(town,m)
 		return
 	var enemy=target(players,m.cell)
-	if enemy==null or G.home(enemy.s)!=m.target or not valid_target(enemy,m.cell):
-		for t in players:
-			if G.home(t.s)==m.target:t.s.erase("under_attack")
-		turn_back(s)
+	if enemy==null or enemy==town or not valid_target(enemy,m.cell):
+		if m.has("fight"):Skirmish.over(m.fight,[Skirmish.side(town,m.crew)],world.s.tick)
+		turn_back(m)
 		return
 	if m.stage=="out":
-		if m.elapsed<Party.duration(m):return
+		var length:=Party.duration(m)
+		if m.elapsed>=length-BEHIND*Party.TILE_TICKS and assailed(players,m.cell,m):return
+		m.elapsed+=1
+		if m.elapsed<length:return
 		m.stage="meet"
 		m.elapsed=0
-		m.defenders=defence(enemy,m.cell)
-		m.attack=Party.strength(s,m.crew)
-		m.defence=Party.strength(enemy.s,m.defenders)
+		m.fight=Skirmish.fresh()
+		for column in m.columns.values():Skirmish.gather(world,column.route[-1],m.fight,-1,column.crew,column.route[-2])
+		for id in m.crew:s.guards[id].outside=true
 		return
-	if m.elapsed<Party.Duel.TICKS:return
-	m.elapsed=0
-	m.rounds.append(roll(s,m))
-	var won:bool=m.rounds.back()
-	Party.Annals.count(s if won else enemy.s,"beaten")
-	if m.rounds.count(won)<3:return
-	var winning:Dictionary=s if won else enemy.s
-	for id in (m.crew if won else m.defenders):winning.guards[id].wins+=1
-	enemy.s.erase("under_attack")
-	turn_back(s)
-	if not won:
-		enemy.notice("Watch",m.cell,"Your soldiers held the gate.","victory")
-		town.notice("Watch",m.cell,"The defenders held. Your soldiers are returning.","defeat")
+	m.elapsed+=1
+	var a:=Skirmish.side(town,m.crew)
+	var b:=Skirmish.side(enemy,defence(enemy,m.cell))
+	if m.stage=="enter":
+		if b.crew:
+			m.stage="meet"
+			m.elapsed=0
+		elif m.elapsed>=ENTER:
+			Skirmish.over(m.fight,[a],world.s.tick)
+			take(world,town,enemy,m,players)
 		return
-	if m.cell!=m.target:
-		if Watch.committed(enemy.s,m.cell):recall(enemy.s,players)
-		enemy.fall(m.cell)
-		enemy.notice("Watch",m.cell,"Your garrison fell. The border has moved.","defeat")
-		town.notice("Watch",m.cell,"The enemy garrison has fallen.","victory")
-		return
-	if enemy==world:
-		world.s.lost=true
-		world.notice("Watch",G.HOME,"Your Hall fell to "+name_of(s)+".","lost")
-		return
-	recall(enemy.s,players)
-	var foe:Dictionary=enemy.s
-	world.s.defeated.append({"seat":foe.seat,"home":foe.home,"culture":foe.culture,"level":foe.level,"fell":s.tick})
-	world.s.foes.erase(foe)
-	world.rivals.erase(enemy)
-	players.erase(enemy)
-	world.notice("Watch",m.cell,name_of(foe)+" has fallen.","won" if not world.rivals else "border")
-	world.update_borders(true)
+	var state:=Skirmish.step(world,enemy.front(m.cell),m.fight,a,b,Skirmish.room(enemy.s.sites[m.cell].kind),world.s.tick)
+	muster(m)
+	if state>0:
+		Skirmish.over(m.fight,[b],world.s.tick)
+		s.marches.erase(m)
+		enemy.notice("Watch",m.cell,"Your soldiers held the %s."%town.Book.NAMES[enemy.s.sites[m.cell].kind].to_lower(),"victory")
+		town.notice("Watch",m.cell,"The attack on %s has failed. Nobody is coming back."%name_of(enemy.s),"defeat")
+	elif state<0:
+		m.stage="enter"
+		m.elapsed=0
 
-static func recall(s:Dictionary,players:Array) -> void:
-	if not s.has("march"):return
-	if s.march.stage!="back":
-		for other in players:
-			if G.home(other.s)==s.march.target:other.s.erase("under_attack")
-	s.erase("march")
+# Back at their own gate, or at the place where it stood.
+static func home(town,m:Dictionary) -> void:
+	var s:Dictionary=town.s
+	s.marches.erase(m)
+	for post in m.columns:
+		for id in m.columns[post].crew:
+			var g:Dictionary=s.guards[id]
+			g.erase("away")
+			var b:Dictionary=s.sites.get(post,{})
+			if g.station==post and b.has("beds") and b.ready and not b.closing:g.arrived=s.tick
+			else:stranded(town,g,m.columns[post].route[1])
+	town.reindex()
+
+# Their building is gone. They look for the nearest warehouse. Whoever finds
+# no way to one is lost.
+static func stranded(town,g:Dictionary,at:int) -> void:
+	g.erase("away")
+	g.path=[]
+	g.position=0.
+	town.Warehouses.shelter(town,g,at)
+	if g.path.size()<2:Clash.slay(town,g)
+
+static func take(world,town,enemy,m:Dictionary,players:Array) -> void:
+	if m.cell==G.home(enemy.s):
+		turn_back(m)
+		Downfall.fall(world,enemy,players)
+		enemy.notice("Watch",m.cell,"%s has taken your Hall. The town burns."%name_of(town.s),"lost")
+		town.notice("Watch",m.cell,"The Hall of %s has fallen, and the town burns."%name_of(enemy.s),"won" if world==town and players.size()==1 else "victory")
+		if town!=world and enemy!=world:world.notice("Watch",m.cell,"%s has fallen to %s."%[name_of(enemy.s),name_of(town.s)],"won" if players.size()==1 else "border")
+		return
+	capture(town,enemy,m,players)
+
+# The first of them is inside. As many follow as there are beds, and the
+# others go home (nobMilitary.cpp:1075, 1216).
+static func capture(town,enemy,m:Dictionary,players:Array) -> void:
+	var s:Dictionary=town.s
+	var cell:int=m.cell
+	var kind:String=enemy.s.sites[cell].kind
+	var held:Dictionary=enemy.territory
+	var b:Dictionary=enemy.cede(cell)
+	if not b:
+		turn_back(m)
+		return
+	town.occupy(cell,b)
+	var inside:Array=m.crew.slice(0,town.Book.GARRISONS[kind].capacity)
+	for id in inside:
+		var g:Dictionary=s.guards[id]
+		g.erase("stand")
+		g.erase("away")
+		g.station=cell
+		g.arrived=s.tick
+	Watch.settle(Watch.roster(s,cell))
+	m.crew=m.crew.slice(inside.size())
+	muster(m)
+	if m.crew:turn_back(m)
+	else:s.marches.erase(m)
+	town.reindex()
+	Frontier.reconcile(players,[enemy,held])
+	enemy.notice("Watch",cell,"%s has taken your %s. The border has moved."%[name_of(s),town.Book.NAMES[kind].to_lower()],"defeat")
+	town.notice("Watch",cell,"Your soldiers have taken the %s of %s."%[town.Book.NAMES[kind].to_lower(),name_of(enemy.s)],"victory")

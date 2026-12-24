@@ -133,7 +133,7 @@ func junction(kind: String) -> int:
 
 func advance() -> void:
 	super.advance()
-	if s.tick % SHIFT != 0:
+	if s.sites[G.HOME].has("ruined") or s.tick % SHIFT != 0:
 		return
 	ToolOrders.restock(self)
 	var kind := choose()

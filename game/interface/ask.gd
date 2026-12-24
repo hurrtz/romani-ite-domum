@@ -5,6 +5,9 @@ const TEXTS:={
 	"unsaved":["Leave the island?","It is not saved automatically, because an older island could not be read. Save it in a slot of its own to keep it.","Leave","leave_now"],
 	"exit_error":["Not saved","Your island could not be saved. If you leave now, what happened since the last save is lost.","Quit","shutdown"],
 	"exit_story":["Chapter not recorded","The end of the chapter could not be written down. A saved island brings it back later.","Quit","shutdown"],
+	"surrender":["Give up?","Your town will burn down. The others play on, and you can watch.","Give up","giveup"],
+	"fallen":["Your Hall has fallen","An enemy soldier is inside, and the town burns. The others play on, and you can watch.","Title screen","title"],
+	"alone":["The island is yours","Every other town has fallen. You can go on building.","Title screen","title"],
 	"recovery":["Another version","Your last island comes from another version of the game and cannot be opened. Its file is kept.","Go on","close/ask/recovery"],
 	"damaged":["Damaged save","Your last island cannot be read. Its file is kept, and the next island is saved as usual.","Go on","close/ask/damaged"],
 }

@@ -69,9 +69,9 @@ Carve boundary stones in the settlement’s colours with the same crest as its f
 
 At the drill hall show one instructor coaching one resident in bow practice or sword work according to the current class. Show that same trainee once, going inside to change into service kit before marching to the Hall.
 
-Draw discovered locations, people and party movement at their actual coordinates. Show one Hall carrier walking to a chest and returning with the find. Show the carrier at the chest, an exchange for an offer, or two lines of soldiers, a duel between them and a three-round score for battles. During travel show each company walking from its own gate. Show only remaining defenders at home. A settlement flies both colours after unification.
+Draw discovered locations, people and party movement at their actual coordinates. Show one Hall carrier walking to a chest and returning with the find. Show the carrier at the chest, an exchange for an offer, or the duels of a battle. During travel show each company walking from its own gate. Show only remaining defenders at home. A settlement flies both colours after unification.
 
-**Decision · 2026-12-22** (replaces two groups that rock against each other in the doorway). [Duels](duels.gd) are fought on the clearest open ground within three points in front of the village. The rest of each side waits in files behind its fighter and beside its standard, faces the fight, shoots past it with a bow and cheers a victory. A spark marks a blow on shield or blade, a red one a hit, each with its own sound at that moment. The party arrives at its places in the line and leaves from them. In the battle for the two Halls the race panel shows the duel, as neither island has the place.
+**Decision · 2026-12-22** (replaces two groups that rock against each other in the doorway). [Duels](duels.gd) are fought on open ground. **Decision · 2026-12-24.** An army halts two steps before a village and fights there, [up to two pairs at once](fray.gd); before an enemy building it fights around the flag. The others stand by and face the fight. Nobody jumps: everyone walks to the next opponent, in at the captured gate and home again ([check](fray_test.gd)). A spark marks a blow on shield or blade, a red one a hit, each with its own sound at that moment. The party arrives at its places in the line and leaves from them. [Whoever falls](fallen.gd) goes down from the reel of the last blow, stays there, turns into bones and is gone, all from the saved record and the clock ([check](fallen_test.gd)). In the battle for the two Halls the race panel shows the duel, as neither island has the place.
 
 Decorative grass and rubble leave their plots available. Workable outcrops are large, layered groups of granite. Seeded wildflowers, ferns, mushrooms and seed heads change with the season. Reeds favour the coast. New roads, sites and wheat plots replace low plants.
 
@@ -160,7 +160,7 @@ On the water, keep the raised stern, lanterns and overlapping strakes legible ag
 
 ## Military response
 
-**Decision · 2026-12-20.** Show the attacking soldier walking from the opposing settlement to the gate. **Decision · 2026-12-22.** There the guards come out one by one and [fight a duel](watch.gd) with the same figures, strokes and sounds as in a battle. Keep the original walls on capture. Replace the sentries and show the occupier’s standard. Animate the flight, hit and miss of each stone from the simulation clock.
+**Decision · 2026-12-20.** Show the attacking soldier walking from the opposing settlement to the gate. **Decision · 2026-12-22.** There the guards come out one by one and [fight a duel](fray.gd) with the same figures, strokes and sounds as in a battle. Keep the original walls on capture. Replace the sentries and show the occupier’s standard. Animate the flight, hit and miss of each stone from the simulation clock.
 
 ## Street flags and building selection
 

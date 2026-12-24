@@ -60,6 +60,6 @@ static func valid(s:Dictionary) -> bool:
 		var soaked=fire.get("soaked",0)
 		if not soaked is int or soaked<0 or soaked>=FLAMES or soaked>(s.tick-fire.start)*(DOWNPOUR-1):return false
 		if age(fire,s.tick)>=CLEAR:return false
-		if not fire.get("kind") is String or not Book.COST.has(fire.kind) or fire.kind=="hall":return false
-		if s.sites.has(cell) and (not s.sites[cell].closing or fire.kind!=s.sites[cell].kind):return false
+		if not fire.get("kind") is String or not Book.COST.has(fire.kind):return false
+		if s.sites.has(cell) and not s.sites[cell].has("ruined") and (not s.sites[cell].closing or fire.kind!=s.sites[cell].kind):return false
 	return true

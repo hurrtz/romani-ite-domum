@@ -78,7 +78,7 @@ static func watch(s: Dictionary, g: Dictionary, id: int) -> void:
 
 static func founders(s: Dictionary) -> void:
 	for g in s.guards:
-		if g.get("origin",s.culture)!=s.culture:
+		if g.has("dead") or g.get("origin",s.culture)!=s.culture:
 			continue
 		var place := []
 		for b in s.sites.values():

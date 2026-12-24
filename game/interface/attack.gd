@@ -1,9 +1,11 @@
 extends "page.gd"
 
-# How many march, and whether the strong or the weak go first
-# (RttR iwAttack).
+# How many march, and whether the strong or the weak go first (RttR
+# iwAttack). Against a village, or a garrison or Hall of another town.
 const Party:=preload("../core/expedition.gd")
 const Atlas:=preload("../core/landmarks.gd")
+const Invasion:=preload("../core/invasion.gd")
+const WIDTH:=256.
 var weak:=false
 var number:=0
 var force:={}
@@ -11,40 +13,78 @@ var force:={}
 func begin(words:Array) -> void:
 	super(words)
 	if gone():return
-	force=Party.army(sim,cell)
-	number=force.limit
+	number=muster().size()
+
+func enemy():
+	return Invasion.target(sim.rivals,cell)
 
 func gone() -> bool:
+	if sim.s.has("lost"):return true
+	if enemy():return not sim.sees(cell) or not Invasion.valid_target(enemy(),cell)
 	return sim.s.landmarks.get(cell,{}).get("resolved",0)>=0 or not sim.s.mission.is_empty()
 
 func title() -> String:
-	return "Attack "+Atlas.NAMES[sim.s.landmarks[cell].id]
+	return Invasion.name_of(enemy().s) if enemy() else "Attack "+Atlas.NAMES[sim.s.landmarks[cell].id]
 
-func size(_on) -> Vector2:
-	return Vector2(256,168)
+# Whoever may go, in the order in which they are taken.
+func muster() -> Array:
+	if not enemy():
+		force=Party.army(sim,cell,weak)
+		return force.ids.slice(0,force.limit)
+	force=Invasion.pool(sim,enemy(),cell)
+	var ids:Array=force.ids.duplicate()
+	if weak:ids.reverse()
+	return ids
 
-func chosen() -> Array:
-	return force.ids.slice(0,number)
+func odds(crew:Array) -> float:
+	return Invasion.chance(sim,crew,enemy(),cell) if enemy() else Party.chance(sim.s,crew,cell)
+
+func size(on) -> Vector2:
+	var high:=172.+(90. if enemy() else 0.)
+	return Vector2(WIDTH,high if force.get("ids") else high-120.+on.height_of(trouble(),WIDTH,16))
+
+func trouble() -> String:
+	return force.get("reason","") if force.get("reason","") else "Nobody can be spared. Staff a nearby garrison or raise the attacking share in Military."
 
 func draw(on) -> void:
-	force=Party.army(sim,cell,weak)
-	number=clampi(number,mini(1,force.limit),force.limit)
-	on.small_button(area(30,2,36,36),"minus",".number/-1","",number>1)
-	on.centered("%d of %d"%[number,force.limit],area(70,2,116,36),20)
-	on.small_button(area(190,2,36,36),"plus",".number/1","",number<force.limit)
-	on.button(area(0,50,124,28),"The strong",".weak/0",not weak)
-	on.button(area(132,50,124,28),"The weak",".weak/1",weak)
-	var place:Dictionary=sim.s.landmarks[cell]
-	on.centered("Strength %d against %d"%[Party.strength(sim.s,chosen()),Party.opponent(place,"battle")],area(0,88,256,22),16,on.INK,on.normal)
-	on.button(area(58,128,140,36),"Attack",".go",true,"",number>0)
+	var ids:=muster()
+	number=clampi(number,mini(1,ids.size()),ids.size())
+	var y:=0.
+	if enemy():
+		var b:Dictionary=enemy().s.sites[cell]
+		var inside:=Invasion.defence(enemy(),cell).size()
+		on.field(area(0,0,WIDTH,82))
+		on.thumb(b.kind,b.get("origin",enemy().s.culture),at(60,42))
+		on.write("Founding Hall" if b.kind=="hall" else Book.NAMES[b.kind],at(122,0).x,at(0,36).y,16,on.INK,on.heavy)
+		on.write("%d inside"%inside if inside else "Nobody inside",at(122,0).x,at(0,58).y,15,on.DIM)
+		y=90.
+	if not ids:
+		on.lines(trouble(),at(0,0).x,at(0,y+14).y,WIDTH,16,on.INK,0.,on.C)
+		return
+	on.small_button(area(30,y+2,36,36),"minus",".number/-1","",number>1)
+	on.centered("%d of %d"%[number,ids.size()],area(70,y+2,116,36),20)
+	on.small_button(area(190,y+2,36,36),"plus",".number/1","",number<ids.size())
+	on.button(area(0,y+50,124,28),"The strong",".weak/0",not weak)
+	on.button(area(132,y+50,124,28),"The weak",".weak/1",weak)
+	on.centered(verdict(odds(ids.slice(0,number))),area(0,y+90,WIDTH,22),16,on.INK,on.normal)
+	on.button(area(58,y+130,140,36),"Attack",".go",true,"",number>0)
+
+# Fights are even blow by blow, so the odds can be told beforehand.
+static func verdict(chance:float) -> String:
+	var tenths:=roundi(chance*10.)
+	if tenths<=0:return "They would hardly win."
+	if tenths>=10:return "They will almost surely win."
+	return "They win %d times in 10."%tenths
 
 func act(words:Array) -> void:
 	match words[0]:
-		".number":number=clampi(number+int(words[1]),1,maxi(1,force.limit))
+		".number":number=clampi(number+int(words[1]),1,maxi(1,muster().size()))
 		".weak":weak=words[1]=="1"
 		".go":
-			var from:int=force.paths.keys()[0]
-			var why:=Party.begin(sim,cell,from,"battle",number,chosen())
+			var crew:=muster().slice(0,number)
+			var why:String
+			if enemy():why=Invasion.send(sim,enemy(),cell,number,weak)
+			else:why=Party.begin(sim,cell,force.paths.keys()[0],"battle",number,crew)
 			if why:
 				game.tell(why)
 				return

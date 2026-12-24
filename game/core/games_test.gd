@@ -11,7 +11,11 @@ func _init() -> void:
 		var sim := Town.new()
 		var pair := Partner.meet(sim)
 		assert(Party.begin(sim,pair.cell,pair.post,"games",2)!="")
+		# No stones from the village meanwhile, and nobody to replace later.
+		pair.place.battery={"ready":0,"stone":0}
 		Partner.ally(sim,pair,method)
+		for g in sim.s.guards.duplicate():
+			if g.has("dead"):Watch.recruit(sim.s,pair.post,[],1)
 		# Ranks come from coins alone: send a team that surely wins.
 		sim.s.sites[pair.post].coins=false
 		for g in sim.s.guards:g.rank=Watch.TOP
@@ -22,10 +26,10 @@ func _init() -> void:
 		assert(Party.begin(sim,pair.cell,pair.post,"games",2,[1,1])!="")
 		assert(Party.begin(sim,pair.cell,pair.post,"games",2,[1,9])!="")
 		for i in 9:
-			var host := Party.opponent(pair.place,"games")
+			var host := Party.opponent(pair.place)
 			assert(host==pair.place.defence+mini(3,i)*2)
 			var crew := [2,0,1]
-			assert(Party.estimate(Party.strength(sim.s,crew),host)==1.0)
+			assert(Party.strength(sim.s,crew)>=host+4)
 			var earned: int = sim.s.guards[1].get("medals",0)
 			var victories: int = sim.s.guards[1].wins
 			attend(sim,pair,crew)
@@ -51,7 +55,7 @@ func _init() -> void:
 		var lone := [3]
 		sim.s.guards[3].rank=0
 		sentry.rank=0
-		assert(Party.estimate(Party.strength(sim.s,lone),Party.opponent(pair.place,"games"))==0.0)
+		assert(Party.strength(sim.s,lone)+4<Party.opponent(pair.place))
 		attend(sim,pair,lone)
 		# Only the entrance clock changes on coming home from a lost match.
 		assert(sim.s.tick>sentry.arrived)

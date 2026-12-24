@@ -57,7 +57,7 @@ func run() -> void:
 			sim.advance()
 		assert(sim.s.mission.stage=="out" and not sim.s.mission.has("rally") and onsite()==1)
 		for i in 31:
-			sim.advance()
+			if sim.s.mission.elapsed<Party.duration(sim.s.mission)-6:sim.advance()
 		await frame("sentry%d"%culture)
 		game.world_click(site)
 		await frame("away%d"%culture)
@@ -69,20 +69,21 @@ func run() -> void:
 		await frame("march%d"%culture)
 		var track:Array=sim.field_trips()[site]
 		assert(preload("march.gd").gate(sim.s,sim.s.mission,0)==Watch.Doors.entry(sim.s,site))
-		assert(track[1]==sim.front(site) and track[-1]==target)
+		assert(track[1]==sim.front(site) and G.hops(track[-1],target)<=2)
 		for i in 910:
 			sim.advance()
 			if sim.s.mission.is_empty():
 				break
-		assert(sim.s.mission.is_empty() and sim.s.guards[0].wins==4)
-		# Six guards pass indoors together. The sentry stays on watch.
-		assert(Watch.Guard.roster(sim.s,site).size()==7 and onsite()==1)
-		assert(sim.s.guards.filter(func(g):return g.get("arrived")==sim.s.tick).size()==6)
+		var dead:int=sim.s.guards.filter(func(g):return g.has("dead")).size()
+		assert(sim.s.mission.is_empty() and dead<6 and sim.s.guards.any(func(g):return g.wins>0))
+		# Those still alive pass indoors together. The sentry stays on watch.
+		assert(Watch.Guard.roster(sim.s,site).size()==7-dead and onsite()==1)
+		assert(sim.s.guards.filter(func(g):return g.get("arrived")==sim.s.tick).size()==6-dead)
 		await frame("inside%d"%culture)
 		for i in 45:
 			sim.advance()
-			if onsite()==7:break
-		assert(onsite()==7)
+			if onsite()==7-dead:break
+		assert(onsite()==7-dead)
 		await frame("returned%d"%culture)
 		assert(not sim.field_trips().has(site))
 		game.drop_tools()

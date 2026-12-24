@@ -5,7 +5,6 @@ const Lens=preload("lens.gd")
 const Way=preload("walkway.gd")
 const Rounds = preload("rounds.gd")
 const Games = preload("games.gd")
-const Duels = preload("duels.gd")
 const Caravan = preload("caravan.gd")
 const March = preload("march.gd")
 const Atlas = preload("../core/landmarks.gd")
@@ -35,7 +34,7 @@ static func point(m: Dictionary, alpha: float, state := {}) -> Vector2:
 	if m.stage == "packing" or m.has("rally"):
 		return Lens.pos(m.post)
 	if m.stage == "meet":
-		return Lens.pos(m.cell)+(Duels.arena(state,m.cell)*.7 if m.choice=="battle" else Vector2.ZERO)
+		return Lens.pos(m.get("yard",m.cell))
 	if m.has("columns"):return March.member(state,m,0,alpha).origin
 	var center := March.sample(m.route,Party.distance(m,alpha)).origin
 	var group := Rect2(center,Vector2.ZERO)
@@ -76,12 +75,13 @@ static func collect(on, objects: Array) -> void:
 		return
 	var p := point(m,on.fraction,s)
 	if m.stage == "meet":
-		if not on.visible_area.has_point(p):return
+		if m.has("fight") or not on.visible_area.has_point(p):return
 		p = Lens.pos(m.cell)
 		objects.append([p.y+185,"meeting",p,m])
 	else:
 		for i in March.count(m):
 			var pose := March.member(s,m,i,on.fraction)
+			if m.stage=="back" and m.crew:pose.origin=on.fray.settle(Vector3i(0,s.get("seat",0),m.crew[i]),pose.origin,s.tick+on.fraction)
 			if pose.y==Vector2.ZERO or not on.visible_area.has_point(pose.origin):continue
 			objects.append([pose.origin.y+2,"party",pose.origin,m,pose.x,i])
 
@@ -171,10 +171,6 @@ static func _party(on, p: Vector2, m: Dictionary, v: Vector2, index: int) -> voi
 
 # A meeting is as small as the people in it: one plane about its middle (frames.gd).
 static func meeting(on, p: Vector2, m: Dictionary) -> void:
-	if m.choice=="battle":
-		Duels.draw(on,p,m,on.model.s.landmarks[m.cell])
-		scoreboard(on,p+Duels.arena(on.model.s,m.cell)+Vector2(0,51),m)
-		return
 	Pen.Frames.small(on,p)
 	_meeting(on,p,m)
 	Pen.Frames.full(on)

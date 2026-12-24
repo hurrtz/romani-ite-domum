@@ -8,6 +8,7 @@ const Response=preload("counterattack.gd")
 const Watch=Response.Watch
 const Atlas=Response.Atlas
 const G=Response.G
+const Party=Response.Party
 const Book=Response.Book
 const Calendar=preload("calendar.gd")
 const Vision=preload("vision.gd")
@@ -24,19 +25,25 @@ const TURN:=15.
 const FLIGHT:=13
 const IMPACT:=2
 const HIT:=70
-# One private's share of a village's defence (expedition.gd, strength).
-const SOLDIER:=4
 
 static func distance(a:int,b:int) -> int:
 	return G.hops(a,b)
 
+# Nobody throws stones at their own soldiers.
+static func besieged(s:Dictionary,camp:int) -> bool:
+	return s.mission.get("cell")==camp and s.mission.has("fight")
+
 # Hostile ground in sight: a village that has made no treaty and still has
-# more than one defender, or a garrison an enemy has taken.
-static func targets(s:Dictionary,cell:int) -> Array:
+# more than one defender, a garrison an enemy has taken, or one of another
+# town on this island. A Hall is no target.
+static func targets(town,cell:int) -> Array:
+	var s:Dictionary=town.s
 	var choices:=[]
+	for fort in town.forts:
+		if not s.get("marches",[]).any(func(m):return m.cell==fort and m.has("fight")):choices.append(fort)
 	for camp in s.landmarks:
 		var e:Dictionary=s.landmarks[camp]
-		if e.id>=Atlas.CULTURE and e.found>=0 and e.resolved<0 and e.get("damage",0)<e.defence-1:
+		if e.id>=Atlas.CULTURE and e.found>=0 and e.resolved<0 and Party.hosts(s,camp)>1 and not besieged(s,camp):
 			choices.append(camp)
 	for site in s.sites:
 		if s.sites[site].has("captor"):choices.append(site)
@@ -68,7 +75,7 @@ static func work(town,cell:int,b:Dictionary) -> void:
 	if e.left>0:return
 	match e.phase:
 		"wait":
-			var list:=targets(s,cell)
+			var list:=targets(town,cell)
 			if not list:
 				e.left=RELOAD
 				return
@@ -92,7 +99,7 @@ static func status(town,cell:int) -> String:
 	match b.engine.phase:
 		"aim":return "Taking aim"
 		"back":return "Swinging the arm back"
-	if not targets(s,cell):return "No enemy in reach"
+	if not targets(town,cell):return "No enemy in reach"
 	return "Next stone in %d s"%ceili(b.engine.left*Calendar.REAL_SECONDS/float(Calendar.HZ))
 
 # Commit the destination when the arm releases. A reload during flight
@@ -132,30 +139,42 @@ static func bombard(town,camp:int) -> void:
 	siege.ready=s.tick+RELOAD
 	launch(town,camp,pick(s,camp,list),true)
 
-# A hit costs one soldier. A garrison left with nobody inside is destroyed.
+# A hit kills one soldier inside. A garrison left with nobody is destroyed
+# (nobMilitary.cpp:1509). Whoever fights at the gate stands outside, and an
+# enemy at the gate takes the building instead.
+static func crush(town,post:int) -> void:
+	var s:Dictionary=town.s
+	var defenders:=Watch.present(s,post)
+	var inside:=defenders.filter(func(g):return not g.has("outside"))
+	if defenders and not inside:return
+	# The last guard holds the walls while the others are on a campaign.
+	if defenders.size()<2 and Watch.committed(s,post):return
+	if inside:Party.Clash.slay(town,inside.front())
+	if defenders.size()<2 and not Watch.fighting(s,post):town.fall(post)
+	else:town.reindex()
+
+# Stones that fly from one town to another.
+static func across(players:Array) -> void:
+	for town in players:
+		for shot in town.s.get("shots",[]):
+			if shot.enemy or not town.forts.has(shot.target):continue
+			for enemy in players:
+				var b:Dictionary=enemy.s.sites.get(shot.target,{})
+				if is_same(enemy,town) or not b.has("beds") or b.closing:continue
+				var age:int=town.s.tick-shot.start
+				if age==0:enemy.notice("Watch",shot.target,"A catapult is firing at your %s."%Watch.Book.NAMES[b.kind].to_lower())
+				elif age==FLIGHT and shot.impact==shot.target:crush(enemy,shot.target)
+
 static func strike(town,shot:Dictionary) -> void:
 	var s:Dictionary=town.s
 	var post:int=shot.target
 	if shot.impact!=post:return
 	if shot.enemy:
-		if not eligible(town,post):return
-		var defenders:=Watch.present(s,post)
-		if Watch.fighting(s,post):
-			# Whoever duels stands outside the walls.
-			defenders=defenders.filter(func(g):return g.id!=s.raid.guard)
-			if not defenders:return
-		var g:Dictionary=defenders.front()
-		# The last guard holds the walls while the others are on a campaign.
-		if defenders.size()==1 and Watch.committed(s,post):return
-		if defenders.size()==1:
-			town.fall(post)
-			return
-		Response.retreat(g,town.route(post,town.Warehouses.lodge(town,post,town.Warehouses.SOLDIER)))
-		town.reindex()
+		if eligible(town,post):crush(town,post)
 	elif s.landmarks.has(post):
 		var village:Dictionary=s.landmarks[post]
 		if village.resolved>=0:return
-		village.damage=mini(village.defence-1,village.get("damage",0)+SOLDIER)
+		if Party.hosts(s,post)>1 and not besieged(s,post):village.losses=village.get("losses",0)+1
 	elif s.sites.get(post,{}).has("captor"):
 		Response.release(town,post)
 		town.fall(post)
@@ -185,9 +204,9 @@ static func valid(s:Dictionary) -> bool:
 		if distance(post,e.target)>REACH or e.way!=heading(post,e.target):return false
 		if e.left>Trails.ticks(TURN*(absi(turns(e.way))+(1 if e.phase=="aim" else 3))):return false
 	for e in s.landmarks.values():
-		if not (e.has("damage") or e.has("battery") or e.has("besieged")):continue
+		if not (e.has("losses") or e.has("battery") or e.has("besieged")):continue
 		if e.id<Atlas.CULTURE or e.found<0 or not is_same(e.get("besieged",true),true):return false
-		if not e.get("damage",0) is int or e.get("damage",0)<0 or e.get("damage",0)>=e.defence:return false
+		if e.has("losses") and (not e.losses is int or e.losses<1 or e.losses>ceili(e.defence/4.)):return false
 		if e.has("battery"):
 			var a=e.battery
 			if not a is Dictionary or not a.get("stone") is int or not a.get("ready") is int:return false

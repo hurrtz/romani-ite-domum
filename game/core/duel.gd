@@ -1,11 +1,11 @@
 extends RefCounted
 
-# One round of a battle is one duel, as in Settlers II (RttR
+# Two soldiers against each other, as in Settlers II (RttR
 # nodeObjs/noFighting.cpp): the two walk up to each other, then strike by
 # turns. A blow is warded off with the shield or the blade, or it hits. The
-# loser goes down on a knee and makes room for the next of their side, the
-# winner stays on. Who wins the round is decided elsewhere (round_won). This
-# only tells how, always the same way for the same round.
+# loser falls and does not get up again, the winner stays on. Who wins is
+# decided elsewhere (clash.gd). This only tells how, always the same way for
+# the same duel.
 const OPENING := 14
 # RttR gives a blow 15 game frames, three quarters of a second.
 const BLOW := 8
@@ -38,6 +38,10 @@ static func plan(key: int, win: bool) -> Dictionary:
 		blows.append({"by":by,"stroke":stroke,"answer":answer})
 	return {"winner":winner,"blows":blows}
 
+# When the last blow lands. From then on the loser falls (view/fallen.gd).
+static func deadly(fight: Dictionary) -> int:
+	return OPENING+(fight.blows.size()-1)*BLOW+CONTACT
+
 # → which blow is being struck at a time in the round and how far it is, in
 # ticks. Before the first the index is -1, after the last it is their count.
 static func beat(fight: Dictionary, tick: float) -> Vector2:
@@ -52,9 +56,3 @@ static func contacts(fight: Dictionary) -> Array:
 	for i in fight.blows.size():
 		if fight.blows[i].answer!="dodge":list.append(OPENING+i*BLOW+CONTACT)
 	return list
-
-# Swordsmen fight first, then those who lay down a bow. The front of the
-# line is up; whoever was beaten goes to the back. → the place of a member in
-# the line after so many defeats: 0 fights, 1 is next.
-static func place(line: Array, member: int, lost: int) -> int:
-	return posmod(line.find(member)-lost,line.size())

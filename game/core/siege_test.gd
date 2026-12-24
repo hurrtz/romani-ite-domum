@@ -36,14 +36,21 @@ func play(seed_value:int,delay:int) -> void:
 	assert(Siege.challenge(t)=="")
 	assert(Siege.challenge(t)!="" and valid(s))
 	var m:Dictionary=s.siege
+	var men:=[t.Garrison.living(s).size(),t.Garrison.living(t.rival.s).size()]
+	var crews:=[m.ours.size(),m.theirs.size()]
 	while m.stage=="duel":
 		t.advance()
-		if m.elapsed==7:assert(valid(s))
+		if m.elapsed%50==7:assert(valid(s))
+	assert(s.tick==delay and t.rival.s.tick==delay)
+	assert(0 in [m.ours.size(),m.theirs.size()] and m.ours.size()+m.theirs.size()>0)
 	var winner=t if Siege.won(s) else t.rival
 	var loser=t.rival if Siege.won(s) else t
 	assert(valid(s) and t.winner() and loser.relics.is_empty())
+	assert(loser.s.guards.is_empty() and loser.s.burns.has(G.HOME) and loser.s.sites.size()==1 and loser.s.strays.size()>2)
+	var side:=0 if winner==t else 1
+	assert(winner.Garrison.living(winner.s).size()==men[side]-crews[side]+[m.ours,m.theirs][side].size())
 	var spoils:Dictionary=loser.s.sites[G.HOME].stock.duplicate()
-	assert(spoils.gold==17 and loser.s.tick==delay)
+	assert(spoils.gold==17)
 	for i in 12:t.advance()
 	assert(loser.s.sites[G.HOME].stock==spoils and m.stage=="ruins")
 	if winner==t:
@@ -67,7 +74,7 @@ func play(seed_value:int,delay:int) -> void:
 			print(seed_value," ",delay,"  ",t.winner()," ",recovery.stage)
 			stages[recovery.stage]=true
 			assert(valid(s))
-		assert(loser.s.tick==delay and not winner.s.has("spoils"))
+		assert(not winner.s.has("spoils"))
 		if recovery.stage in ["back","deposit"]:
 			assert(loser.s.sites[G.HOME].stock.is_empty() and recovery.goods==spoils)
 			assert(winner.stock_report("gold").moving>=17 and winner.total_stock().gold==34)
@@ -80,7 +87,7 @@ func play(seed_value:int,delay:int) -> void:
 		else:assert(loser.s.sites[G.HOME].stock==spoils and not recovery.goods)
 	assert(m.stage=="claimed" and stages.size()==4 and valid(s))
 	assert(winner.amount(G.HOME,"gold")==34 and winner.s.spoils==[0] and winner.relics.size()==1)
-	assert(loser.s.tick==delay and not loser.total_stock().gold)
+	assert(loser.s.tick==winner.s.tick and not loser.total_stock().gold)
 	for i in 120:t.advance()
 	assert(valid(s) and winner.amount(G.HOME,"gold")==34)
 
