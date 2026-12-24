@@ -397,9 +397,16 @@ static func field(town, cell: int, alpha: float) -> Dictionary:
 
 # Sort in ground coordinates. Lifting a rooftop never brings a more
 # distant tree in front of it. Rigid scenes sit on one level base.
+# A Hall reaches far behind its plot. Its picture moves with the bearing so
+# that the walls keep their ground, and ruins and fire lie in their middle.
+static func stand(objects:Array,p:Vector2,what:String,cell:int,b:Dictionary,remains:bool) -> void:
+	var side:=Lens.side(b.facing)
+	var place:=p+(Pen.Approach.middle(b.culture,b.kind,side) if remains else Pen.Approach.seat(b.culture,b.kind,side))
+	objects.append([p.y+Pen.Approach.nearness(b.culture,b.kind,side),what,place,cell])
+
 func anchor(obj:Array) -> Vector2:
 	match obj[1]:
-		"flag":return Lens.pos(obj[3])
+		"flag","house","house_seen","fire":return Lens.pos(obj[3])
 		"timber","roster":return Lens.pos(obj[5])
 		"arrow":return obj[3].cover
 	return obj[2]
@@ -474,11 +481,15 @@ func collect(objects: Array, jobs: Dictionary, own: bool) -> void:
 				objects.append(obj)
 	for cell in model.s.get("burns",{}):
 		var p:=Lens.pos(cell)
-		if visible_area.has_point(p) and model.charted(cell):objects.append([p.y,"fire",p,cell])
+		if visible_area.has_point(p) and model.charted(cell):
+			# The fire of a Hall burns where its walls stood.
+			var fire:Dictionary=model.s.burns[cell]
+			if fire.has("facing"):stand(objects,p,"fire",cell,fire,true)
+			else:objects.append([p.y,"fire",p,cell])
 	for cell in model.s.sites:
 		if model.s.sites[cell].closing:continue
 		var p := Lens.pos(cell)
-		if visible_area.has_point(p) or (G.hall(model.s,cell) and visible_area.grow(52.).has_point(p)):
+		if visible_area.has_point(p) or (G.hall(model.s,cell) and visible_area.grow(150.).has_point(p)):
 			var site: Dictionary = model.s.sites[cell]
 			if not site.ready:
 				var work := Construction.plan(model,cell,fraction)
@@ -486,7 +497,7 @@ func collect(objects: Array, jobs: Dictionary, own: bool) -> void:
 				objects.append([p.y,"plan",p,cell,work])
 				objects.append([p.y+(130 if focus==cell else 20),"crew",p,cell,work])
 				continue
-			objects.append([p.y,"house",p,cell])
+			stand(objects,p,"house",cell,{"kind":site.kind,"facing":site.facing,"culture":Pen.style(model.s,site)},site.get("ruined",false))
 			if site.get("ruined",false):continue
 			if site.kind=="barracks":Drill.collect(self,objects,cell,Workshop.time_at(self,cell,site))
 			if Workshop.illustrated(site.kind) and not piers.has(cell):
@@ -624,7 +635,10 @@ func collect_others(objects:Array,jobs:Dictionary,owners:PackedByteArray) -> voi
 	for cell in memory.sites:
 		if player.sees(cell) or not player.charted(cell):continue
 		var p:=Lens.pos(cell)
-		if visible_area.has_point(p):objects.append([p.y,"house_seen",p,memory.sites[cell]])
+		var seen:Dictionary=memory.sites[cell]
+		if visible_area.has_point(p) or (seen.kind=="hall" and visible_area.grow(150.).has_point(p)):
+			stand(objects,p,"house_seen",cell,seen,seen.get("ruined",false))
+			objects.back().append(seen)
 	for cell in memory.flags:
 		if player.sees(cell) or not player.charted(cell):continue
 		var pole:=Lens.pos(cell)
@@ -700,8 +714,9 @@ func draw_all(objects:Array,jobs:Dictionary,owners:PackedByteArray) -> void:
 	elif not fieldwork.is_empty():
 		area = Rect2(target-Vector2(39,44),Vector2(78,55))
 	elif model.s.sites.has(focus):
-		var bounds := Pen.silhouette(model.s.sites[focus].kind,Pen.style(model.s,model.s.sites[focus]),Lens.side(model.s.sites[focus].facing))
-		bounds.position += target
+		var seen: Dictionary = model.s.sites[focus]
+		var bounds := Pen.silhouette(seen.kind,Pen.style(model.s,seen),Lens.side(seen.facing))
+		bounds.position += target+Pen.Approach.seat(Pen.style(model.s,seen),seen.kind,Lens.side(seen.facing))
 		area = area.merge(bounds)
 	# Inspect a workplace at map scale without following its employees,
 	# changing the sound mix or hiding the neighbours' own workers.
@@ -802,7 +817,7 @@ func draw_all(objects:Array,jobs:Dictionary,owners:PackedByteArray) -> void:
 			"rope": Pack.tether(self,obj[2],obj[3],obj[4])
 			"flag": draw_flag(obj[3],obj[2],model.s.get("culture",0),Livery.seat(model.s) if several else -1,night)
 			"flag_seen": draw_flag(obj[3],obj[2],obj[4].culture,obj[4].seat,0.)
-			"house_seen": draw_last_seen(obj[2],obj[3])
+			"house_seen": draw_last_seen(obj[2],obj[4])
 			"streamer": Livery.on_stone(self,obj[3],int(elapsed*7+obj[2].x)%8,obj[2])
 			"stack": draw_queue(obj[2],obj[4])
 			"shrub":Understory.draw(self,obj[2],obj[3],obj[4],season,frost)

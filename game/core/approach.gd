@@ -94,6 +94,31 @@ static func reflected(culture: int, kind: String, side: int) -> bool:
 static func direction(culture: int, kind: String, side: int) -> Vector2:
 	return Vector2(-1,1) if reflected(culture,kind,side) else Vector2.ONE
 
+# Every other building stands on the middle of its plot. A Hall is much
+# larger and stands behind its plot, seen from the flag. This is the middle
+# of its walls on the ground, measured in the unreflected picture.
+const HALLS:=[Vector2(-44,-27),Vector2(2,-30),Vector2(-11,-31),Vector2(6,-26),Vector2(-37,-30)]
+
+# Where that middle is on the map, from the plot. It lies on the line from
+# the wall with the door straight back, so that it is the same spot of
+# ground however the camera is turned.
+static func middle(culture:int,kind:String,side:int) -> Vector2:
+	if kind!="hall" or not side:return Vector2.ZERO
+	var walls:Vector2=HALLS[culture]*direction(culture,kind,side)
+	var front:=G.wall(absi(side))
+	var depth:=-(walls.x*front.x+4.*walls.y*front.y)/(2.*front.x*front.x)
+	return -depth*G.wall(side)
+
+# How far the picture has to move from the plot to stand there.
+static func seat(culture:int,kind:String,side:int) -> Vector2:
+	if kind!="hall" or not side:return Vector2.ZERO
+	return (middle(culture,kind,side)-HALLS[culture]*direction(culture,kind,side)).round()
+
+# How much nearer to the viewer than its plot a building counts when things
+# hide each other. Seen from behind, a Hall lies in front of its plot.
+static func nearness(culture:int,kind:String,side:int) -> float:
+	return maxf(0.,2.*middle(culture,kind,side).y)
+
 static func entry(s:Dictionary,cell:int,turn:=0,finished:=false) -> Vector2:
 	var b:Dictionary=s.sites[cell]
 	var face:=G.side(b.facing,turn)
@@ -103,7 +128,7 @@ static func entry(s:Dictionary,cell:int,turn:=0,finished:=false) -> Vector2:
 		var doors:Array=Measurements.DOORS.get(key(style,b.kind),[])
 		if doors:
 			var gate:Vector3i=doors.front()
-			return Vector2(gate.x,gate.y)*direction(style,b.kind,face)
+			return Vector2(gate.x,gate.y)*direction(style,b.kind,face)+seat(style,b.kind,face)
 	return G.wall(face)*.375
 
 static func landing(s:Dictionary,cell:int,turn:=0) -> Vector2:

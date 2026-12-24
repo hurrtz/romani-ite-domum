@@ -113,6 +113,8 @@ A regular click on a workplace or building site keeps the map at the current pos
 
 Make the Harbour Hall the easiest building to find from across town. Keep neighbouring doors and flags accessible as people pass. Clicking the upper storeys or the belfry should open the Hall. A person who goes through a door spends a short time out of sight before coming out again. Let the carrier go inside while the pack animals wait. Show a guard disappear through the gate before they reappear in the yard or on a parapet. Give the sentry a normal stride, a turn and a real pause.
 
+**Decision · 2026-12-24** (owner). A building keeps its ground when the camera turns. Every picture stands on the middle of its plot except the Hall, which is much larger and lies behind its plot, seen from the flag. [Where the walls of each Hall stand](../core/approach.gd) is measured once per people, and each of the four views moves the picture there, with its door, lights, bell, fire and ruins. Pointing at it follows the picture. [One spot of ground from all four sides](../core/bearings_test.gd).
+
 Show paper being pressed, type being set, print bound into books, cloth changing colour, hot copper being poured and tarts being taken out of the oven. Tie waterwheel motion to actual work. At the pavilion put the goods of the chosen event on the table. Let the hosts start the celebration when everyone has reached the gate. Follow arriving neighbours along their path and show them go home when it ends. Retain the same moment of work, song and movement after a pause or reload.
 
 ## Grain, water and cloth

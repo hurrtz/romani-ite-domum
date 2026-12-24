@@ -219,6 +219,18 @@ static func hall_at(culture:int,side:int,point:Vector2) -> bool:
 	var i:=floori(at.y)*int(size.x)+floori(at.x)
 	return (hall_masks[culture][i>>3]&(1<<(i&7)))!=0
 
+# The same for a point of the map, measured from the plot of the Hall.
+static func hall_covers(s:Dictionary,cell:int,point:Vector2) -> bool:
+	var b:Dictionary=s.sites[cell]
+	var side:=Lens.side(b.facing)
+	var walls:=style(s,b)
+	return hall_at(walls,side,point-Approach.seat(walls,"hall",side))
+
+# How much nearer to the viewer than its plot a building stands.
+static func nearness(s:Dictionary,cell:int) -> float:
+	var b:Dictionary=s.sites[cell]
+	return Approach.nearness(style(s,b),b.kind,Lens.side(b.facing))
+
 # Whether a building's picture hides a point of the ground behind it,
 # measured from its own plot. The Hall has an exact mask. Elsewhere
 # take the body of the picture without eaves, chimney tops and masts.
@@ -226,7 +238,7 @@ static func covers(s:Dictionary,cell:int,point:Vector2) -> bool:
 	var b:Dictionary=s.sites[cell]
 	var side:int=Lens.side(b.get("facing",0))
 	var walls:=style(s,b)
-	if b.kind=="hall":return hall_at(walls,side,point)
+	if b.kind=="hall":return hall_covers(s,cell,point)
 	var id:=Approach.frame(b.kind)
 	if id<0:return false
 	var body:Rect2=Measurements.BOUNDS[profile(walls,side)*TYPES.size()+id]

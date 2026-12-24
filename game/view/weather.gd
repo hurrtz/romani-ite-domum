@@ -158,6 +158,7 @@ func windows(town, padded: Rect2) -> void:
 		var walls:=Pen.style(town.s,site)
 		var face:=Pen.profile(walls,Lens.side(site.facing))
 		var sign_xy:=Pen.direction(walls,site.kind,Lens.side(site.facing))
+		p+=Pen.Approach.seat(walls,site.kind,Lens.side(site.facing))
 		for offset in Anchors.WINDOWS.get(Pen.key(face,site.kind),[]):
 			glow(p+offset*sign_xy,14,night*.39)
 		if site.kind == "light":

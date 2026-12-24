@@ -112,7 +112,7 @@ func check_memory(town) -> void:
 		await turn_to(turn)
 		var picture:Dictionary=life.gather()
 		var seen:Array=picture.objects.filter(func(o):return o[1]=="house_seen" and o[2]==game.Lens.pos(cell))
-		assert(seen.size()==1 and seen[0][3].kind==kind and seen[0][3].seat==1)
+		assert(seen.size()==1 and seen[0][3]==cell and seen[0][4].kind==kind and seen[0][4].seat==1)
 		assert(picture.objects.any(func(o):return o[1]=="flag_seen" and o[3]==flag))
 		for i in picture.objects.size():
 			if picture.owners[i]==1:assert(town.sees(life.whereabouts(picture.objects[i])))

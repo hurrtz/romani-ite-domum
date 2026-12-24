@@ -2,6 +2,8 @@ extends RefCounted
 
 const Calendar=preload("calendar.gd")
 const Book=preload("catalog.gd")
+const G=preload("grid.gd")
+const Peoples=preload("communities.gd")
 # In dry weather use the original 3700 frames (RttR nodeObjs/noFire.cpp).
 # Only the flaming part can be shortened by rain.
 const CLEAR:=3700/6
@@ -61,5 +63,7 @@ static func valid(s:Dictionary) -> bool:
 		if not soaked is int or soaked<0 or soaked>=FLAMES or soaked>(s.tick-fire.start)*(DOWNPOUR-1):return false
 		if age(fire,s.tick)>=CLEAR:return false
 		if not fire.get("kind") is String or not Book.COST.has(fire.kind):return false
+		if fire.has("facing")!=fire.has("culture"):return false
+		if fire.has("facing") and (fire.facing not in G.STEPS or not fire.culture is int or fire.culture not in range(Peoples.NAMES.size())):return false
 		if s.sites.has(cell) and not s.sites[cell].has("ruined") and (not s.sites[cell].closing or fire.kind!=s.sites[cell].kind):return false
 	return true

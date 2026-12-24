@@ -16,9 +16,9 @@ func run() -> void:
 		var flag:=G.pos(town.front(G.HOME))
 		print(i,"  ",bounds,"  ",sill,"  ",flag)
 		assert(bounds.size.x>=150. and bounds.size.y>=160. and bounds.has_point(sill))
-		# As in Settlers II the door is above the middle of the plot. The
-		# steps lead down to the flag, which stands on open ground.
-		assert(sill.x*flag.x>0 and flag.y-sill.y>32. and not Pen.hall_at(i,side,flag))
+		# The steps lead from the door down to the flag, which stands on
+		# open ground.
+		assert((flag-sill).x*G.wall(side).x>0 and flag.y-sill.y>20. and not Pen.hall_covers(town.s,G.HOME,flag))
 		assert(town.s.sites.has(G.HOME) and hall.stock)
 		game.replace_game(town,game.HOME_CAMERA,game.DEFAULT_ZOOM)
 		game.set_speed(0)
@@ -26,16 +26,25 @@ func run() -> void:
 		await frame("town"+str(i))
 		var tower:Vector2=Pen.Measurements.BELLS[i]*Pen.direction(i,"hall",side)
 		assert(Pen.hall_at(i,side,tower))
+		tower+=Pen.Approach.seat(i,"hall",side)
 		if DisplayServer.get_name()!="headless":
 			assert(game.pick(game.world.to_global(tower))==G.HOME,str(tower))
 			assert(game.pick(game.world.to_global(Vector2(0,-37)))==G.HOME)
-			assert(game.pick(game.screen(flag,Vector2(-13,-20)))==town.front(G.HOME))
-			var sky:=bounds.position+Vector2(3,3)
-			assert(not Pen.hall_at(i,side,sky))
+			assert(game.pick(game.screen(flag,Vector2(9,-24)))==town.front(G.HOME))
+			assert(not Pen.hall_at(i,side,bounds.position+Vector2(3,3)))
 			click(game.world.to_global(tower))
 			assert(game.hud.has("house/%d"%G.HOME))
 			game.hud.close_all()
 			game.drop_tools()
+			# The belfry answers from all four sides, wherever the walls stand.
+			for turn in 4:
+				var face:=G.side(hall.facing,turn)
+				game.replace_game(town,G.pos(G.HOME,turn),game.DEFAULT_ZOOM,turn)
+				await frame("side%d-%d"%[i,turn])
+				tower=Pen.Measurements.BELLS[i]*Pen.direction(i,"hall",face)+Pen.Approach.seat(i,"hall",face)
+				assert(game.pick(game.world.to_global(tower))==G.HOME,str([i,turn,tower]))
+			game.replace_game(town,game.HOME_CAMERA,game.DEFAULT_ZOOM)
+			game.set_speed(0)
 		game.center=Vector2(0,-54)
 		game.magnification=3.2
 		game.hidden_ui=true

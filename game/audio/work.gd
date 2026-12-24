@@ -5,6 +5,7 @@ const Places=preload("../core/workplaces.gd")
 const Batches=Places.Batches
 
 const G = preload("../core/grid.gd")
+const Approach = preload("../core/approach.gd")
 const Archery = preload("../art/archery_atlas.gd")
 const RangeWork = preload("../art/drilling_atlas.gd")
 const Tracker = preload("../art/tracker_atlas.gd")
@@ -387,7 +388,7 @@ func nearby(town, focus: int, center: Vector2, zoom: float, size: Vector2) -> Di
 			var berth:int=town.of_kind(kind)
 			events.append(["sail",source_point(town,berth,"sail"),berth,2])
 	if tick>=0 and crossed(tick,s.tick,Calendar.FIRST_BELL,Calendar.BELL_PERIOD):
-		events.append(["belfry",Lens.pos(G.HOME)+Anchors.BELLS[s.culture],G.HOME,2])
+		events.append(["belfry",Lens.pos(G.HOME)+Approach.seat(s.culture,"hall",Lens.side(s.sites[G.HOME].facing))+Anchors.BELLS[s.culture],G.HOME,2])
 	visit(s,events)
 	clashes(town,events)
 	for item in events:

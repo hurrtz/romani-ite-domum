@@ -73,8 +73,9 @@ func covered(sim,cell:int,point:=Vector2.INF) -> bool:
 	for y in range(-4,5):
 		for x in range(-4,5):
 			var front:int=cell+x+y*G.SIDE
-			if front==cell or G.distance(front,cell)>4.5 or Lens.pos(front).y<=here.y:continue
-			if sim.s.sites.has(front) and Pen.covers(sim.s,front,point-pin_at(front)):return true
+			if front==cell or G.distance(front,cell)>4.5 or not sim.s.sites.has(front):continue
+			if Lens.pos(front).y+Pen.nearness(sim.s,front)<=here.y:continue
+			if Pen.covers(sim.s,front,point-pin_at(front)):return true
 	return false
 
 # A mine's badge moves aside for the sign a geologist left on the point.
@@ -200,7 +201,7 @@ func site(sim,plan:Dictionary) -> void:
 	var color:=Color("baffb5") if ok else Color("ff7352")
 	outline(cell,color,2.2,true)
 	var side:int=link[1]-cell if link else plan.side
-	Pen.house(self,kind,pin_at(cell),sim.s.culture,1.,Color(color,.78),Lens.side(side))
+	Pen.house(self,kind,pin_at(cell)+Pen.Approach.seat(sim.s.culture,kind,Lens.side(side)),sim.s.culture,1.,Color(color,.78),Lens.side(side))
 	if not side:return
 	var door:=pin_at(cell+side)
 	var dir:=(door-pin_at(cell)).normalized()

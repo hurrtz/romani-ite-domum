@@ -56,6 +56,8 @@ static func blaze(town) -> Dictionary:
 		if b.has("harvest"):Woodland.finish(town,b)
 		if b.has("hunt"):Hunter.deliver(town,b)
 		if b.ready and not b.closing:fires[n]={"start":s.tick,"kind":b.kind}
+		# Where the walls of a Hall stood depends on its door and its builders.
+		if fires.has(n) and G.hall(s,n):fires[n].merge({"facing":b.facing,"culture":b.get("origin",s.culture)})
 	return fires
 
 # → where somebody is right now: the way they walk on and how far along it.

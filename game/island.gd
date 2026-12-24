@@ -592,19 +592,21 @@ func pick(point: Vector2) -> int:
 	for rival in town.rivals:
 		for cell in rival.s.sites:
 			var p := pos - Lens.ground(town.s,cell)
-			if Lens.pos(cell).y>depth and absf(p.x)<34. and p.y<=12. and p.y>=-52. and town.charted(cell):
+			var on:bool=world.life.Pen.hall_covers(rival.s,cell,p) if G.hall(rival.s,cell) else absf(p.x)<34. and p.y<=12. and p.y>=-52.
+			var near:float=Lens.pos(cell).y+world.life.Pen.nearness(rival.s,cell)
+			if near>depth and on and town.charted(cell):
 				best = cell
-				depth = Lens.pos(cell).y
+				depth = near
 	for cell in town.s.sites:
-		var base := Lens.pos(cell)
+		var near:float=Lens.pos(cell).y+world.life.Pen.nearness(town.s,cell)
 		var p := pos - Lens.ground(town.s,cell)
-		if base.y<=depth:continue
+		if near<=depth:continue
 		var covers:=absf(p.x)<34. and p.y<=12. and p.y>=-52.
-		if cell==G.HOME:
-			covers=world.life.Pen.hall_at(town.s.culture,Lens.side(town.s.sites[cell].facing),p)
+		if G.hall(town.s,cell):
+			covers=world.life.Pen.hall_covers(town.s,cell,p)
 		if covers:
 			best = cell
-			depth = base.y
+			depth = near
 	return best if best>=0 else ground
 
 func read_only() -> bool:
