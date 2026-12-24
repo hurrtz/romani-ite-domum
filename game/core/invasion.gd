@@ -19,6 +19,12 @@ const Downfall=preload("downfall.gd")
 # at normal speed. RttR has no such rule, but here the Halls lie so close
 # together that the first watchtower is within reach of the enemy.
 const DELAY:=[9000,6000,3600]
+# Or as the island was opened: at once, after one hour, after two, never.
+const PEACE:=[0,-1,12000,24000,1<<40]
+static func peace(s:Dictionary) -> int:
+	var choice:int=s.options.get("truce",1)
+	return DELAY[s.level] if choice==1 else PEACE[choice]
+
 # How long it rests between two attacks. RttR: 2500, 750 and 100 game frames
 # (ai/aijh/AIPlayerJH.cpp:176-191).
 const REST:=[417,125,17]
@@ -148,7 +154,7 @@ static func send(town,enemy,cell:int,count:int,weak:=false) -> String:
 # a third of their number has to be there, or soldiers would leave singly.
 static func raid(town,players:Array) -> void:
 	var s:Dictionary=town.s
-	if s.tick<maxi(DELAY[s.level],s.get("regroup",0)) or s.tick%16!=s.seat*3:return
+	if s.tick<maxi(peace(s),s.get("regroup",0)) or s.tick%16!=s.seat*3:return
 	s.regroup=s.tick+REST[s.level]
 	var targets:=[]
 	for other in players:

@@ -27,8 +27,8 @@ static func is_mule(p: Dictionary) -> bool:
 	return p.has("tack")
 
 # Every Hall also houses its starting soldiers, who are residents.
-static func capacity(b: Dictionary) -> int:
-	return START_HELPERS+preload("garrison.gd").START_GUARDS if b.kind=="hall" else 0
+static func capacity(s: Dictionary, b: Dictionary) -> int:
+	return START_HELPERS+preload("garrison.gd").founding(s) if b.kind=="hall" else 0
 
 # A helper is a person in a warehouse without a trade.
 static func helpers(s:Dictionary,hall:int) -> int:
@@ -102,10 +102,10 @@ static func depart(s: Dictionary, b: Dictionary) -> void:
 
 static func settle(s: Dictionary, cell: int) -> void:
 	var b: Dictionary = s.sites[cell]
-	if not b.ready or capacity(b)==0 or b.has("family"):
+	if not b.ready or capacity(s,b)==0 or b.has("family"):
 		return
 	b.family=[]
-	for i in capacity(b):
+	for i in capacity(s,b):
 		b.family.append(create(s,cell))
 
 static func create(s:Dictionary, cell:int) -> int:

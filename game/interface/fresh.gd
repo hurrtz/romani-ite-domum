@@ -6,6 +6,7 @@ const Sim:=preload("../core/voyage.gd")
 const Options:=Sim.Options
 const Peoples:=Sim.Communities
 const Mettle:=preload("../core/mettle.gd")
+const Advanced:=preload("advanced.gd")
 const Frontier=Sim.Frontier
 const OPENINGS:={
 	"battle":"Settle one island with up to four opponents. Defend your Hall and take theirs.",
@@ -14,23 +15,20 @@ const OPENINGS:={
 	"race":"Gullhaven settles a coast of its own. Light the headland first, or take its Hall.",
 }
 const ROWS:=[["landscape","Landscape"],["size","Size"],["resources","Resources"],["supplies","Stores"]]
-const SEASONS:=[
-	["Cold and heat matter","In winter and in a heatwave people work at half speed unless a bathhouse near them is heated or filled. Soldiers feel the weather too."],
-	["Only to look at","Snow and sunshine change nothing."]
-]
 const RIGHT:=488.
 const WIDE:=472.
 var paper:=Map.new()
 var preview:=Sim.new()
 var clock:=0.
 var choosing:=false
+var advanced:=false
 var seats:=[]
 var typing:=false
 var digits:=""
 
-# Their crafts, and what their soldiers are like.
-static func about(people:int) -> String:
-	return Peoples.DESCRIPTIONS[people]+"\n"+Mettle.portrait(people)
+# Their crafts, and what their soldiers are like where that counts.
+func about(people:int) -> String:
+	return Peoples.DESCRIPTIONS[people]+("" if Mettle.alike(preview.s) else "\n"+Mettle.portrait(people))
 
 func begin(_words:Array) -> void:
 	var last:Dictionary=game.hud.front.current
@@ -39,7 +37,8 @@ func begin(_words:Array) -> void:
 	game.next_culture=last.get("culture",0)
 	game.next_options=last.get("options",Options.STANDARD).duplicate()
 	game.next_options.erase("opponents")
-	game.next_options.seasons=true
+	# Seasons matter unless the player has decided against them.
+	if not game.next_options.has("severity"):game.next_options.seasons=true
 	seats=last.get("lineup",[]).duplicate(true)
 	var count:=maxi(1,seats.size())
 	while seats.size()<4:seats.append(Frontier.DEFAULT[0].duplicate())
@@ -57,12 +56,18 @@ func refresh() -> void:
 	preview.s.mode=game.next_mode
 
 func title() -> String:
-	return "Opponents" if choosing else "New island"
+	return "Advanced settings" if advanced else "Opponents" if choosing else "New island"
 
 func size(_on) -> Vector2:
 	return Vector2(RIGHT+WIDE,560)
 
 func draw(on) -> void:
+	if advanced:
+		Advanced.draw(self,on)
+		on.button(area(0,518,150,36),"Back",".island")
+		on.button(area(160,518,190,36),"Usual settings",".usual",false,"Set all eight back",Options.changed(game.next_options)>0)
+		onward(on)
+		return
 	if choosing:
 		opponents(on)
 		return
@@ -92,18 +97,13 @@ func draw(on) -> void:
 		i+=1
 	i=0
 	for row in ROWS:
-		var y:=66.+i*56
+		var y:=66.+i*64
 		on.write(row[1],at(RIGHT,0).x,at(0,y+12).y,15,on.DIM,on.heavy)
 		var coast:bool=row[0]=="landscape"
 		var names:Array=G.Shores.NAMES if coast else Options.LABELS[row[0]]
 		var step:=(WIDE+2)/names.size()
 		for n in names.size():
 			on.button(area(RIGHT+n*step,y+18,step-2,30),names[n],".option/%s/%d"%[row[0],n],s.options.get(row[0],0)==n,G.Shores.DESCRIPTIONS[n] if coast else "",true,14)
-		i+=1
-	on.write("Seasons",at(RIGHT,0).x,at(0,310).y,15,on.DIM,on.heavy)
-	i=0
-	for row in SEASONS:
-		on.button(area(RIGHT+76+i*199,290,197,30),row[0],".seasons/%d"%(1-i),s.options.has("seasons")==(i==0),row[1],true,14)
 		i+=1
 	var pitch:=(RIGHT+WIDE+6)/Peoples.NAMES.size()
 	for people in Peoples.NAMES.size():
@@ -114,9 +114,16 @@ func draw(on) -> void:
 		on.centered(Peoples.NAMES[people],Rect2(card.position+Vector2(0,94),Vector2(card.size.x,22)),17,on.CREAM if chosen else on.INK,on.display)
 		on.centered(Peoples.HERITAGE[people].replace(" • ",", "),Rect2(card.position+Vector2(0,116),Vector2(card.size.x,20)),14,on.CREAM if chosen else on.DIM,on.normal)
 	on.planned(area(0,478,box.size.x,28))
-	if game.save_issue:on.write(game.save_issue,at(170,0).x,at(0,540).y,14,on.WARN)
+	if game.save_issue:on.lines(game.save_issue,at(456,0).x,at(0,518).y,304,14,on.WARN)
 	on.button(area(0,518,150,36),"Back","close/"+key)
-	if s.mode=="battle":on.button(area(box.size.x-190,518,190,36),"Opponents",".setup",true,"",true,18)
+	var changed:=Options.changed(game.next_options)
+	on.button(area(160,518,190,36),"Advanced settings",".advanced",false,"First season, map, mines, soldiers and more"+(". %d changed"%changed if changed else ""))
+	if changed:on.centered("%d changed"%changed,area(356,518,90,36),15,on.DIM,on.heavy)
+	onward(on)
+
+# In a Land battle the opponents are chosen before the island is settled.
+func onward(on) -> void:
+	if preview.s.mode=="battle":on.button(area(box.size.x-190,518,190,36),"Opponents",".setup",true,"",true,18)
 	else:on.button(area(box.size.x-190,518,190,36),"Set sail","begin",true,"",true,18)
 
 func opponents(on) -> void:
@@ -158,8 +165,19 @@ func act(words:Array) -> void:
 	match words[0]:
 		".setup":
 			choosing=true
+			advanced=false
 			return
-		".island":choosing=false
+		".island":
+			choosing=false
+			advanced=false
+		".advanced":
+			advanced=true
+			return
+		".advance":
+			if words.size()==3 and Options.USUAL.has(words[1]) and int(words[2]) in range(Options.CHOICES[words[1]].size()):
+				Options.choose(game.next_options,words[1],int(words[2]))
+		".usual":
+			for key in Options.USUAL:Options.choose(game.next_options,key,Options.USUAL[key])
 		".count":
 			game.next_opponents=seats.slice(0,clampi(int(words[1]),1,4))
 			return
@@ -174,9 +192,6 @@ func act(words:Array) -> void:
 		".mode":game.next_mode=words[1]
 		".people":
 			if int(words[1]) in range(Peoples.NAMES.size()):game.next_culture=int(words[1])
-		".seasons":
-			if words[1]=="1":game.next_options.seasons=true
-			else:game.next_options.erase("seasons")
 		".option":
 			if words[1]=="landscape":Options.choose_coast(game.next_options,int(words[2]))
 			else:game.next_options[words[1]]=clampi(int(words[2]),0,2)

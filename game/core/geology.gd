@@ -108,6 +108,9 @@ static func spent(s:Dictionary,b:Dictionary) -> bool:
 static func extract(town,cell:int) -> void:
 	var s:Dictionary=town.s
 	var kind:String=s.sites[cell].kind
+	# On some islands the mines never run out (RttR has the same setting,
+	# addons/AddonInexhaustibleMines.h).
+	if s.get("options",{}).get("mines",0):return
 	for i in Book.RECIPES[kind].units:
 		for n in reach(cell):
 			if ore(s,n)==kind:

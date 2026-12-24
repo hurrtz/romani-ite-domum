@@ -44,10 +44,14 @@ func _ready() -> void:
 	mist.material.set_shader_parameter("vapour",vapour)
 	add_child(mist)
 
-static func snow_cover(seconds: float, land := Calendar.ALIKE) -> float:
-	var day := fmod(seconds/Calendar.DAY,8.0)
-	var first: float = Calendar.COLD_FROM[land] if land>=0 else 6.
-	return smoothstep(first,first+.21,day)*(1.0-smoothstep(7.78,8.0,day))
+# Snow settles within the first morning of the cold and melts in the last
+# night. An island opened in winter is white from the start.
+static func snow_cover(seconds: float, year := Calendar.ALIKE) -> float:
+	var turn := Calendar.turn(year,seconds)
+	var spell := fmod(turn,Calendar.SPELLS)
+	var first: float = Calendar.COLD_FROM[year.x] if year.x>=0 else 6.
+	var settled := 1. if turn<Calendar.SPELLS and year.y>=first else smoothstep(first,first+.21,spell)
+	return settled*(1.0-smoothstep(7.78,8.0,spell))
 
 func render(town, center: Vector2, zoom: float, size: Vector2, fraction: float) -> void:
 	scale = Vector2.ONE * zoom
@@ -73,7 +77,7 @@ func render(town, center: Vector2, zoom: float, size: Vector2, fraction: float) 
 		shape.resize(Shores.LIMIT)
 		surface.set_shader_parameter("profile",shape)
 	surface.set_shader_parameter("year", float(town.season()))
-	life.frost = snow_cover(seconds,weather.Climate.zone(town.s))
+	life.frost = snow_cover(seconds,weather.Climate.year(town.s))
 	surface.set_shader_parameter("snow",life.frost)
 	var bounds := Rect2(center - size / zoom / 2, size / zoom)
 	var light := weather.update_time(town,seconds,Rect2(-position/scale,size/scale))
@@ -91,7 +95,7 @@ func render(town, center: Vector2, zoom: float, size: Vector2, fraction: float) 
 	if others:life.memory.refresh(town,roads)
 	roads.refresh(town,surface,ground.version,life.memory if others else null)
 	life.stones=roads.stones
-	shade.refresh(seconds,weather.night,maxf(weather.precipitation,weather.fog*.6),weather.area)
+	shade.refresh(seconds,weather.night,maxf(weather.precipitation,weather.fog*.6),weather.area,weather.Climate.year(town.s))
 	surface.set_shader_parameter("sunfall",Vector3(shade.reach.x,shade.reach.y,shade.strength))
 	life.refresh(town, bounds, fraction)
 	weather.others=town.rivals if others else []
@@ -99,5 +103,5 @@ func render(town, center: Vector2, zoom: float, size: Vector2, fraction: float) 
 	weather.field_mask = life.field_mask
 	weather.stir(ground,BEARINGS[Lens.turn],zoom,life.frost)
 	haze.refresh(town,ground,seconds,weather.fog,light,BEARINGS[Lens.turn],vapour)
-	swelter.refresh(town,ground,seconds,swelter.heat(weather.Climate.zone(town.s),seconds,weather.night),vapour)
+	swelter.refresh(town,ground,seconds,swelter.heat(weather.Climate.year(town.s),seconds,weather.night),vapour)
 	mist.refresh(town,ground,seconds,weather.night,weather.precipitation)

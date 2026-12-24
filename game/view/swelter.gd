@@ -18,10 +18,10 @@ func _init() -> void:
 
 # How hot it is: from the first morning to the last evening of the heatwave,
 # and little at night.
-static func heat(land:int,seconds:float,night:float) -> float:
+static func heat(year:Vector3i,seconds:float,night:float) -> float:
 	var day:float=Climate.Calendar.DAY
 	var level:=0.
-	for i in [-1,0,1]:level+=float(Climate.Calendar.air_at(land,seconds+i*day*.03)==Climate.Air.HOT)/3.
+	for i in [-1,0,1]:level+=float(Climate.Calendar.air_at(year,seconds+i*day*.03)==Climate.Air.HOT)/3.
 	return level*(1.-.75*night)
 
 func refresh(town,ground,seconds:float,strength:float,cloud:Texture2D) -> void:

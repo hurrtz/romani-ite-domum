@@ -77,6 +77,7 @@ The Hall exchanges a specified number of free goods on its shelves for one reque
 - **Decision · 2026-12-22.** Trees, granite and shrubs stand on green ground only: every triangle around their point is meadow or water ([terrain.gd](terrain.gd), `green`). A mountain has ore inside and no boulders on top. Granite the terrain takes away is made up for only where an island keeps less than three fifths of its share, at the foot of the mountain first. The Hall’s first granite always lies on meadow.
 - **Supplies** sets the stock of the Hall. Lean, Standard and Generous are independent of the island size and natural resources. In a race give each town the same settings. The [opening table](island_options.gd) specifies the quantities. **Decision · 2026-12-22.** The founding Hall opens with the wares and tools of a Settlers II headquarters: Lean, Standard and Generous follow RttR's Low, Normal and A lot starts (Standard: 24 logs, 44 boards, 68 stone, 8 bread, 4 fish, 6 meat, 16 iron ore, 16 charcoal, 12 boats, 6 ale, 6 swords, 6 shields, and 16 hammers, 6 axes, 8 sickles and further tools). Goods only this game has keep their own amounts. RttR's specialists live in the Hall with their tools (Standard: 8 woodcutters, 4 foresters, 4 sawyers, 4 stonecutters, 2 hunters, 10 iron miners, 2 tool joiners, 2 swordsmiths, 2 shield makers, 10 builders across our construction trades, 6 surveyors, 6 geologists, 2 scouts), and its 4, 8 or 16 pack donkeys. A Hall founded later opens with the same again: the opening amounts, not what the first Hall has left.
 - **Free play** starts with one Harbour Hall and its flag. It houses 52 helpers and 46 founding guards.
+- **Decision · 2026-12-24** (owner). Free play has [eight advanced settings](#advanced-settings) on a page of their own.
 - **Guided village** starts with the village supplies and the charter. **Bare shore** starts with the same headquarters wares. The first woodcutters and forester are free.
 - **Harbour race** gives both towns just a Hall on separate copies of the same island with the same supplies. The first town to complete the charter wins. Matching finish ticks result in a draw. Both economies continue after a charter win or draw. On an island filled to its shores, Gullhaven pulls down one hut to make room for its beacon and rebuilds it afterwards, as a player would.
 
@@ -87,9 +88,33 @@ The player orders recovery on victory. Gullhaven orders it five game seconds aft
 
 **Decision · 2026-12-16.** Make competition optional. Use an economic race so both players pursue the same visible goal without changing the quiet village mode.
 
+## Advanced settings
+
+**Decision · 2026-12-24** (owner). A new free island can be opened with other rules. The [settings](island_options.gd) belong to the island, are saved with it and never change afterwards. They hold for every town on it. With the usual ones, in bold, an island is the same as without the page. The campaign does not offer them.
+
+| Setting | Choices |
+| --- | --- |
+| First season | **spring**, summer, autumn, winter |
+| Length of a season | 7½, **15** or 30 minutes at normal speed |
+| Cold and heat | only to look at, a quarter slower, **half speed**, quarter speed |
+| Map | **explore it**, land known, all in sight |
+| Mines | **run out**, never run out |
+| Soldiers at the start | 20, **46**, 92 |
+| Ground and weather | **each people differs**, all fight alike |
+| First attack | at once, **by difficulty**, after one hour, after two, never |
+
+- **First season.** The year is entered at that point. A town opened in winter begins in the snow. The first summer still has no heatwave. On an island opened in autumn the letter about the bathhouses comes half a season ahead.
+- **Length.** Winter, heatwave, orders and letters stretch with the season; day and night do not. A log lasts as long as ever, so a long winter burns twice as many. The length also counts where the seasons are only to look at.
+- **Strength** changes the pace of work and of walking. What cold and heat mean to soldiers stays the same.
+- **Land known** puts the coast and the land on the map as if seen long ago. Towns, soldiers and villages there stay unknown. RttR has this as a map already explored under the fog. **All in sight** shows everything to everybody, opponents included. Villages are found from the start; treasure still needs a scout.
+- **Mines.** A mine with food never uses up what lies in the mountain (RttR's inexhaustible mines). It still needs ore of its kind within reach.
+- **First attack** is the time before opponents set out on an attack or build a catapult. They always help a neighbour's garrison and defend themselves. "By difficulty" is 45, 30 and 18 minutes for Easy, Medium and Hard.
+
+[Check every setting, wrong values and a reload](advanced_test.gd).
+
 ## Seasons that matter
 
-**Decision · 2026-12-24** (owner; our own, Settlers II has no seasons). In winter and in a heatwave people who are neither warmed nor cooled [get half as much done](climate.gd). This holds for craftsmen, carriers and builders. Nobody falls ill, dies or stops, and food, harvests and buildings take no harm. New free islands begin this way and can be opened without it. In the campaign only Winter Stores has it. Islands begun before keep their old rules.
+**Decision · 2026-12-24** (owner; our own, Settlers II has no seasons). In winter and in a heatwave people who are neither warmed nor cooled [get half as much done](climate.gd). This holds for craftsmen, carriers and builders. Nobody falls ill, dies or stops, and food, harvests and buildings take no harm. New free islands begin this way and can be opened without it, or with [milder, harsher, shorter or longer seasons](#advanced-settings). In the campaign only Winter Stores has it. Islands begun before keep their old rules.
 
 - **When.** Winter is cold from its first to its last day. The second day of summer is a heatwave without rain, except in the first year. The Fjords turn cold a day earlier, on the second day of autumn, and have no heatwave. The Savanna has no cold and no snow, and is hot all summer from the second year on.
 - **The bathhouse** is a medium building for three planks and three stones, with one keeper and no tool. It warms or cools every place within nine points, the reach of a guardhouse's land. In the cold it burns logs or coal, whichever the stores hold more of; a share of nothing in the distribution rules one of them out. In the heat it uses water. One piece lasts 45 seconds of the island clock and it holds six. It orders them one season ahead and rests for the remainder of the year.
@@ -337,6 +362,7 @@ A playtest landing requires a visible Large or Special site beyond the border wi
 - Ground and weather add up. The stronger side never lands more than three blows to two, so between equal ranks the weaker one still wins about one duel in four.
 - A duel keeps the odds it began with. The contest between two Halls on two islands has no ground.
 - Rivals reckon with the ground when they judge an attack. They do not choose their building sites by it.
+- An island can be opened so that [all fight alike](#advanced-settings), as in Settlers II.
 
 [Check the kinds of ground, the table, the sum and its limit](mettle_test.gd).
 

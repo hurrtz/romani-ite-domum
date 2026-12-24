@@ -181,7 +181,7 @@ static func households(s: Dictionary, assigned: Dictionary) -> bool:
 			if b.has(key) and (b.kind!="barracks" or not b.ready or b[key] not in Book.WEAPONS):return false
 		if b.has("hiring") or b.has("builders"): return false
 		if b.has("founding") and (not is_same(b.founding,true) or not b.ready or (b.kind not in Book.RESIDENTS and (cell!=G.home(s) or b.kind!="hall"))):return false
-		var beds:=Residents.capacity(b)
+		var beds:=Residents.capacity(s,b)
 		if (beds>0 or b.has("family")) and b.ready:
 			if not b.get("family") is Array or b.kind not in ["hall","store","harbour"]:return false
 			for id in b.family:

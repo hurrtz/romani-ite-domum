@@ -15,7 +15,7 @@ const SET:=.62
 const DAYLIGHT:=1.+SET-RISE
 # A warm southern sky: never straight overhead, lower in winter.
 const SOUTH:=.8
-const YEAR:=8.
+# In spells of the calendar, eight to a year.
 const MIDWINTER:=7.
 # A shadow grows no longer than this many times the height.
 const LONGEST:=1.75
@@ -45,8 +45,8 @@ func _init() -> void:
 # Where the tip of a pole one unit high throws its shadow, east and north
 # on the ground. At the equinox that tip runs along a straight line from
 # west to east; it lies farther north in winter.
-static func tip(seconds:float) -> Vector2:
-	var noon:=SOUTH+.3*cos(TAU*(seconds/Calendar.DAY-MIDWINTER)/YEAR)
+static func tip(seconds:float,year:=Calendar.ALIKE) -> Vector2:
+	var noon:=SOUTH+.3*cos(TAU*(Calendar.turn(year,seconds)-MIDWINTER)/Calendar.SPELLS)
 	var hour:=height(seconds)
 	if hour.y<=0.:return Vector2.ZERO
 	var v:=Vector2(-hour.x/hour.y*1.2,noon)
@@ -57,14 +57,14 @@ static func height(seconds:float) -> Vector2:
 	var u:=fposmod(seconds/Calendar.DAY-RISE,1.)/DAYLIGHT
 	return Vector2(cos(PI*u),sin(PI*u)) if u<1. else Vector2(0,-1)
 
-func refresh(seconds:float,night:float,rain:float,area:Rect2) -> void:
+func refresh(seconds:float,night:float,rain:float,area:Rect2,year:=Calendar.ALIKE) -> void:
 	var hour:=height(seconds)
 	strength=smoothstep(.0,.3,hour.y)*(1.-night)*(1.-.8*rain)
 	visible=strength>.02
 	RenderingServer.canvas_item_clear(bodies.get_canvas_item())
 	RenderingServer.canvas_item_clear(figures.get_canvas_item())
 	if not visible:return
-	var v:=tip(seconds)
+	var v:=tip(seconds,year)
 	var way:=G.spin(Vector2(v.x,-v.y),Lens.turn)
 	reach=Vector2(way.x,way.y*G.SQUASH)/UPRIGHT
 	# A figure turns its full width to the sun.

@@ -2,9 +2,11 @@ extends "charter.gd"
 
 const Planner:=preload("planner.gd")
 const Steward:=preload("steward.gd")
+const Invasion:=preload("invasion.gd")
 
 func settle(world:Dictionary,seat:int,order:Dictionary) -> void:
 	empty_town(world.seed,order.culture,world.options)
+	uncover()
 	Frontier.bind(s,world)
 	s.mode="army"
 	s.home=world.camps[seat-1]
@@ -82,7 +84,8 @@ func think(players:Array) -> void:
 	if advance and expand(target,needs):return
 	# Catapults come last, with six posts and fifty stones (RttR
 	# ai/aijh/BuildingPlanner.cpp:361), and never two close together.
-	if posts<6 or amount(s.home,"stone")<50:return
+	# Nor before the first attack is due.
+	if posts<6 or amount(s.home,"stone")<50 or s.tick<Invasion.peace(s):return
 	for fort in forts:
 		if sees(fort) and not s.sites.keys().any(func(n):return s.sites[n].kind=="catapult" and G.hops(n,fort)<=Catapult.REACH) and attempt("catapult",fort):return
 

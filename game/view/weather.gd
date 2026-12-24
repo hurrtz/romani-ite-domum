@@ -61,26 +61,26 @@ static func fireflies(season: int) -> int:
 # Snow falls without the sound of rain.
 static func pouring(town) -> bool:
 	var now := Calendar.cycle(town.s.seed,float(town.s.tick)/Calendar.HZ)
-	return town.raining() and not Calendar.frozen(town.s.seed,int(now.x),Climate.zone(town.s))
+	return town.raining() and not Calendar.frozen(town.s.seed,int(now.x),Climate.year(town.s))
 
 # The ground is wet soon after the first drops and dries slowly.
-static func wetness(island: int, seconds: float, land := Calendar.ALIKE) -> float:
+static func wetness(island: int, seconds: float, year := Calendar.ALIKE) -> float:
 	var now := Calendar.cycle(island,seconds)
 	var number := int(now.x)
 	if now.y>=Calendar.STARTS:
-		return 0. if Calendar.frozen(island,number,land) or Calendar.dry(island,number,land) else smoothstep(Calendar.STARTS+1.,Calendar.STARTS+8.,now.y)
-	if number<1 or Calendar.frozen(island,number-1,land) or Calendar.dry(island,number-1,land):return 0.
+		return 0. if Calendar.frozen(island,number,year) or Calendar.dry(island,number,year) else smoothstep(Calendar.STARTS+1.,Calendar.STARTS+8.,now.y)
+	if number<1 or Calendar.frozen(island,number-1,year) or Calendar.dry(island,number-1,year):return 0.
 	return 1.-smoothstep(3.,34.,now.y)
 
 # Fog rises before sunrise and is gone by the middle of the morning.
 # Autumn mornings are nearly always foggy, summer mornings seldom.
-static func morning_fog(island: int, seconds: float, land := Calendar.ALIKE) -> float:
+static func morning_fog(island: int, seconds: float, year := Calendar.ALIKE) -> float:
 	var turn := seconds/Calendar.DAY+.5
 	var day := floori(turn)
-	if day<1 or Calendar.air_on(land,day)==Calendar.Air.HOT:return 0.
+	if day<1 or Calendar.air_at(year,day*Calendar.DAY)==Calendar.Air.HOT:return 0.
 	var phase := turn-day-.5
 	var n := hash(Vector3i(island,day,29))&255
-	var odds: int = [150,80,230,120][Calendar.season_at(day*Calendar.DAY)]
+	var odds: int = [150,80,230,120][Calendar.season_at(day*Calendar.DAY,year)]
 	if n>=odds:return 0.
 	return lerpf(1.,.62,float(n)/odds)*smoothstep(-.19,-.05,phase)*(1.-smoothstep(.015,.105,phase))
 
@@ -94,12 +94,12 @@ func update_time(model, t: float, bounds: Rect2) -> Color:
 	dusk += smoothstep(0.83,0.94,phase) * (1.0-smoothstep(0.94,1.0,phase))*0.6
 	var island: int = sim.s.seed
 	var shower := Calendar.cycle(island,seconds)
-	var land := Climate.zone(sim.s)
-	precipitation = Calendar.downfall(island,seconds,land)
+	var year := Climate.year(sim.s)
+	precipitation = Calendar.downfall(island,seconds,year)
 	plenty = Calendar.abundance(island,int(shower.x))
-	snowing = Calendar.frozen(island,int(shower.x),land)
-	wet = wetness(island,seconds,land)
-	fog = morning_fog(island,seconds,land)*(1.-.8*precipitation)
+	snowing = Calendar.frozen(island,int(shower.x),year)
+	wet = wetness(island,seconds,year)
+	fog = morning_fog(island,seconds,year)*(1.-.8*precipitation)
 	queue_redraw()
 	var color := Color.WHITE.lerp(Color("ffbe8b"),dusk)
 	light = color.lerp(Color("7b85ae"),night).lerp(Color("becfdf"),precipitation*0.47)

@@ -71,7 +71,7 @@ func restore(state: Dictionary) -> void:
 	rivals=[]
 	sea_chart=PackedByteArray()
 	s = state
-	revealed=false
+	uncover()
 	s.mode = s.get("mode","village")
 	var land:=held(s)
 	reindex()
@@ -81,6 +81,7 @@ func restore(state: Dictionary) -> void:
 		for record in s.foes:
 			var army:=Army.new()
 			army.s=record
+			army.uncover()
 			Frontier.bind(record,s)
 			land=held(record)
 			army.reindex()
@@ -90,6 +91,7 @@ func restore(state: Dictionary) -> void:
 	if s.mode == "race":
 		rival = Guild.new()
 		rival.s = s.opponent
+		rival.uncover()
 		rival.reindex()
 
 # Between two equally near towns a point stays with the one who had it, so

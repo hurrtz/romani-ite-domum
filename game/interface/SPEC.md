@@ -76,6 +76,8 @@ The word `winter` typed on the island unlocks the playtest controls: Option + 1 
 
 The title offers Continue, Campaign, New island, Load, Options and Quit. [New island](fresh.gd) shows the real coast for the chosen settings and number. The [campaign](route.gd) lists five letters; a chapter opens when the gate of the one before it was reached. [Saving](saves_page.gd) has three places of its own beside the automatic save and the island before. An island from another version is named as such and its file is kept.
 
+**Decision · 2026-12-24** (owner). [Advanced settings](advanced.gd) is a second page of New island with [eight choices](../core/SPEC.md#advanced-settings), each with an explanation under the pointer. One line at the bottom says when the first winter or heatwave comes. Usual settings sets everything back. The first page says how many are changed. The next island starts with the same choices. The first attack can only be chosen for a Land battle. [Check](advanced_test.gd).
+
 **Decision · 2026-12-23.** Show Greeks, Egyptians, Parthians, Nabataeans, Dacians and Yayoi Japanese in a disabled Planned row on New island and in the last chapter. Only the original five communities have playable identities.
 
 ## Checks

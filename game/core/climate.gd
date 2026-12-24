@@ -1,7 +1,7 @@
 extends RefCounted
 
 # Seasons that matter (owner, 2026-12-24). In the cold of winter and in a
-# heatwave people get only half as much done, unless a bathhouse near them
+# heatwave people get less done, usually half, unless a bathhouse near them
 # is heated or filled. Off unless the island was opened with "seasons".
 const Calendar:=preload("calendar.gd")
 const Communities:=preload("communities.gd")
@@ -10,7 +10,10 @@ const G:=preload("grid.gd")
 
 const Air:=Calendar.Air
 const KIND:="bath"
-const SLOW:=.5
+# How fast people still are, by the severity chosen for the island, and how
+# that reads. The usual is half speed.
+const PACE:=[1.,.75,.5,.25]
+const WORDS:=["","a quarter slower","half speed","quarter speed"]
 # As far as a guardhouse claims.
 const REACH:=9
 # Settlers II gives a workshop room for six. They last nearly a winter.
@@ -18,7 +21,7 @@ const STORE:=6
 const BURN:=45*Calendar.HZ
 const FUEL:=["log","coal"]
 const DAY:=int(Calendar.DAY*Calendar.HZ)
-# Supplies are ordered, and the town is told, one season ahead.
+# Supplies are ordered, and the town is told, one season of two spells ahead.
 const AHEAD:=2
 # Whoever works at a fire of their own is warm there.
 const FIRES:=["bath","oven","pantry","kitchen","cheese","brew","inn","kiln","foundry","smith","swordsmith","armourer",
@@ -38,12 +41,23 @@ static func region(s:Dictionary) -> int:
 static func air_on(land:int,day:int) -> Air:
 	return Calendar.air_on(land,day)
 
-# What the calendar has to know about this island's weather.
-static func zone(s:Dictionary) -> int:
-	return region(s) if on(s) else Calendar.ALIKE
+# What the calendar has to know about this island.
+static func year(s:Dictionary) -> Vector3i:
+	var options:Dictionary=s.get("options",{})
+	return Vector3i(region(s) if on(s) else -1,2*options.get("opening",0),1<<options.get("span",1))
+
+# How long a spell lasts here, and which one it is.
+static func lasting(s:Dictionary) -> int:
+	return DAY/2*year(s).z
+
+static func spell(s:Dictionary) -> int:
+	return year(s).y+s.tick/lasting(s)
+
+static func severity(s:Dictionary) -> int:
+	return s.options.get("severity",2)
 
 static func air(s:Dictionary) -> Air:
-	return air_on(region(s),s.tick/DAY) if on(s) else Air.MILD
+	return air_on(region(s),spell(s)) if on(s) else Air.MILD
 
 # A bathhouse has nothing to do where the seasons are only for show.
 static func idle(s:Dictionary,kind:String) -> bool:
@@ -53,7 +67,7 @@ static func idle(s:Dictionary,kind:String) -> bool:
 static func coming(s:Dictionary) -> Air:
 	if on(s):
 		for ahead in AHEAD+1:
-			var next:=air_on(region(s),s.tick/DAY+ahead)
+			var next:=air_on(region(s),spell(s)+ahead)
 			if next:return next
 	return Air.MILD
 
@@ -102,21 +116,21 @@ static func stoke(town,cell:int,b:Dictionary) -> void:
 	b.lit=maxi(b.get("lit",0),town.s.tick)+BURN
 	b.output+=1
 
-# Whether this building gets on at half speed now, in words.
+# Whether this building gets on slowly now, in words.
 static func hardship(town,cell:int) -> String:
 	var b:Dictionary=town.s.sites[cell]
 	if not town.air or b.closing or b.kind==KIND and b.ready:return ""
 	if b.ready and not workplace(b,town.air):return ""
 	if comfort(town,cell,b.kind if b.ready else "")==1.:return ""
-	return "Too cold: half speed" if town.air==Air.COLD else "Too hot: half speed"
+	return ("Too cold: " if town.air==Air.COLD else "Too hot: ")+WORDS[severity(town.s)]
 
 static func status(town,cell:int) -> String:
 	var need:=coming(town.s)
 	var b:Dictionary=town.s.sites[cell]
 	if not need:
-		var day:int=town.s.tick/DAY
-		while on(town.s) and not air_on(region(town.s),day):day+=1
-		return "Closed until "+("winter" if air_on(region(town.s),day)==Air.COLD else "the heat")
+		var then:=spell(town.s)
+		while on(town.s) and not air_on(region(town.s),then):then+=1
+		return "Closed until "+("winter" if air_on(region(town.s),then)==Air.COLD else "the heat")
 	if lit(town.s,b) and town.air:return "Warms everybody within nine points" if need==Air.COLD else "Cools everybody within nine points"
 	if town.missing(cell):
 		if town.missing(cell,true).is_empty():return "Supplies on the road"
@@ -145,7 +159,7 @@ static func around(s:Dictionary,centres:Array) -> Dictionary:
 
 static func comfort(town,cell:int,kind:="") -> float:
 	if not town.air or town.cosy.has(cell) or town.air==Air.COLD and kind in FIRES:return 1.
-	return SLOW
+	return PACE[severity(town.s)]
 
 # Everybody who works at a fixed place and could be out in the cold.
 static func workplace(b:Dictionary,need:Air) -> bool:
@@ -160,15 +174,17 @@ static func survey(town,need:Air) -> Array:
 static func advance(town) -> void:
 	refresh(town)
 	var s:Dictionary=town.s
-	if s.tick%DAY or not on(s):return
-	# One letter, a season ahead, and only when something is missing.
-	var today:int=s.tick/DAY
-	var next:=air_on(region(s),today+AHEAD)
-	if not next or air_on(region(s),today+AHEAD-1) or air_on(region(s),today):return
+	if not on(s) or s.tick%lasting(s):return
+	# One letter, a season ahead, and only when something is missing. On an
+	# island opened in the season before, half a season has to do.
+	var today:=spell(s)
+	var ahead:=AHEAD-int(s.tick==lasting(s) and air_on(region(s),today+1)>Air.MILD)
+	var next:=air_on(region(s),today+ahead)
+	if not next or air_on(region(s),today+ahead-1) or air_on(region(s),today):return
 	var found:=survey(town,next)
 	if not found[1]:return
 	town.notice("Town",G.home(s),"%s in %d minutes. %s no bathhouse nearby."%["Winter comes" if next==Air.COLD else "A heatwave comes",
-		roundi(AHEAD*Calendar.DAY*Calendar.REAL_SECONDS/60.),"%d of %d workplaces have"%[found[1].size(),found[0].size()]])
+		roundi(ahead*lasting(s)/60.*Calendar.REAL_SECONDS/Calendar.HZ),"%d of %d workplaces have"%[found[1].size(),found[0].size()]])
 
 # ---- Soldiers ------------------------------------------------------------
 

@@ -9,6 +9,8 @@ const TOWER_REACH:=20
 const BEYOND:=3
 const SCOUT_REACH:=3
 const GEOLOGIST_REACH:=2
+# How far out to sea a chart of the island goes.
+const OFFING:=6
 
 # The island owns its own survey. Neither the camera nor a playtest
 # override can make a discovery, grant territory or alter a saved map.
@@ -41,6 +43,18 @@ static func rebuild(town) -> void:
 		# Chart the locations of contacts retained by an older save.
 		for place in s.landmarks:
 			if s.landmarks[place].found>=0:s.sight[place]=s.tick
+		# The land may be known from the start, with its bays and straits.
+		# What the other towns do there is not, and they have no use for it.
+		if town.Options.pick(s.get("options",{}),"map")==1 and s.get("mode")!="army":
+			var wave:Array=s.land.keys()
+			for ring in OFFING+1:
+				var next:=[]
+				for cell in wave:
+					if s.sight.has(cell):continue
+					s.sight[cell]=s.tick
+					if ring<OFFING:
+						for d in G.STEPS:next.append(cell+d)
+				wave=next
 	for cell in s.sight:
 		if s.sight[cell]==HERE and not lit.has(cell):s.sight[cell]=s.tick
 	for cell in lit:s.sight[cell]=HERE

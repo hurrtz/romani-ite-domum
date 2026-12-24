@@ -5,6 +5,7 @@ extends RefCounted
 const Climate:=preload("climate.gd")
 const Footing:=preload("footing.gd")
 const Communities:=Climate.Communities
+const Options:=preload("island_options.gd")
 const FULL:=Climate.VIGOUR
 # Whatever comes together, the stronger side lands at most three blows to two.
 # Between equal ranks the weaker one then still wins about one duel in four.
@@ -12,11 +13,18 @@ const MOST:=600
 # No place in particular: a contest between two islands.
 const NOWHERE:=-1
 
-static func strength(air:int,ground:int,culture:int,sheltered:bool) -> int:
-	return Climate.vigour(air,culture,sheltered)+(Footing.suits(culture,ground) if ground>=0 else 0)
+static func strength(now:int,ground:int,culture:int,sheltered:bool) -> int:
+	return Climate.vigour(now,culture,sheltered)+(Footing.suits(culture,ground) if ground>=0 else 0)
+
+# On an island where all fight alike, neither ground nor weather counts.
+static func alike(s:Dictionary) -> bool:
+	return Options.pick(s.get("options",{}),"fight")==1
 
 static func ground(s:Dictionary,cell:int) -> int:
-	return Footing.at(s,cell) if cell!=NOWHERE else NOWHERE
+	return Footing.at(s,cell) if cell!=NOWHERE and not alike(s) else NOWHERE
+
+static func air(s:Dictionary) -> Climate.Air:
+	return Climate.Air.MILD if alike(s) else Climate.air(s)
 
 # → how many blows in a thousand the first of the two lands.
 static func portion(one:float,two:float) -> int:
@@ -25,9 +33,9 @@ static func portion(one:float,two:float) -> int:
 # Attackers stand in the open; defenders are spared the weather when their
 # gate lies near a working bathhouse. The ground is the same for both.
 static func odds(s:Dictionary,cell:int,attacker:int,defender:int,sheltered:bool) -> int:
-	var air:=Climate.air(s)
+	var now:=air(s)
 	var place:=ground(s,cell)
-	return portion(strength(air,place,attacker,false),strength(air,place,defender,sheltered))
+	return portion(strength(now,place,attacker,false),strength(now,place,defender,sheltered))
 
 # The peoples of a crew, one entry for each soldier.
 static func peoples(s:Dictionary,ids:Array) -> Array:
@@ -38,17 +46,17 @@ static func average(cultures:Array,strike:Callable) -> float:
 
 # The same for whole crews, to judge an attack beforehand.
 static func share(s:Dictionary,cell:int,ours:Array,theirs:Array,sheltered:bool) -> int:
-	var air:=Climate.air(s)
+	var now:=air(s)
 	var place:=ground(s,cell)
-	return portion(average(ours,func(c):return strength(air,place,c,false)),average(theirs,func(c):return strength(air,place,c,sheltered)))
+	return portion(average(ours,func(c):return strength(now,place,c,false)),average(theirs,func(c):return strength(now,place,c,sheltered)))
 
 # The reasons in words, for whoever is about to attack: one line for the
 # weather and one for the ground, as far as they matter to either side.
 static func reasons(s:Dictionary,cell:int,ours:Array,theirs:Array,sheltered:bool) -> Array:
-	var air:=Climate.air(s)
+	var now:=air(s)
 	var place:=ground(s,cell)
 	var list:=[]
-	if air:list.append(["Cold" if air==Climate.Air.COLD else "Heat",average(ours,func(c):return Climate.vigour(air,c,false)),average(theirs,func(c):return Climate.vigour(air,c,sheltered))])
+	if now:list.append(["Cold" if now==Climate.Air.COLD else "Heat",average(ours,func(c):return Climate.vigour(now,c,false)),average(theirs,func(c):return Climate.vigour(now,c,sheltered))])
 	if place>=0:list.append([Footing.NAMES[place],average(ours,func(c):return FULL+Footing.suits(c,place)),average(theirs,func(c):return FULL+Footing.suits(c,place))])
 	return list.filter(func(row):return row[1]!=FULL or row[2]!=FULL).map(func(row):return "%s: yours %s, theirs %s"%[row[0],percent(row[1]),percent(row[2])])
 

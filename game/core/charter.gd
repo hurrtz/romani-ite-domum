@@ -399,12 +399,12 @@ func day() -> int:
 	return Calendar.day(s.tick)
 
 func season() -> int:
-	return floori((day() - 1) / 2.0) % 4
+	return Calendar.season_at(float(s.tick)/HZ,Climate.year(s))
 
 func raining() -> bool:
 	# Wait for the first audible drops before switching the ambience.
 	var now := Calendar.cycle(s.seed,float(s.tick)/HZ)
-	return now.y>=Calendar.STARTS+1. and not Calendar.dry(s.seed,int(now.x),Climate.zone(s))
+	return now.y>=Calendar.STARTS+1. and not Calendar.dry(s.seed,int(now.x),Climate.year(s))
 
 func town_name() -> String:
 	if s.get("mode") == "guild":

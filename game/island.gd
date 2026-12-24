@@ -389,7 +389,7 @@ func _process(delta: float) -> void:
 	world.life.focus = watched
 	world.life.yard = -1 if close_up or hidden_ui else hud.building()
 	world.life.tracking = following
-	shown().revealed=reveal or sim.s.has("lost")
+	shown().uncover(reveal or sim.s.has("lost"))
 	world.render(shown(), center, magnification, size, accumulator / Sim.STEP)
 	sound.mix_frame(delta,world.weather.pouring(shown()),halted,world.weather.night)
 	if not sound.silent and not halted and speed>0:
@@ -883,7 +883,7 @@ func playtest_key(event:InputEventKey) -> bool:
 		return false
 	if winter and code==KEY_F7:
 		reveal=not reveal
-		shown().revealed=reveal or sim.s.has("lost")
+		shown().uncover(reveal or sim.s.has("lost"))
 		tell("Fog lifted" if reveal else "Fog restored")
 		return true
 	var now:=Time.get_ticks_msec()

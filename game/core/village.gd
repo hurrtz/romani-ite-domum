@@ -88,6 +88,14 @@ var exploring:={}
 var sight_revision:=0
 var revealed:=false
 
+# Everything is in sight with the playtest key, or where the island was
+# opened that way.
+func uncover(lifted:=false) -> void:
+	revealed=lifted or open_chart()
+
+func open_chart() -> bool:
+	return Options.pick(s.get("options",{}),"map")==2
+
 func sees(cell:int) -> bool:
 	return revealed or s.sight.get(cell,-2)==Vision.HERE
 
@@ -109,12 +117,12 @@ func empty_town(world_seed:int,culture:int,options:Dictionary) -> void:
 
 func prepare_island(world_seed: int, culture: int, options: Dictionary, original: bool, grouped: bool) -> void:
 	assert(Options.valid(options) and (not original or options["size"]==2))
-	revealed=false
 	excluded={}
 	enemies={}
 	rivals=[]
 	sea_chart=PackedByteArray()
 	empty_town(world_seed,culture,options)
+	uncover()
 	s.land=G.generate(world_seed,options,original,grouped)
 	if original:s.original_coast=true
 	if grouped:
@@ -636,7 +644,7 @@ func found_hall(cell:int) -> String:
 	put(cell,"hall",true,true,plan.flag-cell)
 	s.roads[plan.flag]=true
 	s.markers[plan.flag]=true
-	for i in Garrison.START_GUARDS:
+	for i in Garrison.founding(s):
 		Residents.watch(s,Garrison.recruit(s,cell),s.sites[cell].family[i])
 	Options.fund(s,cell,s.mode=="shore")
 	reindex()

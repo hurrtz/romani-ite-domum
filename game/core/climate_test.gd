@@ -49,12 +49,12 @@ func calendar() -> void:
 	assert(Climate.coming(sim.s)==Air.HOT)
 	for day in 16:
 		var noon:=(day+.5)*Climate.Calendar.DAY
-		var air:int=Climate.Calendar.air_at(Climate.zone(sim.s),noon)
+		var air:int=Climate.Calendar.air_at(Climate.year(sim.s),noon)
 		assert((air==Air.COLD)==(day%8>=6) and (air==Air.HOT)==(day==11))
 	# Without the option nothing changes, whatever the season.
 	var old=town(0,false)
 	at(old,7)
-	assert(Climate.air(old.s)==Air.MILD and Climate.zone(old.s)==Climate.Calendar.ALIKE)
+	assert(Climate.air(old.s)==Air.MILD and Climate.year(old.s)==Climate.Calendar.ALIKE)
 	assert(old.can_build(G.at(-5,-1),"bath")!="" and valid(old.s))
 	assert(not Town.Options.valid(Town.Options.STANDARD.merged({"seasons":false})) and Town.Options.valid(sim.s.options))
 
@@ -62,19 +62,20 @@ func calendar() -> void:
 func showers() -> void:
 	const Year:=Climate.Calendar
 	for island in [144,31]:
-		for land in range(Year.ALIKE,5):
+		for land in range(-1,5):
+			var year:=Vector3i(land,0,2)
 			var seen:={}
 			for t in range(0,4*8*150):
 				var number:=int(Year.cycle(island,t).x)
-				var air:=Year.air_at(land,t)
-				var fall:=Year.downfall(island,t,land)
-				var rain:=Year.rainfall(island,t,land)
+				var air:=Year.air_at(year,t)
+				var fall:=Year.downfall(island,t,year)
+				var rain:=Year.rainfall(island,t,year)
 				if air==Air.HOT:assert(not fall and not rain)
 				if fall:
-					var snow:=Year.frozen(island,number,land)
-					assert(snow==(Year.air_at(land,Year.onset(island,number))==Air.COLD) and (rain==0.)==snow)
+					var snow:=Year.frozen(island,number,year)
+					assert(snow==(Year.air_at(year,Year.onset(island,number))==Air.COLD) and (rain==0.)==snow)
 					seen[snow]=true
-				if land==Year.ALIKE:assert(fall==Year.falling(Year.cycle(island,t).y) and air!=Air.HOT)
+				if year==Year.ALIKE:assert(fall==Year.falling(Year.cycle(island,t).y) and air!=Air.HOT)
 			assert(seen.size()==(1 if land==2 else 2),str([land,seen]))
 
 func bathhouse() -> void:

@@ -39,7 +39,7 @@ static func draw(on,p:Vector2,cell:int) -> void:
 	var heat:=1.-smoothstep(Fire.FLAMES,Fire.CLEAR,age)
 	var blaze:=strength(age)
 	var t:float=(s.tick-fire.start+on.fraction)*Fire.Calendar.REAL_SECONDS/Fire.Calendar.HZ
-	var rain:=Fire.Calendar.rainfall(s.seed,on.elapsed,Fire.Climate.zone(s))
+	var rain:=Fire.Calendar.rainfall(s.seed,on.elapsed,Fire.Climate.year(s))
 	var wind:=Breeze.force(s.seed,p,on.elapsed)
 	var way:=signf(Breeze.heading().x)
 	var light:Color=on.modulate

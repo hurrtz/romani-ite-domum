@@ -27,6 +27,11 @@ const RECRUIT_SECONDS := 22.0
 # helpers (RttR normal start, buildings/nobHQ.cpp:237). Owner's decision
 # 2026-12-22.
 const START_GUARDS := 46
+# The advanced settings of an island offer fewer or twice as many.
+const FOUNDING := [20,START_GUARDS,92]
+
+static func founding(s: Dictionary) -> int:
+	return FOUNDING[s.get("options",{}).get("guards",1)]
 
 static func prepare(b: Dictionary) -> void:
 	b.beds = Book.GARRISONS[b.kind].capacity
@@ -63,7 +68,7 @@ static func full_name(s: Dictionary, g: Dictionary) -> String:
 
 static func start(s: Dictionary) -> void:
 	s.guards = []
-	for i in START_GUARDS:
+	for i in founding(s):
 		recruit(s,G.home(s))
 
 static func upgrade(s: Dictionary) -> void:

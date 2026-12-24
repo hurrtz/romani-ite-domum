@@ -21,7 +21,7 @@ static func age(fire:Dictionary,tick:int) -> int:
 	return tick-fire.start+fire.get("soaked",0)
 
 static func dousing(s:Dictionary,tick:int) -> int:
-	return roundi((DOWNPOUR-1)*Calendar.rainfall(s.seed,float(tick)/Calendar.HZ,Climate.zone(s)))
+	return roundi((DOWNPOUR-1)*Calendar.rainfall(s.seed,float(tick)/Calendar.HZ,Climate.year(s)))
 
 static func advance(town) -> void:
 	var s:Dictionary=town.s

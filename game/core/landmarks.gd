@@ -143,9 +143,10 @@ static func discover(town) -> Dictionary:
 	for id in s.get("spoils",[]):relics[id]=true
 	for cell in s.landmarks:
 		var e: Dictionary = s.landmarks[cell]
-		if e.found < 0 and (town.territory.has(cell) or town.exploring.has(cell)):
+		# Villages cannot hide on an open map. Treasure still needs a scout.
+		if e.found < 0 and (town.territory.has(cell) or town.exploring.has(cell) or e.id >= CULTURE and town.open_chart()):
 			e.found = s.tick
-			town.notice("Council",cell,"Found: %s." % NAMES[e.id],"discovery")
+			if s.tick:town.notice("Council",cell,"Found: %s." % NAMES[e.id],"discovery")
 		if e.resolved >= 0 and not s.sites[e.get("hall",G.HOME)].get("ruined",false):
 			relics[e.id] = true
 	return relics

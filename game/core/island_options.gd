@@ -26,6 +26,38 @@ const SHORE := [
 	{"goods":{"log":6,"board":18,"stone":7,"bread":5,"boat":4}}
 ]
 
+# Advanced settings (owner, 2026-12-24): the choices of each and the usual
+# one. An island keeps only what differs, so one with the usual settings is
+# the same record as before there were any.
+const CHOICES := {
+	"opening":["Spring","Summer","Autumn","Winter"],
+	"span":["7½ minutes","15 minutes","30 minutes"],
+	"severity":["Only to look at","Mild","Half speed","Harsh"],
+	"map":["Explore it","Land known","All in sight"],
+	"mines":["Run out","Never run out"],
+	"guards":["20","46","92"],
+	"fight":["Each people differs","All fight alike"],
+	"truce":["At once","By difficulty","After 1 hour","After 2 hours","Never"]
+}
+const USUAL := {"opening":0,"span":1,"severity":2,"map":0,"mines":0,"guards":1,"fight":0,"truce":1}
+const OTHERS := ["landscape","opponents","seasons"]
+
+# → the choice made for this island. One without seasons is only looked at.
+static func pick(options:Dictionary,key:String) -> int:
+	if key=="severity" and not options.has("seasons"):return 0
+	return options.get(key,USUAL[key])
+
+static func choose(options:Dictionary,key:String,choice:int) -> void:
+	if choice==USUAL[key]:options.erase(key)
+	else:options[key]=choice
+	if key=="severity":
+		if choice:options.seasons=true
+		else:options.erase("seasons")
+
+# How many of them differ from the usual.
+static func changed(options:Dictionary) -> int:
+	return USUAL.keys().filter(func(key):return options.has(key)).size()
+
 static func chart(s:Dictionary) -> int:
 	return ORIGINAL if s.get("original_coast",false) else map_size(s.options)
 
@@ -59,8 +91,10 @@ static func terrain_mix(s:Dictionary) -> Dictionary:
 	return TERRAIN_MIX[s.options.get("landscape",0)]
 
 static func valid(values: Variant) -> bool:
-	if not values is Dictionary or values.size()!=STANDARD.size()+["landscape","opponents","seasons"].filter(func(key):return values.has(key)).size():
-		return false
+	if not values is Dictionary or values.size()!=STANDARD.size()+(OTHERS+USUAL.keys()).filter(func(key):return values.has(key)).size():return false
+	for key in USUAL:
+		if values.has(key) and (not values[key] is int or values[key] not in range(CHOICES[key].size()) or values[key]==USUAL[key]):return false
+	if values.has("severity") and values.has("seasons")!=(values.severity>0):return false
 	if values.has("seasons") and not is_same(values.seasons,true):return false
 	if values.has("opponents") and (not values.opponents is int or values.opponents not in range(1,5)):return false
 	if values.has("landscape") and (not values.landscape is int or values.landscape<1 or values.landscape>=Shores.NAMES.size()):
