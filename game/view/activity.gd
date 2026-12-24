@@ -41,7 +41,7 @@ static func worker(town, cell: int, alpha: float) -> Dictionary:
 	var b: Dictionary = s.sites[cell]
 	var job:Dictionary=b[Field.TASK[b.kind]]
 	var going:bool=not b.paused and town.connected(cell)
-	var time:float=b.progress+(town.STEP*town.rate(b.kind)*alpha if going else 0.)
+	var time:float=b.progress+(town.STEP*town.pace(cell)*alpha if going else 0.)
 	var motion:=Field.motion(s,b.kind,job,time,Vector2.INF,Lens.turn)
 	var role:int=WORKERS[b.kind]
 	var good:=""

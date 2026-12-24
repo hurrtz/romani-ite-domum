@@ -60,7 +60,7 @@ static func crop(on, p: Vector2, phase: float, scale: float, tint := Color.WHITE
 
 static func clock(town, cell: int, alpha: float) -> float:
 	var b: Dictionary = town.s.sites[cell]
-	return b.progress+(alpha*town.STEP*town.rate(b.kind) if town.producing(cell) else 0)
+	return b.progress+(alpha*town.STEP*town.pace(cell) if town.producing(cell) else 0)
 
 # A hen scratches about in one place, trots a few steps and pecks again.
 const PATCH := [Vector2(-5,-1),Vector2(4,1),Vector2(1,-2),Vector2(6,0),Vector2(-2,2)]

@@ -20,7 +20,7 @@ static func job(town, cell: int, alpha: float) -> Dictionary:
 	var task: Dictionary = b.tending
 	var elapsed: float = b.progress
 	if not b.paused and town.Assignments.ready(b) and town.connected(cell):
-		elapsed += town.STEP*town.rate(b.kind)*alpha
+		elapsed += town.STEP*town.pace(cell)*alpha
 	var motion:=Field.motion(town.s,b.kind,task,elapsed,Vector2.INF,Lens.turn)
 	var ends:Array=motion.ends
 	var stage:int=motion.stage

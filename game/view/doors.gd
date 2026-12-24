@@ -132,7 +132,7 @@ static func visit(sim, cell: int, alpha: float, _door: Vector3i) -> float:
 				if motion.heading>0. and not motion.down:level*=swing(motion.walk*b.errand.span)
 		elif Field.TASK.has(b.kind):
 			if b.has(Field.TASK[b.kind]):
-				var gone:float=(b.progress+step*sim.STEP*sim.rate(b.kind))*sim.HZ
+				var gone:float=(b.progress+step*sim.STEP*sim.pace(cell))*sim.HZ
 				level=ajar(gone*Approach.DISTANCE_PER_TICK)*swing(gone)
 			else:
 				# Nobody passes a resting worker's door once it has closed.

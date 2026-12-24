@@ -8,16 +8,16 @@ const Merchants = preload("merchants.gd")
 const Colleagues = preload("colleagues.gd")
 const ROLE=Craft.ROLE
 const Batches=preload("../core/batches.gd")
+const Bathing=preload("bathing.gd")
 
 static func illustrated(kind: String) -> bool:
-	return ROLE.has(kind) or kind in Book.HOMES or kind in ["store","harbour","lookout"]
+	return ROLE.has(kind) or kind in Book.HOMES or kind in ["store","harbour","lookout","bath"]
 
 static func time_at(on,cell:int,b:Dictionary) -> float:
 	var sim=on.model
 	if b.progress<=0. or not sim.Assignments.ready(b) or away(sim,b):return 0.
 	if b.paused or not sim.connected(cell):return b.progress
-	var bonus: float=sim.rate(b.kind) if b.ready and Book.RECIPES.has(b.kind) else 1.0
-	return b.progress+on.fraction*sim.STEP*bonus
+	return b.progress+on.fraction*sim.STEP*sim.pace(cell)
 
 # Between two pieces the bench rests while its good goes to the flag.
 static func away(sim,b:Dictionary) -> bool:
@@ -46,6 +46,9 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 		return
 	# The loader stands on the deck beside the engine (onager.gd).
 	if b.kind=="catapult":return
+	if b.kind=="bath":
+		Bathing.keep(on,cell,base)
+		return
 	if b.kind=="lookout":
 		if sim.Assignments.ready(b) and not b.closing and not b.paused and sim.connected(cell):
 			Porches.observe(on,cell,b,base)

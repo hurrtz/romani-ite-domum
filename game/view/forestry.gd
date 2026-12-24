@@ -20,7 +20,7 @@ static func root(s: Dictionary, cell: int) -> Vector2:
 
 static func job(town, cell: int, tree_pos: Vector2, alpha: float) -> Dictionary:
 	var b: Dictionary = town.s.sites[cell]
-	var time: float = b.progress + (town.STEP*town.rate(b.kind)*alpha if not b.paused and town.connected(cell) else 0.0)
+	var time: float = b.progress + (town.STEP*town.pace(cell)*alpha if not b.paused and town.connected(cell) else 0.0)
 	var motion:=Field.motion(town.s,b.kind,b.harvest,time,tree_pos,Lens.turn)
 	var ends:Array=motion.ends
 	var phase:int=motion.stage

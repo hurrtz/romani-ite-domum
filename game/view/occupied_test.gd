@@ -27,14 +27,14 @@ func catalogue() -> void:
 				assert(role in sheet.CAST and sheet.PER_BANK>8,kind)
 				assert(sheet.CAST[role].any(func(p):return p!=null),kind)
 			else:
-				assert(field or kind in Places.Berths.JOBS or kind in ["lookout","catapult"],kind)
+				assert(field or kind in Places.Berths.JOBS or kind in ["lookout","catapult","bath"],kind)
 			seats+=1
 	print("%d buildings and %d working positions"%[Book.NAMES.size(),seats])
 
 func run() -> void:
 	catalogue()
 	start()
-	for kind in ["lookout","catapult","claypit","barracks","smith","toolwright"]:
+	for kind in ["lookout","catapult","bath","claypit","barracks","smith","toolwright"]:
 		for n in 4:
 			var town=game.Sim.new()
 			town.begin(144,"village",n)

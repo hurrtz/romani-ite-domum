@@ -20,6 +20,7 @@ var shade := Shade.new()
 var life := Life.new()
 var weather := Weather.new()
 var haze := Haze.new()
+var swelter:=preload("swelter.gd").new()
 var vapour := Haze.vapour()
 var surface := ShaderMaterial.new()
 var last_turn:=-1
@@ -38,13 +39,15 @@ func _ready() -> void:
 	life.shade=shade
 	add_child(life)
 	add_child(haze.above)
+	add_child(swelter)
 	add_child(weather)
 	mist.material.set_shader_parameter("vapour",vapour)
 	add_child(mist)
 
-static func snow_cover(seconds: float) -> float:
+static func snow_cover(seconds: float, land := Calendar.ALIKE) -> float:
 	var day := fmod(seconds/Calendar.DAY,8.0)
-	return smoothstep(6.0,6.21,day)*(1.0-smoothstep(7.78,8.0,day))
+	var first: float = Calendar.COLD_FROM[land] if land>=0 else 6.
+	return smoothstep(first,first+.21,day)*(1.0-smoothstep(7.78,8.0,day))
 
 func render(town, center: Vector2, zoom: float, size: Vector2, fraction: float) -> void:
 	scale = Vector2.ONE * zoom
@@ -55,6 +58,7 @@ func render(town, center: Vector2, zoom: float, size: Vector2, fraction: float) 
 		last_turn=Lens.turn
 		surface.set_shader_parameter("bearing",BEARINGS[last_turn])
 		mist.material.set_shader_parameter("bearing",BEARINGS[last_turn])
+		swelter.material.set_shader_parameter("bearing",BEARINGS[last_turn])
 		ground.version+=1
 	surface.set_shader_parameter("elapsed", seconds)
 	var key:=Vector3i(town.s.seed,town.Options.chart(town.s),town.s.options.get("landscape",0))
@@ -69,7 +73,7 @@ func render(town, center: Vector2, zoom: float, size: Vector2, fraction: float) 
 		shape.resize(Shores.LIMIT)
 		surface.set_shader_parameter("profile",shape)
 	surface.set_shader_parameter("year", float(town.season()))
-	life.frost = snow_cover(seconds)
+	life.frost = snow_cover(seconds,weather.Climate.zone(town.s))
 	surface.set_shader_parameter("snow",life.frost)
 	var bounds := Rect2(center - size / zoom / 2, size / zoom)
 	var light := weather.update_time(town,seconds,Rect2(-position/scale,size/scale))
@@ -95,4 +99,5 @@ func render(town, center: Vector2, zoom: float, size: Vector2, fraction: float) 
 	weather.field_mask = life.field_mask
 	weather.stir(ground,BEARINGS[Lens.turn],zoom,life.frost)
 	haze.refresh(town,ground,seconds,weather.fog,light,BEARINGS[Lens.turn],vapour)
+	swelter.refresh(town,ground,seconds,swelter.heat(weather.Climate.zone(town.s),seconds,weather.night),vapour)
 	mist.refresh(town,ground,seconds,weather.night,weather.precipitation)

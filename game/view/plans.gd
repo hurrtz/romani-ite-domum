@@ -143,6 +143,7 @@ func _draw() -> void:
 		for n in candidates:SiteMark.draw(self,mark_position(sim,n),candidates[n],game.magnification)
 	harbours(sim,planning)
 	for pane in game.hud.panes:
+		if pane.key.begins_with("house/") and sim.s.sites.get(pane.page.cell,{}).get("kind")==sim.Climate.KIND:warmth(sim,pane.page.cell)
 		if pane.key.get_slice("/",0) in ["ground","raze"]:outline(pane.page.cell,Color("fff4a8"),2.4)
 	if sim.closing:clearance(sim,sim.closing,Color("ffb448"))
 	if game.road_draft:road(sim)
@@ -196,6 +197,7 @@ func site(sim,plan:Dictionary) -> void:
 			var early:=G.hops(cell,n)<=first
 			draw_circle(pin_at(n),6.,Color("325140c4"))
 			draw_circle(pin_at(n),4. if early else 2.5,Color("74f8df") if early else Color("faca78"))
+	if ok and kind==sim.Climate.KIND:warmth(sim,cell)
 	var link:Array=sim.Entrances.plan(sim,cell,false,plan.side,kind) if ok else []
 	if link:trace(link)
 	var color:=Color("baffb5") if ok else Color("ff7352")
@@ -210,6 +212,16 @@ func site(sim,plan:Dictionary) -> void:
 	draw_colored_polygon([point+dir*6.,point-dir*9.+cross*10.,point-dir*9.-cross*10.],Color("321e22"))
 	draw_colored_polygon([point+dir*3.,point-dir*7.+cross*7.,point-dir*7.-cross*7.],Color("ffde74") if ok else Color("ff775d"))
 	if link:flags(sim,link.filter(func(n):return n!=cell))
+
+# How far a bathhouse reaches, and the workplaces it would keep warm or cool.
+func warmth(sim,cell:int) -> void:
+	var area:Dictionary=sim.Climate.around(sim.s,[cell])
+	for n in area:
+		if not sim.s.land.has(n):continue
+		for i in G.FAN.size():
+			if not area.has(n+G.FAN[i]):draw_polyline(edge(n,i),Color("ffc978d8"),2.4,true)
+		var b:Dictionary=sim.s.sites.get(n,{})
+		if b and n!=cell and sim.Climate.workplace(b,sim.Climate.coming(sim.s)):outline(n,Color("ffd994"),2.,true)
 
 # The flags at both ends of a way, drawn where none stands yet.
 func flags(sim,way:Array) -> void:

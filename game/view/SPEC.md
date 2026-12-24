@@ -16,7 +16,7 @@ A day lasts 150 simulation seconds. Seasons change every two days. Rain becomes 
 
 **Decision · 2026-12-23** (owner). [Shadows](shade.gd) follow the sun. It rises in the east, stands in the south at noon and sets in the west, so shadows point west in the morning, north and short at noon and east and long in the evening. They lie farther north in winter, fade in rain and are gone at night. North is the top of the chart, so they turn with the view. Buildings, building sites, trees, shrubs, boulders, people, animals, flags and mountains cast one on the ground. It does not climb a wall or darken a person.
 
-**Decision · 2026-12-23** (owner). Weather belongs to the island. Rain, snow, leaves and fog stay with the ground while the view moves, stop with the game's clock and return unchanged with a saved game. They never change production, routes or what is in sight.
+**Decision · 2026-12-23** (owner). Weather belongs to the island. Rain, snow, leaves and fog stay with the ground while the view moves, stop with the game's clock and return unchanged with a saved game. They never change routes or what is in sight. How cold and heat slow people down is a [rule of the island](../core/SPEC.md#seasons-that-matter) (2026-12-24).
 
 - One wind blows for everything. It comes from the west-north-west on the map and turns with the view. A gust lays trees and smoke over, slants rain, carries snowflakes, combs the meadow in light bands and roughens the water. Between two gusts the air is quiet.
 - A gust picks up leaves in autumn, petals in spring, a few seeds in summer, loose snow in winter and dust on dry, bare ground. Dust and loose snow stay behind walls and people; leaves fly in front.
@@ -24,6 +24,16 @@ A day lasts 150 simulation seconds. Seasons change every two days. Rain becomes 
 - Snow falls in flakes of three sizes that sway on their way down. A shower that begins as rain ends as rain.
 - On some mornings, most often in autumn, fog lies over the water, along the shore and in hollows. It rises before sunrise and is gone by the middle of the morning. Hills stay clear, and buildings, flags and people always show through it. A new island starts with a clear first morning.
 - The veil over undiscovered land is slow fog with light on its billows. It hides exactly what it hid before.
+
+**Decision · 2026-12-24.** Where seasons matter, they can be seen without opening a window.
+
+- The [keeper](bathing.gd) fetches a log from the pile, carries it in both arms and lays it into the furnace, once for every piece. In the heat a jar of water goes from the door to the pool instead. In between the keeper tends the fire.
+- The fire burns only while there is something in it and dies down towards the end of a piece. Steam rises from the roof while it burns.
+- People walk from the houses in reach along the road to the bathhouse, stay a while and go home again.
+- The walls of a workplace that is too cold have a tinge of ice blue. In a heatwave the [air trembles](swelter.gd) over the land and lies still around a filled bathhouse. No rain falls.
+- The window of a bathhouse and the plan of a new one show the border of its reach on the ground and outline the workplaces inside.
+
+[Check the keeper's round for five peoples from every side, the fire and the way of the bathers](bathing_test.gd).
 
 ## Watching a shift
 

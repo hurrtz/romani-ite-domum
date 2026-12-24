@@ -3,6 +3,7 @@ extends Node2D
 const Embers=preload("embers.gd")
 const Depth=preload("depth.gd")
 const Onager=preload("onager.gd")
+const Bathing=preload("bathing.gd")
 const Lens=preload("lens.gd")
 
 const Relief=preload("../core/relief.gd")
@@ -499,6 +500,7 @@ func collect(objects: Array, jobs: Dictionary, own: bool) -> void:
 				continue
 			stand(objects,p,"house",cell,{"kind":site.kind,"facing":site.facing,"culture":Pen.style(model.s,site)},site.get("ruined",false))
 			if site.get("ruined",false):continue
+			if site.kind=="bath":Bathing.collect(self,objects,cell)
 			if site.kind=="barracks":Drill.collect(self,objects,cell,Workshop.time_at(self,cell,site))
 			if Workshop.illustrated(site.kind) and not piers.has(cell):
 				# The shepherd and the recruits have their place before the house,
@@ -794,6 +796,7 @@ func draw_all(objects:Array,jobs:Dictionary,owners:PackedByteArray) -> void:
 				if obj[3].visible:staff.mark(obj[4],obj[3].role,obj[2])
 				Activity.draw_worker(self,obj[3])
 			"doorstep":Doorstep.draw(self,obj[3],obj[4])
+			"bather":Bathing.draw(self,obj)
 			"field": Husbandry.crop(self,obj[2],obj[3],.82,obj[4])
 			"flock":
 				staff.cell=obj[3]
@@ -1106,9 +1109,10 @@ func draw_house(cell: int, p: Vector2) -> void:
 		return
 	var active: bool = not site.paused and model.connected(cell)
 	var walls: int = Pen.style(model.s,site)
-	Pen.dwelling(self,kind,p,walls,Color.WHITE if active else Color("c6b8a6"),cell)
+	Pen.dwelling(self,kind,p,walls,Bathing.chill(model,cell) if active else Color("c6b8a6"),cell)
 	Doors.draw(self,cell,p,kind)
 	if kind=="catapult":Onager.deck(self,cell,p)
+	if kind=="bath":Bathing.fire(self,cell,p)
 	if site.has("captor"):
 		var occupier:=Watch.enemy(model.s,site.captor)
 		Pen.mover(self,Pen.FLAGS,occupier.origin,int(elapsed*7)%8,p+Vector2(-16,-42),1.25)

@@ -21,7 +21,7 @@ const COALS:=[Vector4(-48,-14,-26,-16),Vector4(-46,-33,-17,-21),
 static func progress(s:Dictionary,fire:Dictionary,fraction:float) -> float:
 	var age:=Fire.age(fire,s.tick)
 	if age>=Fire.FLAMES:return age+fraction
-	var step:=mini(Fire.FLAMES-age,1+Fire.dousing(s.seed,s.tick+1))
+	var step:=mini(Fire.FLAMES-age,1+Fire.dousing(s,s.tick+1))
 	return age+step*fraction
 
 # Leave a last small flame on the central beam. Fade it over the last
@@ -39,7 +39,7 @@ static func draw(on,p:Vector2,cell:int) -> void:
 	var heat:=1.-smoothstep(Fire.FLAMES,Fire.CLEAR,age)
 	var blaze:=strength(age)
 	var t:float=(s.tick-fire.start+on.fraction)*Fire.Calendar.REAL_SECONDS/Fire.Calendar.HZ
-	var rain:=Fire.Calendar.rainfall(s.seed,on.elapsed)
+	var rain:=Fire.Calendar.rainfall(s.seed,on.elapsed,Fire.Climate.zone(s))
 	var wind:=Breeze.force(s.seed,p,on.elapsed)
 	var way:=signf(Breeze.heading().x)
 	var light:Color=on.modulate

@@ -2,6 +2,7 @@ extends RefCounted
 
 const Lens=preload("lens.gd")
 const Breeze=preload("breeze.gd")
+const Climate=preload("../core/climate.gd")
 
 const Pen = preload("brush.gd")
 const ANCHORS = Pen.Measurements
@@ -14,7 +15,7 @@ const FLUES := {
 	"butcher": Kind.KITCHEN, "kitchen": Kind.KITCHEN, "cheese": Kind.KITCHEN,
 	"kiln": Kind.FURNACE, "foundry": Kind.FURNACE, "smith": Kind.FURNACE,
 	"glassworks": Kind.FURNACE, "potter": Kind.FURNACE, "fitter": Kind.FURNACE,
-	"brew": Kind.STEAM
+	"brew": Kind.STEAM, "bath": Kind.STEAM
 }
 
 static func heat(sim, cell: int) -> float:
@@ -36,6 +37,8 @@ static func heat(sim, cell: int) -> float:
 				return .54
 		"lodge":
 			return .54 if b.has("harvest") else 0.0
+		"bath":
+			return 1. if sim.air==Climate.Air.COLD and Climate.lit(sim.s,b) else 0.
 		"forester":
 			return .54 if b.has("tending") else 0.0
 		"hunter":

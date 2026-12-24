@@ -26,7 +26,9 @@
 
 The [land shader](land.gdshader) draws splashes, rings, puddles, wet ground and the bands of a gust, because they lie under everything that stands there. [Haze](haze.gd) reuses the terrain mesh twice: a lower sheet of up to 58 percent under the life of the island and an upper one of up to 20 percent before it. A survey of the shores and hollows is made once per island, on the first foggy morning. Dust lies under the lower sheet. Fog and veil share one seamless picture of noise, made at the start. The veil keeps the formulas for its opacity and the reach of its frayed edge. Fog softens the shadows as rain does. The [weather check](weather_test.gd) covers the schedule, the wind in four bearings, tiles at every zoom, a moved view dot by dot and a reload.
 
-**Decision · 2026-12-16.** Use simulation time for the visual atmosphere. Pause and loading a checkpoint preserve the same sky. Weather leaves route duration and production unchanged.
+**Decision · 2026-12-16.** Use simulation time for the visual atmosphere. Pause and loading a checkpoint preserve the same sky. 
+
+**Decision · 2026-12-24** (replaces the rule that weather leaves production unchanged). Cold and heat slow work where the island has [seasons that matter](../core/DESIGN.md#weather-and-work). The picture only reads that pace. The [bathhouse scene](bathing.gd) is a function of the tick at which the current piece was laid in, so a reload in the middle of a round shows the same step. Its way, pile, pool and furnace are [measured on each picture](../../artwork/measures.json) and turn with the building. Bathers are scenery: they set out one every 64 ticks from a house chosen by the tick, and nothing about them is saved. The [trembling air](swelter.gdshader) moves the finished picture by single dots under the interface and is absent outside a heatwave.
 
 ## Work and sailing
 

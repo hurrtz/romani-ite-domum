@@ -375,6 +375,14 @@ func nearby(town, focus: int, center: Vector2, zoom: float, size: Vector2) -> Di
 		if town.Fire.age(fire,s.tick)<town.Fire.FLAMES and (s.tick-fire.start)%9==0:
 			events.append(["fire",Lens.pos(cell),cell,1])
 	for cell in s.sites:
+		var b:Dictionary=s.sites[cell]
+		if b.kind!="bath" or not town.air or not town.Climate.lit(s,b):continue
+		# The furnace crackles; in the heat a bucket goes into the pool.
+		var id:=""
+		if town.air==town.Climate.Air.COLD:id="fire" if (s.tick+cell)%13==0 else ""
+		elif s.tick-b.lit+town.Climate.BURN==10:id="water"
+		if id:events.append([id,Lens.pos(cell)+Places.furnace(s,cell,Lens.turn),cell,0])
+	for cell in s.sites:
 		var e:Dictionary=s.sites[cell].get("errand",{})
 		if e.has("order") and e.lay==1:events.append(["flag",Lens.pos(town.front(cell)),cell,-1])
 	for p in s.carriers:

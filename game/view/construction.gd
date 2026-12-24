@@ -27,7 +27,7 @@ const SIGNS := {
 	"tidehall":"fish","keelhouse":"board","archive":"furniture","granaries":"grain",
 	"stonecircle":"stone","grove":"sapling",
 	"forester":"sapling","stall":"barter","factor":"scales","store":"chest","harbour":"anchor","house":"home","court":"home","terrace":"home","market":"barter","wharf":"barter","yard":"chart","light":"chart",
-	"lookout":"spyglass","catapult":"stone","picket":"shield","post":"shield","barracks":"shield","fort":"shield","citadel":"shield","inn":"ale"
+	"lookout":"spyglass","catapult":"stone","bath":"water","picket":"shield","post":"shield","barracks":"shield","fort":"shield","citadel":"shield","inn":"ale"
 }
 
 static func scaffold(kind: String, height: int) -> int:
@@ -38,7 +38,7 @@ static func plan(town, cell: int, alpha: float) -> Dictionary:
 	var id := Pen.Approach.frame(b.kind)
 	var grading: bool = town.Blueprint.grading(b)
 	var working: bool = town.Assignments.ready(b) and not b.paused and not b.closing and town.connected(cell) and (grading or town.missing(cell).is_empty())
-	var time: float = b.progress + (town.STEP*alpha if working else 0.0)
+	var time: float = b.progress + (town.STEP*town.pace(cell)*alpha if working else 0.0)
 	var grade: int = town.Blueprint.grade(b.kind)
 	var progress: float = town.Blueprint.built(b.kind,time)
 	var stock := {}

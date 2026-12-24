@@ -30,6 +30,8 @@ Run `node artwork/shores.mjs` for the four new themes and the night ambience. Bo
 
 **Decision · 2026-12-23.** Crackle every nine ticks of a visible, nearby fire. Use the [fire’s progress](../core/fire.gd) to stop when it goes out in rain. This keeps the sound in step with the flames without speeding up the recording. [Check both sides of the transition](work_test.gd).
 
+**Decision · 2026-12-24.** A heated bathhouse crackles every thirteen ticks with the same samples as a fire. In the heat water splashes as the jar is emptied into the pool.
+
 Rebuild the library with `node artwork/work-sounds.mjs` and `scripts/import`. [Check art](../../scripts/check-art) compares these WAVs byte for byte. [Activity tests](work_test.gd) exercise working and idle sites, offscreen culling and live mute. Stop, clear and detach the streams on normal exit, allowing the mixer to complete its next buffer.
 
 **Decision · 2026-12-16.** Use a passing hoofbeat for the caravan and a jingle when the merchant hands over the payment. During a match, hear boots, rope and applause. In every battle the shield sounds once for each blow that lands, where the two are fighting. [Visit checks](visits_test.gd) cross event boundaries by up to seven ticks and require one payment per trade and a separate sound for each round. When following a party favour its sounds over incidental traffic. Keep ordinary volume and repetition limits.
