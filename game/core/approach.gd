@@ -98,10 +98,12 @@ static func entry(s:Dictionary,cell:int,turn:=0,finished:=false) -> Vector2:
 	var b:Dictionary=s.sites[cell]
 	var face:=G.side(b.facing,turn)
 	if (b.ready or finished) and face>0:
-		var doors:Array=Measurements.DOORS.get(key(s.culture,b.kind),[])
+		# A captured building keeps the walls of those who built it.
+		var style:int=b.get("origin",s.culture)
+		var doors:Array=Measurements.DOORS.get(key(style,b.kind),[])
 		if doors:
 			var gate:Vector3i=doors.front()
-			return Vector2(gate.x,gate.y)*direction(s.culture,b.kind,face)
+			return Vector2(gate.x,gate.y)*direction(style,b.kind,face)
 	return G.wall(face)*.375
 
 static func landing(s:Dictionary,cell:int,turn:=0) -> Vector2:

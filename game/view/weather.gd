@@ -14,6 +14,8 @@ const Showers = preload("showers.gd")
 const Litter = preload("litter.gd")
 
 var sim
+# The other towns on the same land.
+var others := []
 var seconds := 0.0
 var night := 0.0
 var precipitation := 0.0
@@ -144,6 +146,34 @@ func neighbours(padded: Rect2) -> void:
 				glow(p+Vector2(side*43,9),76,night*.29)
 
 
+# The lights of a town, for another one only as far as the player can see.
+func windows(town, padded: Rect2) -> void:
+	for cell in town.s.sites:
+		var p := Lens.pos(cell)
+		var site: Dictionary = town.s.sites[cell]
+		if site.has("ruined") or not site.ready or not padded.has_point(p) or field_mask.has_point(p):
+			continue
+		if town!=sim and not sim.sees(cell):continue
+		p=Lens.ground(sim.s,cell)
+		var walls:=Pen.style(town.s,site)
+		var face:=Pen.profile(walls,Lens.side(site.facing))
+		var sign_xy:=Pen.direction(walls,site.kind,Lens.side(site.facing))
+		for offset in Anchors.WINDOWS.get(Pen.key(face,site.kind),[]):
+			glow(p+offset*sign_xy,14,night*.39)
+		if site.kind == "light":
+			var origin := p + Pen.beacon(walls,Lens.side(site.facing))
+			var a := seconds * 0.68
+			for f in [0.09,0.16,0.21]:
+				var u := Vector2.from_angle(a-f)*Vector2(234,117)
+				var v := Vector2.from_angle(a+f)*Vector2(234,117)
+				draw_colored_polygon(PackedVector2Array([origin,origin+u,origin+v]),Color(1.0,0.83,0.47,0.073*night))
+			glow(origin,45,night)
+
+func lamps(town, padded: Rect2) -> void:
+	for r in town.sections.flags:
+		if r%4==2 and padded.has_point(Lens.pos(r)) and (town==sim or sim.sees(r)):
+			glow(Lens.ground(sim.s,r)+Pen.SCONCE,22,night*.46)
+
 func _draw() -> void:
 	if not sim:
 		return
@@ -151,30 +181,13 @@ func _draw() -> void:
 	if night > 0.03:
 		var padded := area.grow(220)
 		var dry := 1.-smoothstep(0.,.3,precipitation)
-		for cell in sim.s.sites:
-			var p := Lens.pos(cell)
-			var site: Dictionary = sim.s.sites[cell]
-			if site.has("ruined") or not site.ready or not padded.has_point(p) or field_mask.has_point(p):
-				continue
-			p=Lens.ground(sim.s,cell)
-			var face:=Pen.profile(sim.s.culture,Lens.side(site.facing))
-			var sign_xy:=Pen.direction(sim.s.culture,site.kind,Lens.side(site.facing))
-			for offset in Anchors.WINDOWS.get(Pen.key(face,site.kind),[]):
-				glow(p+offset*sign_xy,14,night*.39)
-			if site.kind == "light":
-				var origin := p + Pen.beacon(sim.s.culture,Lens.side(site.facing))
-				var a := seconds * 0.68
-				for f in [0.09,0.16,0.21]:
-					var u := Vector2.from_angle(a-f)*Vector2(234,117)
-					var v := Vector2.from_angle(a+f)*Vector2(234,117)
-					draw_colored_polygon(PackedVector2Array([origin,origin+u,origin+v]),Color(1.0,0.83,0.47,0.073*night))
-				glow(origin,45,night)
+		windows(sim,padded)
+		for town in others:windows(town,padded)
 		neighbours(padded)
 		if sight.has_area():
 			glow(Lens.lift(sim.s,sight.get_center()),maxf(64,sight.size.x*.85),night*.29)
-		for r in sim.sections.flags:
-			if r%4==2 and padded.has_point(Lens.pos(r)):
-				glow(Lens.ground(sim.s,r)+Pen.SCONCE,22,night*.46)
+		lamps(sim,padded)
+		for town in others:lamps(town,padded)
 		for i in fireflies(sim.season()):
 			var p := Vector2(sin(i*42.1)*720.0,cos(i*17.24)*380.0)
 			p += Vector2(sin(seconds*0.8+i)*10,cos(seconds+i*0.4)*7)

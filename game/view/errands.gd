@@ -38,31 +38,33 @@ const SILL := 9.
 const NEAR := 12.
 const FIELD := Vector2(1,-6)
 const APPROACH:=1.52
-static var roll_state: Dictionary
-static var roll_lanes: Array
-static var roll_tick := -1
-static var roll := {}
-static var roll_badges := {}
+# One list for each town on the map: they take turns in a picture.
+static var rolls := {}
+
+static func roll_of(s: Dictionary) -> Dictionary:
+	var seat: int=s.get("seat",0)
+	var last: Dictionary=rolls.get(seat,{})
+	if last and last.tick==s.tick and is_same(last.state,s) and is_same(last.lanes,s.carriers):return last
+	var roll:={}
+	var badges:={}
+	for lane in s.carriers:
+		badges[lane.badge]=lane
+		for id in lane.get("crew",[]):
+			roll[id]=lane
+		if lane.has("pack"):
+			roll[-1-lane.pack]=lane
+			for id in lane.get("spares",[]):roll[-1-id]=lane
+	last={"state":s,"lanes":s.carriers,"tick":s.tick,"roll":roll,"badges":badges}
+	rolls[seat]=last
+	return last
 
 # The road that a carrier or a pack animal belongs to. Looked up once
 # for each step of the town, however many people are drawn.
 static func crew(s: Dictionary, p: Dictionary) -> Dictionary:
-	if roll_tick!=s.tick or not is_same(roll_state,s) or not is_same(roll_lanes,s.carriers):
-		roll_state=s
-		roll_lanes=s.carriers
-		roll_tick=s.tick
-		roll={}
-		roll_badges={}
-		for lane in s.carriers:
-			roll_badges[lane.badge]=lane
-			for id in lane.get("crew",[]):
-				roll[id]=lane
-			if lane.has("pack"):
-				roll[-1-lane.pack]=lane
-				for id in lane.get("spares",[]):roll[-1-id]=lane
+	var list:=roll_of(s)
 	# On the way home the road that was served still tells where the
 	# walk began.
-	return roll.get(-1-p.id if Residents.is_mule(p) else p.id,roll_badges.get(p.get("road",-1),{}))
+	return list.roll.get(-1-p.id if Residents.is_mule(p) else p.id,list.badges.get(p.get("road",-1),{}))
 
 const NEXT:=15.
 static func roadside(lane: Dictionary, cell: int, seat: int, animal:=false, s:={}) -> Vector2:
@@ -206,7 +208,7 @@ static func stop(s: Dictionary, p: Dictionary, cell: int, road:=-1) -> Vector2:
 		var lane:=crew(s,p)
 		# Lent to another road: the walk over begins where they stood.
 		if p.has("stood") and lane and not lane.line.has(cell):
-			var left: Dictionary=roll_badges.get(p.road,{})
+			var left: Dictionary=roll_of(s).badges.get(p.road,{})
 			return roadside(left,cell,p.stood,false,s) if left else Vector2.ZERO
 		if not lane:return Vector2.ZERO
 		var animal:=Residents.is_mule(p)

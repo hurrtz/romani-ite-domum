@@ -81,8 +81,9 @@ static func swing(way:int,share:float) -> float:
 static func deck(on,cell:int,p:Vector2) -> void:
 	var s:Dictionary=on.model.s
 	var b:Dictionary=s.sites[cell]
-	var axis:Vector2=Pen.direction(s.culture,b.kind,Lens.side(b.facing))
-	var at:Vector2=p+Pen.Measurements.DECKS[s.culture]*axis
+	var walls:int=Pen.style(s,b)
+	var axis:Vector2=Pen.direction(walls,b.kind,Lens.side(b.facing))
+	var at:Vector2=p+Pen.Measurements.DECKS[walls]*axis
 	var e:Dictionary=b.get("engine",{})
 	var stones:int=on.model.amount(cell,"stone")
 	var way:=bearing(Siege.REST)
@@ -106,7 +107,7 @@ static func deck(on,cell:int,p:Vector2) -> void:
 		stone(on,at+Vector2(-20+i*5,5+i%2*2),.75)
 	var manned:bool=on.model.Assignments.ready(b) and not b.closing
 	var foot:=at+Vector2(21*axis.x,4)
-	engine(on,at,SCALE[s.culture],way,lift,loaded)
+	engine(on,at,SCALE[walls],way,lift,loaded)
 	if manned:
 		on.staff.cell=cell
 		on.staff.place(10,foot)
@@ -131,18 +132,19 @@ static func muzzle(s:Dictionary,shot:Dictionary) -> Vector2:
 	if shot.enemy:return p+Vector2(46,-20)
 	var b:Dictionary=s.sites.get(shot.source,{})
 	if not b:return p-Vector2(0,45)
-	return p+Pen.Measurements.DECKS[s.culture]*Pen.direction(s.culture,"catapult",Lens.side(b.facing))-Vector2(0,24)
+	var walls:=Pen.style(s,b)
+	return p+Pen.Measurements.DECKS[walls]*Pen.direction(walls,"catapult",Lens.side(b.facing))-Vector2(0,24)
 
 static func position(s:Dictionary,shot:Dictionary,t:float) -> Vector2:
 	var a:=muzzle(s,shot)
 	var b:=Lens.ground(s,shot.impact)-Vector2(0,21 if shot.impact==shot.target else 0)
 	return a.lerp(b,t)-Vector2(0,4.*t*(1.-t)*clampf(a.distance_to(b)*.31,55,165))
 
-static func shots(on) -> void:
+static func shots(on,viewer) -> void:
 	var s:Dictionary=on.model.s
 	for shot in s.get("shots",[]):
 		var age:float=s.tick-shot.start+on.fraction
-		if s.sight.get(shot.source)!=Siege.Vision.HERE and s.sight.get(shot.impact)!=Siege.Vision.HERE:continue
+		if not viewer.sees(shot.source) and not viewer.sees(shot.impact):continue
 		var t:=minf(age/Siege.FLIGHT,1.)
 		var p:=position(s,shot,t)
 		if age<Siege.FLIGHT:

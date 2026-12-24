@@ -84,7 +84,8 @@ static func ripples(on, p: Vector2, axis: Vector2, t: float, length: float, move
 static func reflection(on, sheet, index: int, t: float, alpha: float) -> void:
 	# Sample the trimmed art in the ship's own coordinates. Shorter hulls
 	# stop reflecting long before the top of a tall sail.
-	var art := Pen.Frames.texture(sheet,index)
+	var art := Pen.Frames.texture(sheet,index,on)
+	if not art:return
 	var cut := Pen.Frames.bounds(sheet,index)
 	var origin := Pen.Frames.origin(sheet,index)
 	var rate: float = sheet.DENSITY

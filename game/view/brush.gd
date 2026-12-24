@@ -77,6 +77,11 @@ static func winter(on, id: int, pos: Vector2, scale := 1.0, tint := Color.WHITE)
 	if frost > 0.0:
 		Frames.draw(on,NATURE,id+40,pos,scale,tint*Color(1,1,1,frost))
 
+# Whose builders put this up. A captured building keeps the walls of the
+# people it was taken from (0-4), whoever lives in it now.
+static func style(s: Dictionary, b: Dictionary) -> int:
+	return b.get("origin",s.get("culture",0))
+
 static func key(culture: int, kind: String) -> int:
 	return Approach.key(culture,kind)
 
@@ -107,7 +112,8 @@ static func swing(seconds: float) -> int:
 	var pull := sin(age*PI/(2.0*Calendar.BELL_DELAY))
 	return 16+roundi(16*pull*exp(-1.26*maxf(0,age-Calendar.BELL_DELAY)))
 
-static func hoist(on: CanvasItem, kind: String, p: Vector2, culture: int, scale: float, tint: Color, seconds: float) -> void:
+# On a captured building fly the colours of the `owner`, not the builders.
+static func hoist(on: CanvasItem, kind: String, p: Vector2, culture: int, scale: float, tint: Color, seconds: float, owner := -1) -> void:
 	if kind=="hall":
 		Frames.draw(on,BELL,swing(seconds),p+Measurements.BELLS[culture]*scale,scale*Measurements.BELL_SCALE[culture],tint)
 	var site := key(culture,kind)
@@ -116,7 +122,10 @@ static func hoist(on: CanvasItem, kind: String, p: Vector2, culture: int, scale:
 	var gust := int(seconds*7.0+sin(seconds*2.35)*.72)
 	for mast in Measurements.MASTS[site]:
 		var pin := p+Vector2(mast.x,mast.y)*scale
-		var id: int = mast.z*8+posmod(gust+mast.x,8)
+		var cloth: int = mast.z
+		if owner>=0 and owner!=culture:
+			cloth=Measurements.MASTS.get(key(owner,kind),[mast])[0].z
+		var id: int = cloth*8+posmod(gust+mast.x,8)
 		Frames.draw(on,STANDARDS,id,pin,scale,tint)
 
 static func hanging(kind: String, stock: int) -> int:
@@ -141,10 +150,10 @@ static func house(on: CanvasItem, kind: String, pos: Vector2, culture: int, scal
 	hoist(on,kind,pos,culture,scale,tint,0)
 	if flip:Frames.transform(on,Vector2.ZERO)
 
-static func dwelling(on, kind: String, pos: Vector2, culture: int, tint := Color.WHITE, cell := -1) -> void:
+static func dwelling(on, kind: String, pos: Vector2, culture: int, tint := Color.WHITE, cell := -1, seen := {}) -> void:
 	var id := Approach.frame(kind)
 	var frost: float = on.frost
-	var site:Dictionary=on.model.s.sites.get(cell,{})
+	var site:Dictionary=on.model.s.sites.get(cell,seen)
 	var side:int=Lens.side(site.get("facing",0))
 	var face:=profile(culture,side)
 	var flip:=reflected(culture,kind,side)
@@ -159,10 +168,11 @@ static func dwelling(on, kind: String, pos: Vector2, culture: int, tint := Color
 	var bolts: int = on.model.amount(cell,"cloth") if kind=="loom" and cell>=0 else 0
 	linen(on,kind,pos,culture,1.0,tint,on.elapsed,bolts)
 	var staffed:bool=not site.has("beds") or on.model.on_watch(cell)>0
+	if seen:staffed=seen.get("manned",true)
 	if kind=="lookout" and cell>=0:
 		staffed=on.model.Assignments.ready(site) and not site.paused and on.model.connected(cell)
 	if staffed:
-		hoist(on,kind,pos,culture,1.0,tint,on.elapsed)
+		hoist(on,kind,pos,culture,1.0,tint,on.elapsed,seen.get("owner",on.model.s.get("culture",0)) if site.has("origin") or seen else -1)
 	if flip:Frames.transform(on,Vector2.ZERO)
 
 # Draw the lamp in the same pass as its owner, so later shutters, tools,
@@ -215,11 +225,12 @@ static func hall_at(culture:int,side:int,point:Vector2) -> bool:
 static func covers(s:Dictionary,cell:int,point:Vector2) -> bool:
 	var b:Dictionary=s.sites[cell]
 	var side:int=Lens.side(b.get("facing",0))
-	if b.kind=="hall":return hall_at(s.culture,side,point)
+	var walls:=style(s,b)
+	if b.kind=="hall":return hall_at(walls,side,point)
 	var id:=Approach.frame(b.kind)
 	if id<0:return false
-	var body:Rect2=Measurements.BOUNDS[profile(s.culture,side)*TYPES.size()+id]
-	if reflected(s.culture,b.kind,side):body.position.x=-body.end.x
+	var body:Rect2=Measurements.BOUNDS[profile(walls,side)*TYPES.size()+id]
+	if reflected(walls,b.kind,side):body.position.x=-body.end.x
 	var eaves:=6.+.1*body.size.x
 	return body.grow_individual(-eaves,-12.,-eaves,0.).has_point(point)
 

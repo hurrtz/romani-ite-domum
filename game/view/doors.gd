@@ -36,8 +36,8 @@ static func open_gate(on, cell: int, level: float) -> void:
 	if level<=0.:return
 	var s: Dictionary=on.model.s
 	var b: Dictionary=s.sites.get(cell,{})
-	if b.is_empty() or not b.ready or not list(s.culture,b.kind): return
-	var key:=Vector2i(cell,place(s.culture,b.kind).z)
+	if b.is_empty() or not b.ready or not list(Pen.style(s,b),b.kind): return
+	var key:=Vector2i(cell,place(Pen.style(s,b),b.kind).z)
 	on.arrivals[key]=maxf(level,on.arrivals.get(key,0.0))
 
 static func approach(nearby: Dictionary, town, person: Dictionary, _point: Vector2, alpha: float) -> void:
@@ -50,7 +50,7 @@ static func approach(nearby: Dictionary, town, person: Dictionary, _point: Vecto
 		var b:Dictionary=town.s.sites.get(cell,{})
 		if not b or not b.ready or b.closing: continue
 		var level:=1.-smoothstep(.45,.97,d)
-		for door in list(town.s.culture,b.kind):
+		for door in list(Pen.style(town.s,b),b.kind):
 			var key:=Vector2i(cell,door.z)
 			nearby[key]=maxf(level,nearby.get(key,0.0))
 
@@ -151,13 +151,14 @@ static func ajar(distance:float) -> float:
 static func draw(on, cell: int, p: Vector2, kind: String) -> void:
 	var site:Dictionary=on.model.s.sites[cell]
 	if Lens.side(site.facing)<0:return
-	for gate in list(on.model.s.culture,kind):
+	var walls:=Pen.style(on.model.s,site)
+	for gate in list(walls,kind):
 		var level := visit(on.model,cell,on.fraction,gate)
 		level = maxf(level,on.arrivals.get(Vector2i(cell,gate.z),0.0))
 		var frame := roundi(level*8)
 		if frame>0:
 			var point := p+Vector2(gate.x,gate.y)
-			var flip:=Pen.reflected(on.model.s.culture,kind,Lens.side(site.facing))
+			var flip:=Pen.reflected(walls,kind,Lens.side(site.facing))
 			if flip:Pen.reflect(on,p)
 			Pen.Frames.draw(on,Leaves,gate.z*8+frame-1,point)
 			if flip:Pen.Frames.transform(on,Vector2.ZERO)

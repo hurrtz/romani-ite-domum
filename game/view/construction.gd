@@ -36,9 +36,6 @@ static func scaffold(kind: String, height: int) -> int:
 static func plan(town, cell: int, alpha: float) -> Dictionary:
 	var b: Dictionary = town.s.sites[cell]
 	var id := Pen.Approach.frame(b.kind)
-	var face:=Pen.profile(town.s.culture,Lens.side(b.facing))
-	var height: int = Sockets.HEIGHTS[face][id]
-	var row := scaffold(b.kind,height)
 	var grading: bool = town.Blueprint.grading(b)
 	var working: bool = town.Assignments.ready(b) and not b.paused and not b.closing and town.connected(cell) and (grading or town.missing(cell).is_empty())
 	var time: float = b.progress + (town.STEP*alpha if working else 0.0)
@@ -56,18 +53,25 @@ static func plan(town, cell: int, alpha: float) -> Dictionary:
 			goods.append(good)
 			stock[good] = count
 	var ordered := float(present)/maxi(1,total) if total else 1.0
-	var data := {"stores":Assembly.place(b.kind,progress,stock),"row":row,"height":height,"progress":progress,"time":time,"goods":goods,"id":id,
+	var data := {"stores":Assembly.place(b.kind,progress,stock),"progress":progress,"time":time,"goods":goods,"id":id,
 		"grading":grading,"grade":grade,"duration":town.Blueprint.assembly(b.kind),"graded":minf(1.0,time/grade) if grade else 1.0,"facing":b.facing,"workers":town.Blueprint.crew(b.kind),
-		"overall":time/town.work_seconds(b),"supplied":ordered,"kind":b.kind,"culture":town.s.culture,"closing":b.closing}
-	data.face=face
-	data.flip=Pen.reflected(town.s.culture,b.kind,Lens.side(b.facing))
+		"overall":time/town.work_seconds(b),"supplied":ordered,"kind":b.kind,"culture":Pen.style(town.s,b),"closing":b.closing}
 	data.paused=b.paused
 	data.present=town.Assignments.count(b)
 	data.bits=b.get("present",0)
 	data.full=town.Assignments.ready(b)
+	face_viewer(data)
+	return data
+
+# What depends on how the map is turned: which wall the viewer sees.
+static func face_viewer(data: Dictionary) -> void:
+	var side:=Lens.side(data.facing)
+	data.face=Pen.profile(data.culture,side)
+	data.flip=Pen.reflected(data.culture,data.kind,side)
+	data.height=Sockets.HEIGHTS[data.face][data.id]
+	data.row=scaffold(data.kind,data.height)
 	if data.stores.rig:
 		data.rig=Stockyard.positions(data)
-	return data
 
 static func layer(on, row: int, part: int, p: Vector2, color := Color.WHITE) -> void:
 	var frame: int = row*KIT.COLUMNS+part

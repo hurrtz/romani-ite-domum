@@ -82,10 +82,15 @@ func render(town, center: Vector2, zoom: float, size: Vector2, fraction: float) 
 	roads.modulate = light
 	life.modulate = light
 	life.night = weather.night
-	roads.refresh(town,surface,ground.version)
+	# Only towns that share their land have to know about each other.
+	var others:=Paths.Livery.worn(town.s)
+	if others:life.memory.refresh(town,roads)
+	roads.refresh(town,surface,ground.version,life.memory if others else null)
+	life.stones=roads.stones
 	shade.refresh(seconds,weather.night,maxf(weather.precipitation,weather.fog*.6),weather.area)
 	surface.set_shader_parameter("sunfall",Vector3(shade.reach.x,shade.reach.y,shade.strength))
 	life.refresh(town, bounds, fraction)
+	weather.others=town.rivals if others else []
 	weather.sight = life.sight
 	weather.field_mask = life.field_mask
 	weather.stir(ground,BEARINGS[Lens.turn],zoom,life.frost)

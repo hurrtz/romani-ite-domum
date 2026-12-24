@@ -40,7 +40,7 @@ static func apron(s: Dictionary, cell: int) -> Rect2:
 	var b: Dictionary=s.sites.get(cell,{})
 	if not b:return Rect2()
 	if b.ready and not Workshop.illustrated(b.kind):return Rect2()
-	var area:=work_area(b.kind,s.culture,Lens.side(b.facing)) if b.ready else Rect2(-43,-47,86,80)
+	var area:=work_area(b.kind,Pen.style(s,b),Lens.side(b.facing)) if b.ready else Rect2(-43,-47,86,80)
 	area.position+=Lens.pos(cell)
 	return area
 
@@ -53,7 +53,7 @@ static func hides(s: Dictionary, obj: Array, area: Rect2, depth: float) -> bool:
 		"tree":return Forestry.screens(s,obj,area,depth)
 		"house","plan":
 			var b: Dictionary=s.sites[obj[3]]
-			var bounds:=Pen.silhouette(b.kind,s.culture,Lens.side(b.facing))
+			var bounds:=Pen.silhouette(b.kind,Pen.style(s,b),Lens.side(b.facing))
 			bounds.position+=place
 			return area.intersects(bounds.grow(-5))
 		"prop":

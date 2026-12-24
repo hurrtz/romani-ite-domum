@@ -73,7 +73,7 @@ static func count(m: Dictionary) -> int:
 # through the opening, guide first when leaving with one mule.
 static func gate(s: Dictionary, m: Dictionary, index: int) -> Vector2:
 	var flag := Lens.pos(m.route[1])-Lens.pos(m.route[0])
-	var start := flag*.375 if s.is_empty() else Doors.entry(s,m.post)
+	var start := Doors.entry(s,m.post) if s.get("sites",{}).has(m.post) else flag*.375
 	if m.choice=="caravan":
 		return start+flag*(.58*ORDER[index])
 	return start
@@ -120,8 +120,8 @@ static func train(s: Dictionary, m: Dictionary, index: int, pos: float, length: 
 
 # Sample every pair independently. Late rows start later and have their
 # own heading, even when the leader is already around the next corner.
-static func member(s: Dictionary, m: Dictionary, index: int, alpha: float) -> Transform2D:
-	var slot:=index
+static func member(s: Dictionary, m: Dictionary, index: int, alpha: float, slot:=-1) -> Transform2D:
+	if slot<0:slot=index
 	if m.has("columns"):
 		var id:int=m.crew[index]
 		m=Party.column(m,s.guards[id].station)
@@ -175,6 +175,29 @@ static func member(s: Dictionary, m: Dictionary, index: int, alpha: float) -> Tr
 	if phase==0 or phase==length:
 		pose.x = Vector2.ZERO
 	return pose
+
+# The armies of the town that is on (life.gd), on their way to another town
+# or home again. Every column has a road of its own and they all end at the
+# flag of the building they are sent against, where each soldier has the
+# place `post()` gives. What happens there is not drawn here.
+static func collect(on, objects: Array) -> void:
+	var s: Dictionary = on.model.s
+	for m in Doors.marches(s):
+		if m.stage not in ["out","back"]:continue
+		for post in m.columns:
+			var file := column(s,m,post)
+			for i in file.crew.size():
+				var pose := member(s,file,i,on.fraction,m.crew.find(file.crew[i]))
+				if pose.y==Vector2.ZERO or not on.visible_area.has_point(pose.origin):continue
+				objects.append([pose.origin.y+2,"party",pose.origin,file,pose.x,i])
+
+# One column with those of its soldiers who are still alive.
+static func column(s: Dictionary, m: Dictionary, post: int) -> Dictionary:
+	var file := Party.column(m,post)
+	file.choice = "battle"
+	file.goal = file.route.back()
+	file.crew = file.crew.filter(func(id):return not s.guards[id].has("dead"))
+	return file
 
 # Where the soldier in this place of `m.crew` stands before the enemy's gate.
 static func post(m: Dictionary, slot: int) -> Vector2:

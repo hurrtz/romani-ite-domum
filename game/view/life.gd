@@ -20,6 +20,7 @@ const Visits = preload("visits.gd")
 const Gateway = preload("gateway.gd")
 const Watch = preload("watch.gd")
 const Fray = preload("fray.gd")
+const March = preload("march.gd")
 const Drill = preload("drill.gd")
 const Pack = preload("pack.gd")
 const Haul = preload("hauling.gd")
@@ -35,6 +36,9 @@ const Forestry = preload("forestry.gd")
 const Activity = preload("activity.gd")
 const Doorstep = preload("doorstep.gd")
 const Understory=preload("understory.gd")
+const Cast=preload("cast.gd")
+const Memory=preload("memory.gd")
+const Livery=preload("livery.gd")
 const Field=preload("../core/field_walk.gd")
 const Ground=preload("../core/terrain.gd")
 const ROCKS := Pen.OUTCROPS
@@ -91,7 +95,6 @@ var trail := {}
 var aims := {}
 var drifts := {}
 var motion := {}
-var trail_time := -1.0
 var trail_step := 0.0
 var trail_seen := {}
 var lagging := {}
@@ -101,28 +104,103 @@ var fray:=Fray.new()
 var field_mask := Rect2()
 var soil_offset:=Vector2.ZERO
 var shade:CanvasGroup
+# In a battle several towns share the land. Everything above from `model` on
+# that belongs to one town is part of its cast. The first cast is the
+# player's and it is the one that is on whenever nothing is being drawn, so
+# whoever asks for `staff` or `carriers` gets the player's people.
+var troupe:=[]
+var cast:Cast
+var memory:=Memory.new()
+# The border stones of roads.gd, for the streamers on them.
+var stones:=[]
+# Whose next object it is: trees, stones and animals belong to nobody.
+const NOBODY:=255
+const NATURE:=["tree","shrub","prop","wild","field","hen","house_seen","flag_seen","streamer"]
+
+func _init() -> void:
+	troupe=[Cast.new()]
+	wear(troupe[0])
+
+# Go on with the people, the trails and the doors of another town.
+func wear(next:Cast) -> void:
+	cast=next
+	model=next.town
+	staff=next.staff
+	staff.offset=soil_offset
+	channels=next.channels
+	piers=next.piers
+	farms=next.farms
+	walkers=next.walkers
+	carriers=next.carriers
+	lifters=next.lifters
+	mules=next.mules
+	rigs=next.rigs
+	trail=next.trail
+	aims=next.aims
+	drifts=next.drifts
+	motion=next.motion
+	lagging=next.lagging
+
+# One cast for each town on the map. A town keeps its own when another falls.
+func assemble(town) -> void:
+	troupe[0].town=town
+	var rivals:Array=town.rivals
+	if troupe.size()==1 and not rivals:return
+	var now:=[troupe[0]]
+	for other in rivals:
+		var known:=troupe.filter(func(c):return c.town==other)
+		now.append(known[0] if known else Cast.new(other))
+	troupe=now
 
 func refresh(town, bounds: Rect2, alpha: float) -> void:
-	if town != model or last_turn!=Lens.turn:
-		staff.clear()
-		trail.clear()
-		motion.clear()
-		drifts.clear()
-	if town != model or last_turn!=Lens.turn or static_revision != town.revision or season != town.season():
-		model = town
-		static_revision = town.revision
-		last_turn=Lens.turn
-		season = town.season()
-		create_groves()
-		if DisplayServer.get_name()!="headless":
-			prepare_art()
+	Pen.Frames.tidy(Time.get_ticks_msec())
+	assemble(town)
+	var fresh:bool=town!=model or last_turn!=Lens.turn
+	if fresh:
+		for each in troupe:each.forget()
+	wear(troupe[0])
 	visible_area = bounds.grow(220)
+	if fresh or season != town.season():
+		for each in troupe:each.static_revision=-1
+	last_turn=Lens.turn
+	season = town.season()
+	for i in range(troupe.size()-1,-1,-1):
+		if troupe[i].static_revision==troupe[i].town.revision:continue
+		wear(troupe[i])
+		cast.static_revision=model.revision
+		moor()
+		if i:cast.survey()
+		else:
+			create_groves()
+			if DisplayServer.get_name()!="headless":prepare_art()
+	wear(troupe[0])
+	if DisplayServer.get_name()!="headless":prepare_others()
 	fraction = alpha
 	elapsed = (model.s.tick + alpha) * model.STEP
 	sight = Visits.sight(self)
 	var work := field(town,focus,alpha) if focus>=0 else {}
 	field_mask = Rect2() if work.is_empty() else Rect2(work.pos+Vector2(-93,.01),Vector2(186,103))
 	queue_redraw()
+
+# Whether anything of another town can reach into the picture.
+func near(other:Cast) -> bool:
+	return other.box.has_area() and visible_area.grow(575).intersects(other.box)
+
+# Read the pictures of the people next door in the background as the
+# player's view comes near them.
+func prepare_others() -> void:
+	Pen.Frames.patient=true
+	for i in range(1,troupe.size()):
+		var other:Cast=troupe[i]
+		if other.ready_for==other.static_revision or not near(other):continue
+		other.ready_for=other.static_revision
+		if not other.town.s.sites.keys().any(troupe[0].town.sees):continue
+		wear(other)
+		prepare_art()
+		Pen.Frames.prepare(Pen.FACADES[model.s.culture],0)
+		Pen.Frames.prepare(Pen.BACKS[model.s.culture],0)
+	Pen.Frames.patient=false
+	wear(troupe[0])
 
 func prepare_art() -> void:
 	var culture: int = model.s.culture
@@ -169,12 +247,13 @@ func beached(cell:int,p:Vector2,shape:PackedVector4Array,level:float) -> Vector2
 # The ground on which people work, by the points around it.
 func workplaces() -> Dictionary:
 	var yards:={}
-	for cell in model.s.sites:
-		var area:=Sightline.apron(model.s,cell)
-		if not area.has_area():continue
-		for near in G.within(cell,3.):
-			if not yards.has(near):yards[near]=[]
-			yards[near].append(area)
+	for each in troupe:
+		for cell in each.town.s.sites:
+			var area:=Sightline.apron(each.town.s,cell)
+			if not area.has_area():continue
+			for near in G.within(cell,3.):
+				if not yards.has(near):yards[near]=[]
+				yards[near].append(area)
 	return yards
 
 # Nothing grows where people work, and nothing before them reaches up to
@@ -189,20 +268,27 @@ static func cleared(yards:Dictionary,cell:int,p:Vector2,sheet,id:int,size:float)
 		if not low and p.y>area.position.y and area.grow(-2).intersects(Rect2(p+reach.position,reach.size)):return true
 	return false
 
-func create_groves() -> void:
-	scenery.clear()
-	trees.clear()
+# Quays, slips and farmyards of the town that is on now.
+func moor() -> void:
 	var survey:=Activity.Berths.survey(model.s,Lens.turn)
 	channels=survey.lanes
 	piers=survey.docks
 	farms = Husbandry.plots(model)
+	cast.channels=channels
+	cast.piers=piers
+	cast.farms=farms
+
+func create_groves() -> void:
+	scenery.clear()
+	trees.clear()
 	var shape:=G.Shores.profile(model.s.seed,model.s.options)
 	var region:int=model.s.options.get("landscape",0)
 	var yards:=workplaces()
 	var cropland := {}
-	for beds in farms.values():
-		for plot in beds:
-			cropland[plot] = true
+	for each in troupe:
+		for beds in each.farms.values():
+			for plot in beds:
+				cropland[plot] = true
 	var rng := RandomNumberGenerator.new()
 	for cell in model.s.land:
 		rng.seed = hash(Vector2i(G.seed_key(cell),model.s.seed))
@@ -338,31 +424,26 @@ func set_plane(offset:Vector2) -> void:
 	Pen.Frames.level()
 	draw_set_transform(offset)
 
-func _draw() -> void:
-	if not model:
-		return
-	var objects := []
-	var jobs := {}
+# Everything of the town that is on now, and with the player's town all that
+# belongs to nobody: nature, the weather's traces, landmarks and the gate.
+func collect(objects: Array, jobs: Dictionary, own: bool) -> void:
 	staff.clear()
-	arrivals.clear()
 	walkers.clear()
 	var now: float=model.s.tick+fraction
-	trail_step=now-trail_time
+	trail_step=now-cast.trail_time
 	# After a loaded save, a jump in time or a long stall start afresh.
 	if trail_step<0. or trail_step>1.5:
-		trail.clear()
-		motion.clear()
-		drifts.clear()
+		cast.halt()
 		trail_step=0.
-	trail_time=now
+	cast.trail_time=now
 	trail_seen={}
 	lagging.clear()
 	Errands.collect(self,objects)
-	Fauna.collect(self,objects)
+	if own:Fauna.collect(self,objects)
 	for cell in farms:
 		if visible_area.has_point(Lens.pos(cell)):
 			Husbandry.collect(self,objects,cell,farms[cell])
-	Husbandry.fields(self,objects,visible_area.grow(70))
+	if own:Husbandry.fields(self,objects,visible_area.grow(70))
 	for cell in model.s.landmarks:
 		var place:Dictionary=model.s.landmarks[cell]
 		if place.has("errand") and visible_area.grow(96).has_point(Lens.pos(cell)):Doorstep.visit(self,objects,cell,place)
@@ -385,11 +466,12 @@ func _draw() -> void:
 			if action.phase<Forestry.Wood.Phase.FALL:
 				var bank:=Forestry.Grove.species(model.s,tree)
 				Pen.Frames.prepare(Forestry.Grove.FALL,bank*Forestry.Grove.FALL.PER_BANK)
-			jobs[tree] = action
+			if own or troupe[0].town.sees(tree):jobs[tree] = action
 			objects.append([action.pos.y+3,"cut",action.pos,action,cell])
-	for obj in scenery:
-		if visible_area.has_point(obj[2]) and model.charted(obj[5] if obj.size()>5 else Lens.pick(obj[2])):
-			objects.append(obj)
+	if own:
+		for obj in scenery:
+			if visible_area.has_point(obj[2]) and model.charted(obj[5] if obj.size()>5 else Lens.pick(obj[2])):
+				objects.append(obj)
 	for cell in model.s.get("burns",{}):
 		var p:=Lens.pos(cell)
 		if visible_area.has_point(p) and model.charted(cell):objects.append([p.y,"fire",p,cell])
@@ -400,6 +482,7 @@ func _draw() -> void:
 			var site: Dictionary = model.s.sites[cell]
 			if not site.ready:
 				var work := Construction.plan(model,cell,fraction)
+				if not own and memory.sites.has(cell):memory.sites[cell].work=work
 				objects.append([p.y,"plan",p,cell,work])
 				objects.append([p.y+(130 if focus==cell else 20),"crew",p,cell,work])
 				continue
@@ -421,6 +504,8 @@ func _draw() -> void:
 			"wharf": vessel = Activity.sailing(model,cell,elapsed,channels[cell])
 			"yard": vessel = Activity.skylark(model,cell,elapsed,channels[cell])
 		var afloat:bool=not vessel.is_empty() and visible_area.has_point(vessel[2])
+		# The water about a hull is drawn at once, so look now.
+		if not own and afloat:afloat=troupe[0].town.sees(Lens.pick(vessel[2]))
 		if afloat:Slip.Fleet.water(self,vessel,elapsed)
 		if piers.has(cell):Slip.collect(self,objects,cell,piers[cell],vessel)
 		if afloat:objects.append(vessel+[cell])
@@ -428,8 +513,9 @@ func _draw() -> void:
 	collect_roadside(objects)
 	Watch.collect(self,objects)
 	Visits.collect(self,objects)
-	Gateway.collect(self,objects)
-	fray.collect(self,objects)
+	if own:
+		Gateway.collect(self,objects)
+		fray.collect(self,objects)
 	carriers.clear()
 	lifters.clear()
 	mules.clear()
@@ -505,7 +591,76 @@ func _draw() -> void:
 			trail.erase(key)
 			motion.erase(key)
 			drifts.erase(key)
-	objects=Depth.sorted(objects)
+
+# Where an object is, for whether the player can see it.
+static func whereabouts(obj:Array) -> int:
+	match obj[1]:
+		"flag","stack","house","plan","crew","workshop","flock","fire","pier":return obj[3]
+		"roster":return obj[5]
+		"arrow":return Lens.pick(obj[3].cover)
+	return Lens.pick(obj[2])
+
+# Of the other towns the player sees what is in sight, and elsewhere on the
+# charted land the buildings and flags as they were last seen.
+func collect_others(objects:Array,jobs:Dictionary,owners:PackedByteArray) -> void:
+	var player=troupe[0].town
+	for i in range(1,troupe.size()):
+		var other:Cast=troupe[i]
+		var first:=objects.size()
+		wear(other)
+		if near(other):
+			var found:=[]
+			collect(found,jobs,false)
+			for obj in found:
+				if player.sees(whereabouts(obj)):objects.append(obj)
+		else:
+			# Its soldiers may be anywhere.
+			var found:=[]
+			March.collect(self,found)
+			for obj in found:
+				if player.sees(whereabouts(obj)):objects.append(obj)
+		for k in objects.size()-first:owners.append(i)
+	wear(troupe[0])
+	for cell in memory.sites:
+		if player.sees(cell) or not player.charted(cell):continue
+		var p:=Lens.pos(cell)
+		if visible_area.has_point(p):objects.append([p.y,"house_seen",p,memory.sites[cell]])
+	for cell in memory.flags:
+		if player.sees(cell) or not player.charted(cell):continue
+		var pole:=Lens.pos(cell)
+		if visible_area.has_point(pole):objects.append([pole.y-19,"flag_seen",pole,cell,memory.flags[cell]])
+	# Every other stone is enough to tell whose land it is.
+	for stone in stones:
+		if stone.even and visible_area.has_point(stone.at):objects.append([stone.at.y+.5,"streamer",stone.at,stone.seat])
+	while owners.size()<objects.size():owners.append(NOBODY)
+
+# All objects of the picture with the town each belongs to (its place in
+# `troupe`), or without that list if there is only one town.
+func gather() -> Dictionary:
+	var objects := []
+	var jobs := {}
+	var owners := PackedByteArray()
+	arrivals.clear()
+	collect(objects,jobs,true)
+	if Livery.worn(model.s):
+		owners.resize(objects.size())
+		for i in objects.size():
+			if objects[i][1] in NATURE:owners[i]=NOBODY
+		collect_others(objects,jobs,owners)
+	return {"objects":objects,"jobs":jobs,"owners":owners}
+
+func _draw() -> void:
+	if not model:
+		return
+	var picture := gather()
+	draw_all(picture.objects,picture.jobs,picture.owners)
+	wear(troupe[0])
+
+func draw_all(objects:Array,jobs:Dictionary,owners:PackedByteArray) -> void:
+	var several := not owners.is_empty()
+	var depths:=PackedFloat64Array()
+	depths.resize(objects.size())
+	for i in objects.size():depths[i]=objects[i][0]
 	var inspected: bool = model.s.sites.has(focus)
 	var target := Lens.pos(focus) if inspected else Vector2.ZERO
 	var fieldwork := field(model,focus,fraction) if inspected else {}
@@ -545,7 +700,7 @@ func _draw() -> void:
 	elif not fieldwork.is_empty():
 		area = Rect2(target-Vector2(39,44),Vector2(78,55))
 	elif model.s.sites.has(focus):
-		var bounds := Pen.silhouette(model.s.sites[focus].kind,model.s.culture,Lens.side(model.s.sites[focus].facing))
+		var bounds := Pen.silhouette(model.s.sites[focus].kind,Pen.style(model.s,model.s.sites[focus]),Lens.side(model.s.sites[focus].facing))
 		bounds.position += target
 		area = area.merge(bounds)
 	# Inspect a workplace at map scale without following its employees,
@@ -553,7 +708,12 @@ func _draw() -> void:
 	var apron:=Sightline.apron(model.s,yard) if not inspected and yard>=0 else Rect2()
 	var apron_y:=Lens.pos(yard).y if apron.has_area() else 0.
 	Pen.Frames.shade=shade
-	for obj in objects:
+	for i in Depth.order(depths):
+		var obj:Array=objects[i]
+		if several and owners[i]!=NOBODY:
+			if troupe[owners[i]]!=cast:
+				wear(troupe[owners[i]])
+				Pen.Frames.patient=owners[i]>0
 		place_on_ground(anchor(obj))
 		Pen.Frames.casting=casts(obj)
 		if apron.has_area() and Sightline.hides(model.s,obj,apron,apron_y) and ghost(obj,-1):
@@ -640,11 +800,10 @@ func _draw() -> void:
 			"roster": Watch.roster(self,obj[2],obj[3],obj[4])
 			"mule": Pack.draw_animal(self,obj[2],obj[3],obj[4],obj[5])
 			"rope": Pack.tether(self,obj[2],obj[3],obj[4])
-			"flag":
-				var f := int(elapsed*7+obj[3]) % 8
-				Pen.mover(self,Pen.FLAGS,model.s.get("culture",0),f,obj[2],0.84)
-				if obj[3]%4==2:
-					Pen.street_light(self,obj[2],night)
+			"flag": draw_flag(obj[3],obj[2],model.s.get("culture",0),Livery.seat(model.s) if several else -1,night)
+			"flag_seen": draw_flag(obj[3],obj[2],obj[4].culture,obj[4].seat,0.)
+			"house_seen": draw_last_seen(obj[2],obj[3])
+			"streamer": Livery.on_stone(self,obj[3],int(elapsed*7+obj[2].x)%8,obj[2])
 			"stack": draw_queue(obj[2],obj[4])
 			"shrub":Understory.draw(self,obj[2],obj[3],obj[4],season,frost)
 			"prop":
@@ -652,10 +811,14 @@ func _draw() -> void:
 				else:Pen.winter(self,obj[3],obj[2],obj[4])
 			"house": draw_house(obj[3], obj[2])
 			"person": draw_person(obj[2], obj[3], obj[4])
+	Pen.Frames.patient=false
 	Pen.Frames.shade=null
 	Pen.Frames.casting=Pen.Frames.Casts.NONE
 	place_on_ground(Vector2.ZERO)
-	Onager.shots(self)
+	for each in troupe:
+		wear(each)
+		Onager.shots(self,troupe[0].town)
+	wear(troupe[0])
 	draw_wildlife()
 
 static func has_animal(p: Dictionary,town) -> bool:
@@ -797,7 +960,7 @@ func ghost(obj: Array, tree: int) -> bool:
 			if obj[3] == focus and not field_mask.has_point(obj[2]):
 				return false
 			var b: Dictionary = model.s.sites[obj[3]]
-			Pen.dwelling(self,b.kind,obj[2],model.s.culture,pale,obj[3])
+			Pen.dwelling(self,b.kind,obj[2],Pen.style(model.s,b),pale,obj[3])
 		"plan":
 			if obj[3] == focus:
 				return false
@@ -899,6 +1062,22 @@ func draw_person(p: Vector2, person: Dictionary, direction: Vector2) -> void:
 	var role: int = Pen.PORTERS[person.staff[0]%Pen.PORTERS.size()]
 	Pen.person(self,model.s.get("culture",0),role,angle,pose,frame,p)
 
+func draw_flag(cell: int, pole: Vector2, culture: int, seat: int, light: float) -> void:
+	var f := int(elapsed*7+cell) % 8
+	Pen.mover(self,Pen.FLAGS,culture,f,pole,0.84)
+	if seat>=0:Livery.on_flag(self,seat,f,pole)
+	if cell%4==2:
+		Pen.street_light(self,pole,light)
+
+# A building of another town on land that nobody watches any more.
+func draw_last_seen(p: Vector2, seen: Dictionary) -> void:
+	if seen.get("ruined",false):
+		draw_texture_rect(RUINS,Rect2(p-Vector2(91,89),Vector2(182,129)),false)
+	elif seen.ready:Pen.dwelling(self,seen.kind,p,seen.culture,Color.WHITE,-1,seen)
+	else:
+		Construction.face_viewer(seen.work)
+		Construction.site(self,seen.work,p)
+
 func draw_house(cell: int, p: Vector2) -> void:
 	var site: Dictionary = model.s.sites[cell]
 	var kind: String = site.kind
@@ -911,7 +1090,8 @@ func draw_house(cell: int, p: Vector2) -> void:
 			Pen.icon(self,"barrel",p+Vector2(9,8),22)
 		return
 	var active: bool = not site.paused and model.connected(cell)
-	Pen.dwelling(self,kind,p,model.s.culture,Color.WHITE if active else Color("c6b8a6"),cell)
+	var walls: int = Pen.style(model.s,site)
+	Pen.dwelling(self,kind,p,walls,Color.WHITE if active else Color("c6b8a6"),cell)
 	Doors.draw(self,cell,p,kind)
 	if kind=="catapult":Onager.deck(self,cell,p)
 	if site.has("captor"):
@@ -919,13 +1099,15 @@ func draw_house(cell: int, p: Vector2) -> void:
 		Pen.mover(self,Pen.FLAGS,occupier.origin,int(elapsed*7)%8,p+Vector2(-16,-42),1.25)
 	if kind == "light":
 		for radius in [24, 15, 9]:
-			draw_circle(p + Pen.beacon(model.s.culture,Lens.side(site.facing)), radius, Color(1.0, 0.82, 0.3, 0.1 + 0.025 * sin(elapsed * 2)))
+			draw_circle(p + Pen.beacon(walls,Lens.side(site.facing)), radius, Color(1.0, 0.82, 0.3, 0.1 + 0.025 * sin(elapsed * 2)))
 	if active:
-		Hearth.chimney(self,cell,p,model.s.culture,kind)
+		Hearth.chimney(self,cell,p,walls,kind)
 	if not active:
 		status_badge(p + Vector2(0,-55),site.paused)
 
+# What keeps a building from work is for its own town to know.
 func status_badge(badge: Vector2, paused: bool) -> void:
+	if cast!=troupe[0]:return
 	draw_circle(badge, 8, Color("502a28"))
 	if paused:
 		for dx in [-3, 1]:

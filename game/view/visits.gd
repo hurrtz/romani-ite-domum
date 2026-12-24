@@ -15,6 +15,7 @@ const Watch = preload("watch.gd")
 const Work = preload("workshop.gd")
 const Pen = preload("brush.gd")
 const Hearth = preload("hearth.gd")
+const Livery = preload("livery.gd")
 const G = preload("../core/grid.gd")
 const SUN := Color("ffdb68")
 const INK := Color("342734")
@@ -70,6 +71,7 @@ static func collect(on, objects: Array) -> void:
 		var p := Lens.pos(cell)
 		if on.visible_area.has_point(p):
 			objects.append([p.y,"landmark",p,e,cell])
+	March.collect(on,objects)
 	var m: Dictionary = s.mission
 	if m.is_empty() or m.stage in ["packing","delivery"] or m.has("rally"):
 		return
@@ -145,6 +147,7 @@ static func _party(on, p: Vector2, m: Dictionary, v: Vector2, index: int) -> voi
 		Watch.soldier(on,p,g,v,false,false,1.,walk)
 		if index == 0:
 			Pen.mover(on,Pen.FLAGS,s.culture,f,p+Vector2(-10,-15),1.4)
+			if Livery.worn(s):Livery.on_flag(on,Livery.seat(s),f,p+Vector2(-10,-15),1.4)
 	elif index == 1:
 		var ally := {"origin":s.landmarks[m.cell].id-Atlas.CULTURE,"rank":0}
 		Watch.soldier(on,p,ally,v)
@@ -159,7 +162,7 @@ static func _party(on, p: Vector2, m: Dictionary, v: Vector2, index: int) -> voi
 		if laden:
 			Pen.cargo(on,on.model.s.culture,"chest" if home else "treaty",p,v,f,role)
 
-	if index==0 and m.stage=="back" and Party.success(m):
+	if index==0 and m.stage=="back" and not m.has("goal") and Party.success(m):
 		var id: int = s.landmarks[m.cell].id
 		var point := p+Vector2(0,-62+sin(on.elapsed*4)*1.5)
 		on.draw_circle(point,16,Color("2825448e"))

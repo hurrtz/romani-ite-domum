@@ -47,7 +47,7 @@ static func collect(on, objects: Array) -> void:
 		var soldier:=raider(s,on.fraction)
 		if on.visible_area.has_point(soldier[2]):objects.append(soldier)
 	for g in s.guards:
-		if g.path.is_empty():
+		if g.has("dead") or g.path.is_empty():
 			continue
 		var p:=road(s,g,on.fraction)
 		var v:=(road(s,g,on.fraction+.01)-p).normalized()
@@ -61,7 +61,7 @@ static func collect(on, objects: Array) -> void:
 		if on.visible_area.has_point(p):
 			if b.has("captor"):
 				var soldier:=enemy(s,b.captor)
-				var sentry:=patrol(b.kind,0,on.elapsed,s.culture,b.facing,cycle(s,soldier))
+				var sentry:=patrol(b.kind,0,on.elapsed,Pen.style(s,b),b.facing,cycle(s,soldier))
 				var point:Vector2=p+sentry.point
 				objects.append([point.y+2,"guard",point,soldier,sentry.get("toward",Vector2.ZERO) if sentry.walking else Vector2.ZERO,sentry.frame])
 				continue
@@ -91,8 +91,8 @@ static func _soldier(on, p: Vector2, g: Dictionary, v: Vector2, drill := false, 
 		var extent:Vector2=frame_box.size*factor
 		extent.y=minf(extent.y,p.y-point.y)
 		if extent.y>0.:
-			on.draw_texture_rect_region(Pen.Frames.texture(sheet,index),Rect2(point,extent),
-				Rect2(Pen.Frames.origin(sheet,index),extent/factor))
+			var art:=Pen.Frames.texture(sheet,index,on)
+			if art:on.draw_texture_rect_region(art,Rect2(point,extent),Rect2(Pen.Frames.origin(sheet,index),extent/factor))
 		return
 	Pen.shade(on,p,1.4)
 	Pen.person(on,g.get("origin",on.model.s.culture),Pen.WATCH[id%Pen.WATCH.size()],side,pose,frame,p,size)
@@ -165,7 +165,7 @@ static func approach(s:Dictionary,cell:int,station:Vector2) -> PackedVector2Arra
 	if not WALLS.has(b.kind):return Way.yard(s,cell,station)
 	var gate:=Doors.entry(s,cell)
 	var p:=Lens.pos(cell)
-	var axis:=Pen.direction(s.culture,b.kind,Lens.side(b.facing))
+	var axis:=Pen.direction(Pen.style(s,b),b.kind,Lens.side(b.facing))
 	var path:=PackedVector2Array([p+gate])
 	var x:=station.x*axis.x
 	if Lens.side(b.facing)<0:
@@ -190,20 +190,21 @@ static func duty(town,g:Dictionary,seat:int,alpha:float) -> Dictionary:
 	var s: Dictionary=town.s
 	var kind:String=s.sites[g.station].kind
 	var facing:int=s.sites[g.station].facing
+	var walls:int=Pen.style(s,s.sites[g.station])
 	if not shown(kind,seat):return {}
 	if not g.has("arrived"):
-		return patrol(kind,seat,(s.tick+alpha)*town.STEP+g.id*.93+g.station*.17,s.culture,facing,cycle(s,g))
+		return patrol(kind,seat,(s.tick+alpha)*town.STEP+g.id*.93+g.station*.17,walls,facing,cycle(s,g))
 	var age:float=s.tick+alpha-g.arrived
 	if seat in LEVELS:
 		if age<6.:return {}
-		var upstairs:=patrol(kind,seat,(age-6.)*town.STEP,s.culture,facing)
+		var upstairs:=patrol(kind,seat,(age-6.)*town.STEP,walls,facing)
 		upstairs.stairs=1.-smoothstep(6.,12.,age)
 		return upstairs
 	if age<3.:return {}
-	var steps:=approach(s,g.station,patrol(kind,seat,0.,s.culture,facing).point)
+	var steps:=approach(s,g.station,patrol(kind,seat,0.,walls,facing).point)
 	var distance:=Way.span(steps)
 	var walked:float=Rounds.PACE*(age-3.)*town.STEP
-	if walked>=distance:return patrol(kind,seat,(walked-distance)/Rounds.PACE,s.culture,facing,cycle(s,g))
+	if walked>=distance:return patrol(kind,seat,(walked-distance)/Rounds.PACE,walls,facing,cycle(s,g))
 	var point:=Way.along(steps,walked/distance)
 	var toward:=Way.along(steps,(walked+1.)/distance)-point
 	return {"point":point-Lens.pos(g.station),"walking":true,"left":toward.x<0,
@@ -224,7 +225,7 @@ static func gather(town,g:Dictionary,seat:int,alpha:float) -> Dictionary:
 	var length:=Way.span(path)
 	if start.get("via_gate",false):
 		var b:Dictionary=s.sites[g.station]
-		var station:=patrol(b.kind,seat,0.,s.culture,b.facing)
+		var station:=patrol(b.kind,seat,0.,Pen.style(s,b),b.facing)
 		path=approach(s,g.station,station.point)
 		length=Rounds.PACE*(s.tick-s.mission.rally-g.arrived-3.)*town.STEP
 	var left:float=length-ticks*Rounds.PACE*town.STEP
@@ -281,7 +282,7 @@ static func yard(on,p:Vector2,b:Dictionary,posted:Array,count:int) -> void:
 		if stance.has("lip"):
 			# Restore the crenellations in front of the boots. Both seasons
 			# came from this wall. Reflect the stone but keep the guard's face.
-			var flip:=Pen.reflected(on.model.s.culture,b.kind,Lens.side(b.facing))
+			var flip:=Pen.reflected(Pen.style(on.model.s,b),b.kind,Lens.side(b.facing))
 			if flip:Pen.reflect(on,pos)
 			if on.frost<1.:Pen.Frames.draw(on,RAMPARTS,stance.lip*2,pos)
 			if on.frost>0.:Pen.Frames.draw(on,RAMPARTS,stance.lip*2+1,pos,1.,Color(1,1,1,on.frost))

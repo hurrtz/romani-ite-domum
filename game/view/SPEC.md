@@ -193,3 +193,13 @@ On the water, keep the raised stern, lanterns and overlapping strakes legible ag
 ## Six possible approaches
 
 **Decision · 2026-12-20.** Show only routes the island can use. The border, the paper chart and the plan share the same six sides. Turning the camera preserves the entrance the player chose. Test a new home facing each of the [six bearings in every community](facade_test.gd), then check [the real trips](walkway_test.gd) from the flag to the sill.
+
+## Several towns
+
+**Decision · 2026-12-24.** Draw all towns of a battle in [one picture sorted by depth](life.gd). Each keeps [its own memory of motion](cast.gd), and nature, animals and weather are there once. An island with one town looks exactly as before.
+
+Tie a [streamer in the town's colour](livery.gd) under the cloth of each of its flags and to every other border stone. Two towns may belong to the same people, and some peoples have flags much alike. Where two towns meet, each draws its line just inside its own land and the stones take turns.
+
+Show the others only as far as the player sees. On charted land out of sight stand their [buildings, flags, roads and borders as last seen](memory.gd), without people. The memory lives in the view and is empty after loading a game. A captured building keeps the walls of its builders and flies the flag of its owner.
+
+[Pictures](frames.gd) that nobody has drawn for twenty seconds leave the memory once all sheets together pass 2.5 GB. What comes back into view is read in the background and missing from the picture until then.
