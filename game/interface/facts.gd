@@ -16,6 +16,11 @@ static func status(sim,cell:int) -> String:
 	if b.has("lacking"):return "Needs "+sim.Residents.Trades.LABELS[b.lacking].to_lower()
 	return sim.status(cell)
 
+# What keeps the work slow in this weather, or nothing.
+static func hardship(sim,cell:int) -> String:
+	var b:Dictionary=sim.s.sites[cell]
+	return "" if b.closing or b.get("ruined",false) or b.has("captor") or G.hub(sim.s,cell) else sim.Climate.hardship(sim,cell)
+
 # Good or bad news, for the colour of the line.
 static func well(sim,cell:int) -> bool:
 	var b:Dictionary=sim.s.sites[cell]
@@ -36,6 +41,10 @@ static func shelf(sim,cell:int) -> Array:
 		for food in Book.SUPPER:rows.append([food,sim.input_count(cell,food),2])
 		return rows
 	var room:Dictionary=sim.wanted(cell)
+	# The other fuel that is still there burns as well.
+	if b.ready and b.kind==sim.Climate.KIND:
+		for good in b.stock:
+			if b.stock[good] and not room.has(good):room[good]=b.stock[good]
 	for good in room:
 		if b.ready and b.kind in Book.GARRISONS:continue
 		rows.append([good,mini(sim.input_count(cell,good),room[good]),room[good]])

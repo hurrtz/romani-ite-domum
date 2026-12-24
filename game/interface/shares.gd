@@ -7,14 +7,17 @@ static var row:="food"
 func title() -> String:
 	return "Goods"
 
+func takers() -> Array:
+	return Shares.trades(row).filter(func(kind):return not sim.Climate.idle(sim.s,kind))
+
 func size(_on) -> Vector2:
-	return Vector2(320,50+Shares.trades(row).size()*42+38)
+	return Vector2(320,50+takers().size()*42+38)
 
 func draw(on) -> void:
 	var names:=Shares.WEIGHTS.keys()
 	for i in names.size():
 		on.good_token(at(i*46,0),"bread" if names[i]=="food" else names[i],".row/"+names[i],"Food" if names[i]=="food" else Book.GOODS[names[i]],row==names[i])
-	var kinds:=Shares.trades(row)
+	var kinds:=takers()
 	for i in kinds.size():
 		var y:=50.+i*42
 		on.write("Building sites" if kinds[i]==Shares.SITE else Book.NAMES[kinds[i]],at(0,0).x,at(0,y+14).y,15,on.INK,on.heavy)

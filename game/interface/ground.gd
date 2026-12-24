@@ -51,6 +51,7 @@ func fill(size:int) -> void:
 		for kind in Book.GROUPS[group]:
 			if (kind in sim.Geology.MINES)!=mountain or not mountain and Plans.size_of(kind)!=size:continue
 			if kind in Book.CIVIC and Book.CIVIC[kind].shore!=sim.s.culture:continue
+			if sim.Climate.idle(sim.s,kind):continue
 			kinds.append(kind)
 			why[kind]=sim.can_build(cell,kind,false).trim_prefix("Only a flag fits. ")
 

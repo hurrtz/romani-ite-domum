@@ -94,7 +94,8 @@ func run() -> void:
 	assert(last.state.tick==161 and last.center==Vector2(-661,120))
 	hit("open/new")
 	await frame("another")
-	assert(game.next_options==sim.s.options and game.next_mode=="race" and game.next_culture==3)
+	# A new island opens like the last one, always with seasons that matter.
+	assert(game.next_options==sim.s.options.merged({"seasons":true}) and game.next_mode=="race" and game.next_culture==3)
 	hit(".type")
 	for code in [KEY_1,KEY_4,KEY_5,KEY_BACKSPACE,KEY_4,KEY_ENTER]:press(code)
 	assert(game.front and game.next_seed==144)

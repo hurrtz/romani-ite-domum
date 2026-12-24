@@ -13,6 +13,10 @@ const OPENINGS:={
 	"race":"Gullhaven settles a coast of its own. Light the headland first, or take its Hall.",
 }
 const ROWS:=[["landscape","Landscape"],["size","Size"],["resources","Resources"],["supplies","Stores"]]
+const SEASONS:=[
+	["Cold and heat matter","In winter and in a heatwave people work at half speed unless a bathhouse near them is heated or filled. Soldiers feel the weather too."],
+	["Only to look at","Snow and sunshine change nothing."]
+]
 const RIGHT:=488.
 const WIDE:=472.
 var paper:=Map.new()
@@ -30,6 +34,7 @@ func begin(_words:Array) -> void:
 	game.next_culture=last.get("culture",0)
 	game.next_options=last.get("options",Options.STANDARD).duplicate()
 	game.next_options.erase("opponents")
+	game.next_options.seasons=true
 	seats=last.get("lineup",[]).duplicate(true)
 	var count:=maxi(1,seats.size())
 	while seats.size()<4:seats.append(Frontier.DEFAULT[0].duplicate())
@@ -89,6 +94,11 @@ func draw(on) -> void:
 		var step:=(WIDE+2)/names.size()
 		for n in names.size():
 			on.button(area(RIGHT+n*step,y+18,step-2,30),names[n],".option/%s/%d"%[row[0],n],s.options.get(row[0],0)==n,G.Shores.DESCRIPTIONS[n] if coast else "",true,14)
+		i+=1
+	on.write("Seasons",at(RIGHT,0).x,at(0,310).y,15,on.DIM,on.heavy)
+	i=0
+	for row in SEASONS:
+		on.button(area(RIGHT+76+i*199,290,197,30),row[0],".seasons/%d"%(1-i),s.options.has("seasons")==(i==0),row[1],true,14)
 		i+=1
 	var pitch:=(RIGHT+WIDE+6)/Peoples.NAMES.size()
 	for people in Peoples.NAMES.size():
@@ -159,6 +169,9 @@ func act(words:Array) -> void:
 		".mode":game.next_mode=words[1]
 		".people":
 			if int(words[1]) in range(Peoples.NAMES.size()):game.next_culture=int(words[1])
+		".seasons":
+			if words[1]=="1":game.next_options.seasons=true
+			else:game.next_options.erase("seasons")
 		".option":
 			if words[1]=="landscape":Options.choose_coast(game.next_options,int(words[2]))
 			else:game.next_options[words[1]]=clampi(int(words[2]),0,2)

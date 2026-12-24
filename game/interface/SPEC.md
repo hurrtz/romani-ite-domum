@@ -32,6 +32,8 @@ The screen follows Settlers II: a ledge with four buttons, and small windows tha
 | [Map](chart.gd) | The island with borders, roads and buildings; press to look there | iwMinimap |
 | [Messages](mail.gd) | One at a time, the newest first | iwPostWindow |
 
+**Decision · 2026-12-24.** Where [seasons matter](../core/SPEC.md#seasons-that-matter), a building that suffers says "Too cold: half speed" or "Too hot: half speed" in red under its state. The attack window adds one line when the weather helps or hinders one of the two sides. New island has a row Seasons with "Cold and heat matter" and "Only to look at"; the first is chosen whenever the window opens. Without seasons the bathhouse appears in no list.
+
 The [main menu](menu.gd) leads to Goods, Transport, Tools, Military, Ships, Inventory, Statistics, Production, Productivity, Buildings, Charter and Options, one picture each.
 
 **Decision · 2026-12-24.** Click an enemy building you can see to attack it. The window counts the soldiers within reach and says how often that many would win, by the rules of the fight itself. Options has a button to give up while other towns are on the island. It asks once, then your town burns. When a town falls, a window says whose it was; after your own you see the whole island and can watch on.

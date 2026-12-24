@@ -122,7 +122,7 @@ func building(kind:String,culture:int) -> bool:
 	# Go on in the same town while it has room.
 	if sim.s.culture==culture and kind!="yard" and not sim.s.ribbon:cell=plot(kind)
 	if cell<0:
-		sim.begin(144,"village",culture,{"size":2,"resources":2,"supplies":2})
+		sim.begin(144,"village",culture,{"size":2,"resources":2,"supplies":2,"seasons":true})
 		sim.s.ribbon=kind=="yard"
 		cell=plot(kind)
 	if cell<0:return false
