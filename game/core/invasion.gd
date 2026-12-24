@@ -9,7 +9,7 @@ extends RefCounted
 const Party=preload("expedition.gd")
 const Skirmish=preload("skirmish.gd")
 const Clash=Skirmish.Clash
-const Climate=Skirmish.Climate
+const Mettle=Skirmish.Mettle
 const G=Party.G
 const Watch=Party.Watch
 const Ground=preload("terrain.gd")
@@ -117,12 +117,11 @@ static func defence(enemy,cell:int) -> Array:
 # from those who come to help. Rivals count only those inside, as in RttR.
 static func chance(town,crew:Array,enemy,cell:int,helpers:=[]) -> float:
 	var there:Array=defence(enemy,cell)+helpers
-	return Clash.chance(Clash.force(town.s,crew),Clash.force(enemy.s,there),Climate.share(town.s,crew,enemy.s,there,enemy.cosy.has(cell)))
+	return Clash.chance(Clash.force(town.s,crew),Clash.force(enemy.s,there),Mettle.share(town.s,cell,Mettle.peoples(town.s,crew),Mettle.peoples(enemy.s,there),enemy.cosy.has(cell)))
 
-# What the weather does to both sides there.
-static func weather(town,crew:Array,enemy,cell:int,helpers:=[]) -> String:
-	var now:int=Climate.air(town.s)
-	return Climate.verdict(town.s,Climate.average(town.s,crew,now,false),Climate.average(enemy.s,defence(enemy,cell)+helpers,now,enemy.cosy.has(cell)))
+# What the weather and the ground do to both sides there.
+static func reasons(town,crew:Array,enemy,cell:int,helpers:=[]) -> Array:
+	return Mettle.reasons(town.s,cell,Mettle.peoples(town.s,crew),Mettle.peoples(enemy.s,defence(enemy,cell)+helpers),enemy.cosy.has(cell))
 
 static func send(town,enemy,cell:int,count:int,weak:=false) -> String:
 	var troops:=pool(town,enemy,cell)
@@ -256,7 +255,7 @@ static func march(world,town,m:Dictionary,players:Array) -> void:
 			Skirmish.over(m.fight,[a],world.s.tick)
 			take(world,town,enemy,m,players)
 		return
-	var state:=Skirmish.step(world,enemy.front(m.cell),m.fight,a,b,Skirmish.room(enemy.s.sites[m.cell].kind),world.s.tick,enemy.cosy.has(m.cell))
+	var state:=Skirmish.step(world,enemy.front(m.cell),m.fight,a,b,Skirmish.room(enemy.s.sites[m.cell].kind),world.s.tick,m.cell,enemy.cosy.has(m.cell))
 	muster(m)
 	if state>0:
 		Skirmish.over(m.fight,[b],world.s.tick)

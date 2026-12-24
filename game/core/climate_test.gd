@@ -6,6 +6,7 @@ const Town=preload("voyage.gd")
 const Climate=preload("climate.gd")
 const Clash=preload("clash.gd")
 const Skirmish=preload("skirmish.gd")
+const Mettle=Skirmish.Mettle
 const Planner=preload("planner.gd")
 const Shift=preload("../tests/shift.gd")
 const Crews=preload("../tests/crews.gd")
@@ -202,13 +203,15 @@ func soldiers() -> void:
 	at(sim,7)
 	assert(range(5).map(func(c):return Climate.vigour(sim.air,c,false))==[3,3,5,3,4])
 	assert(range(5).map(func(c):return Climate.vigour(sim.air,c,true))==[4,4,5,4,4])
-	assert(Climate.odds(sim.s,0,2,false)==375 and Climate.odds(sim.s,2,0,true)==556 and Climate.odds(sim.s,0,0,false)==500)
+	# Three blows to five would be 375; the weaker side always gets two in five.
+	var odds:=func(one:int,two:int,sheltered:bool):return Mettle.odds(sim.s,Mettle.NOWHERE,one,two,sheltered)
+	assert(odds.call(0,2,false)==400 and odds.call(2,0,true)==556 and odds.call(0,0,false)==500 and odds.call(4,0,false)==571)
 	at(sim,11)
 	assert(range(5).map(func(c):return Climate.vigour(sim.air,c,false))==[4,5,3,4,3])
 	at(sim,0)
-	assert(Climate.odds(sim.s,0,2,false)==500)
+	assert(odds.call(0,2,false)==500)
 	# The odds shown are the odds fought with.
-	for pair in [[3,3,375],[5,3,429],[3,7,625]]:
+	for pair in [[3,3,400],[5,3,429],[3,7,600]]:
 		var won:=0
 		for key in 6000:won+=int(Clash.outcome(key*7919+13,pair[0],pair[1],pair[2]).x>0)
 		assert(absf(won/6000.-Clash.chance(pair[0],pair[1],pair[2]))<.025)
@@ -220,7 +223,7 @@ func soldiers() -> void:
 	var two:={"guards":[{"id":0,"rank":0,"wins":0}],"crew":[0],"s":{"seed":2,"culture":2}}
 	var fight:=Skirmish.fresh()
 	Skirmish.step(sim,sim.front(G.HOME),fight,one,two,1,sim.s.tick)
-	assert(fight.duels[0].odds==375 and Skirmish.valid(fight,one,two,1,sim.s.tick))
+	assert(fight.duels[0].odds==400 and Skirmish.valid(fight,one,two,1,sim.s.tick))
 	var ends:=Skirmish.result(one,two,fight.duels[0])
 	at(sim,0)
 	assert(Skirmish.result(one,two,fight.duels[0])==ends)

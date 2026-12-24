@@ -173,44 +173,11 @@ static func advance(town) -> void:
 # ---- Soldiers ------------------------------------------------------------
 
 # Only suffering is cured by a working bathhouse; whoever is at home in the
-# weather keeps the advantage.
+# weather keeps the advantage. What it means in a fight: mettle.gd.
 static func vigour(now:Air,culture:int,sheltered:bool) -> int:
 	if not now:return VIGOUR
 	var bent:int=(Communities.COLD if now==Air.COLD else Communities.HEAT)[culture]
 	return VIGOUR+(maxi(0,bent) if sheltered else bent)
-
-# → how many blows in a thousand the attacker lands.
-static func odds(s:Dictionary,attacker:int,defender:int,sheltered:bool) -> int:
-	var now:=air(s)
-	return portion(vigour(now,attacker,false),vigour(now,defender,sheltered))
-
-static func portion(one:float,two:float) -> int:
-	return roundi(1000.*one/(one+two))
-
-static func average(s:Dictionary,ids:Array,now:Air,sheltered:bool) -> float:
-	if not ids:return VIGOUR
-	return ids.reduce(func(sum,id):return sum+vigour(now,s.guards[id].get("origin",s.culture),sheltered),0)/float(ids.size())
-
-# The same for whole crews, to judge an attack beforehand.
-static func share(s:Dictionary,crew:Array,other:Dictionary,there:Array,sheltered:bool) -> int:
-	var now:=air(s)
-	return portion(average(s,crew,now,false),average(other,there,now,sheltered))
-
-# The reason in words, for whoever is about to attack: how much harder or
-# softer the two sides strike in this weather. Empty when it is all the same.
-static func verdict(s:Dictionary,ours:float,theirs:float) -> String:
-	var now:=air(s)
-	if not now or ours==VIGOUR and theirs==VIGOUR:return ""
-	return "%s: yours %s, theirs %s"%["Cold" if now==Air.COLD else "Heat",percent(ours),percent(theirs)]
-
-static func percent(vigour:float) -> String:
-	var points:=roundi(100.*vigour/VIGOUR-100.)
-	return "+%d%%"%points if points>0 else "−%d%%"%-points if points<0 else "as usual"
-
-# Against a village, which fights before its own hearths.
-static func lean(s:Dictionary,crew:Array,people:int) -> int:
-	var now:=air(s)
-	return portion(average(s,crew,now,false),vigour(now,people,true))
 
 static func valid(s:Dictionary) -> bool:
 	for b in s.sites.values():

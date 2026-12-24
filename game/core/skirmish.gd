@@ -10,7 +10,7 @@ const Clash:=preload("clash.gd")
 const Watch:=preload("garrison.gd")
 const Duel:=preload("duel.gd")
 const Annals:=preload("annals.gd")
-const Climate:=preload("climate.gd")
+const Mettle:=preload("mettle.gd")
 const G:=Clash.G
 
 static func fresh() -> Dictionary:
@@ -45,12 +45,12 @@ static func spot_of(fight:Dictionary,who:int,id:int) -> Vector2:
 
 # Attackers stand in the open. The defenders are spared the weather when
 # their gate lies near a working bathhouse.
-static func odds(ground,a:Dictionary,b:Dictionary,one:int,two:int,sheltered:bool) -> int:
+static func odds(ground,place:int,a:Dictionary,b:Dictionary,one:int,two:int,sheltered:bool) -> int:
 	if not ground:return Clash.EVEN
-	return Climate.odds(ground.s,a.guards[one].get("origin",a.s.culture),b.guards[two].get("origin",b.s.culture),sheltered)
+	return Mettle.odds(ground.s,place,a.guards[one].get("origin",a.s.culture),b.guards[two].get("origin",b.s.culture),sheltered)
 
-# One tick. → -1 once the defenders are gone, 1 once the attackers are, 0 while it goes on.
-static func step(ground,flag:int,fight:Dictionary,a:Dictionary,b:Dictionary,pairs:int,now:int,sheltered:=false) -> int:
+# `place` is the building or village they fight for. One tick. → -1 once the defenders are gone, 1 once the attackers are, 0 while it goes on.
+static func step(ground,flag:int,fight:Dictionary,a:Dictionary,b:Dictionary,pairs:int,now:int,place:=Mettle.NOWHERE,sheltered:=false) -> int:
 	for d in fight.duels.duplicate():
 		if now<d.since+Duel.TICKS:continue
 		var left:=result(a,b,d)
@@ -69,7 +69,7 @@ static func step(ground,flag:int,fight:Dictionary,a:Dictionary,b:Dictionary,pair
 		fight.duels.append({"a":one,"b":two,"at":Clash.spot(ground,flag,taken) if ground else Vector2.ZERO,"since":now,
 			"key":absi(hash([a.s.seed,now,flag,one,two])),
 			"from":spot_of(fight,-1,one),"out":spot_of(fight,1,two)})
-		var share:=odds(ground,a,b,one,two,sheltered)
+		var share:=odds(ground,place,a,b,one,two,sheltered)
 		if share!=Clash.EVEN:fight.duels[-1].odds=share
 		fight.spots.erase(Vector2i(-1,one))
 		fight.spots.erase(Vector2i(1,two))

@@ -4,6 +4,7 @@ extends "page.gd"
 # that fit there, or what a flag or a road can do.
 
 const Plans=preload("../core/blueprints.gd")
+const Mettle=preload("../core/mettle.gd")
 const PLOT:=Vector2(62,55)
 const GAP:=4.
 const ORDER:=["Village","Craft","Food","Harvest","Guilds","Metal","Arms","Watch","Civic"]
@@ -132,7 +133,13 @@ func plot(on) -> void:
 		on.good(good,at(x-42,low+10))
 		x-=58
 	var words:String=why[over] if why[over] else Book.DESCRIPTIONS[over]
-	on.write(words,at(2,0).x,at(0,low+37).y,14 if on.length_of(words,15)>box.size.x-4 else 15,on.WARN if why[over] else on.DIM)
+	var tone:Color=on.WARN if why[over] else on.DIM
+	# For a garrison it matters more on what ground it would stand.
+	var ground:=Mettle.post(sim.s,cell,sim.s.culture) if over in Book.GARRISONS and not why[over] else ""
+	if ground:
+		words=ground
+		tone=on.WARN if Mettle.weak(sim.s,cell,sim.s.culture) else on.GOOD
+	on.write(words,at(2,0).x,at(0,low+37).y,14 if on.length_of(words,15)>box.size.x-4 else 15,tone)
 
 func act(words:Array) -> void:
 	match words[0]:

@@ -36,13 +36,19 @@ func muster() -> Array:
 	if weak:ids.reverse()
 	return ids
 
+# Those chosen to go, or the first in line, from the last muster.
+func going() -> Array:
+	var ids:Array=force.get("ids",[]).duplicate()
+	if weak and enemy():ids.reverse()
+	return ids.slice(0,maxi(1,number))
+
 func odds(crew:Array) -> float:
 	return Invasion.chance(sim,crew,enemy(),cell,helpers(crew.size())) if enemy() else Party.chance(sim.s,crew,cell)
 
-# A line about cold or heat, when it matters.
-func weather(crew:Array) -> String:
-	if not crew:return ""
-	return Invasion.weather(sim,crew,enemy(),cell,helpers(crew.size())) if enemy() else Party.weather(sim.s,crew,cell)
+# A line about cold or heat and one about the ground, as far as they matter.
+func reasons(crew:Array) -> Array:
+	if not crew:return []
+	return Invasion.reasons(sim,crew,enemy(),cell,helpers(crew.size())) if enemy() else Party.reasons(sim.s,crew,cell)
 
 # Who would come to help from the garrisons we can see.
 func helpers(attackers:int) -> Array:
@@ -53,7 +59,7 @@ func helpers(attackers:int) -> Array:
 	return ids
 
 func size(on) -> Vector2:
-	var high:=172.+(90. if enemy() else 0.)+(20. if weather(force.get("ids",[])) else 0.)
+	var high:=172.+(90. if enemy() else 0.)+20.*reasons(going()).size()
 	return Vector2(WIDTH,high if force.get("ids") else high-120.+on.height_of(trouble(),WIDTH,16))
 
 func trouble() -> String:
@@ -82,8 +88,7 @@ func draw(on) -> void:
 	on.button(area(0,y+50,124,28),"The strong",".weak/0",not weak)
 	on.button(area(132,y+50,124,28),"The weak",".weak/1",weak)
 	on.centered(verdict(odds(ids.slice(0,number))),area(0,y+90,WIDTH,22),16,on.INK,on.normal)
-	var words:=weather(ids.slice(0,maxi(1,number)))
-	if words:
+	for words in reasons(going()):
 		on.centered(words,area(0,y+110,WIDTH,20),14,on.DIM,on.normal)
 		y+=20
 	on.button(area(58,y+130,140,36),"Attack",".go",true,"",number>0)

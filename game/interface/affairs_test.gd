@@ -75,6 +75,16 @@ func attack() -> void:
 	await flash()
 	var page=game.hud.page_of("attack/%d"%cell)
 	assert(page.number==page.force.limit and page.number>1 and page.odds(page.muster())>.5)
+	# One line for each reason why the blows are not even.
+	var lines:int=page.reasons(page.muster()).size()
+	assert(page.size(game.hud).y==172.+20.*lines)
+	sim.s.options.seasons=true
+	var now:int=sim.s.tick
+	sim.s.tick=7*sim.Climate.DAY
+	assert(page.reasons(page.muster()).size()==lines+1 and page.reasons([]).is_empty())
+	assert(page.size(game.hud).y==192.+20.*lines)
+	sim.s.tick=now
+	sim.s.options.erase("seasons")
 	hit(".number/-1")
 	assert(page.number==page.force.limit-1)
 	await flash()

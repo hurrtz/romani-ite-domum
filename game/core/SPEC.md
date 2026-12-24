@@ -97,7 +97,7 @@ The player orders recovery on victory. Gullhaven orders it five game seconds aft
 - **One letter** comes a season ahead, and only if workplaces lie outside the reach of every bathhouse. It says how many.
 - **Rivals** live by the same rules. They put a bathhouse in the middle of at least three uncovered workplaces before the season comes.
 
-**Decision · 2026-12-24** (owner). The weather also tells the peoples apart in a fight. Whoever suffers strikes a quarter less often, whoever is at home in it a quarter more. Hits, ranks and healing stay as they are.
+**Decision · 2026-12-24** (owner). The weather also tells the peoples apart in a fight. Whoever suffers lands a quarter fewer blows, whoever is at home in it a quarter more. Hits, ranks and healing stay as they are. [The ground](#the-ground-of-a-fight) adds to it, and the same limit holds for both.
 
 | People | Winter | Heatwave |
 | --- | --- | --- |
@@ -311,13 +311,34 @@ The Hall and manned garrisons see beyond their claim. **Decision · 2026-12-22.*
 
 ### How soldiers fight
 
-**Decision · 2026-12-24** (owner; replaces the rounds and the rule that nobody dies). Every fight follows the same [rules](clash.gd), those of Settlers II: against a village, at the gate of an enemy, in a raid and between the two Halls. One soldier meets one other. Every blow is even odds unless [the weather](#seasons-that-matter) favours one side, and a rank only stands more hits: three for the lowest, then four, five, six, and seven for the highest (`MilitaryConsts.h:76`). Whoever has none left is dead. The winner keeps the wounds and meets the next one; one hit heals every 500 to 1,000 game frames inside a building. Bows give no advantage. Each pair takes open ground of its own near the gate, clear of the dead as long as there is room, and never where another pair is fighting.
+**Decision · 2026-12-24** (owner; replaces the rounds and the rule that nobody dies). Every fight follows the same [rules](clash.gd), those of Settlers II: against a village, at the gate of an enemy, in a raid and between the two Halls. One soldier meets one other. Every blow is even odds unless [the weather](#seasons-that-matter) or [the ground](#the-ground-of-a-fight) favours one side, and a rank only stands more hits: three for the lowest, then four, five, six, and seven for the highest (`MilitaryConsts.h:76`). Whoever has none left is dead. The winner keeps the wounds and meets the next one; one hit heals every 500 to 1,000 game frames inside a building. Bows give no advantage. Each pair takes open ground of its own near the gate, clear of the dead as long as there is room, and never where another pair is fighting.
 
 A [duel](duel.gd) takes eight seconds: the two walk up, then strike by turns, a blow every 0.8 seconds, blocked, parried, dodged or a hit. Two pairs fight at once before a village; at a gate it depends on the size of the building, and the others wait around them. That is our own; Settlers II lets one pair fight at a time.
 
 The dead stay where they fell. A body lies there for 15,000 to 25,000 game frames, then its bones for 10,000 to 20,000 (`noSkeleton.cpp`). A dead soldier leaves the roster for good. The odds in the attack window come from the same rules, wounds included. A victory is remembered but promotes nobody. [Check the odds, the wounds and the dead](war_test.gd), [a village, both sides, the sentry and the return](expedition_test.gd).
 
 A playtest landing requires a visible Large or Special site beyond the border with a free flag. The new Hall opens exactly as the first one did at the start of the game: the same goods, tools, 52 helpers, specialists, 46 guards and donkeys (owner, 2026-12-22). **Decision · 2026-12-20.** Allow repeated landings without a count limit. All districts share an equipment inventory. A helper takes a new tool from the Hall he lives in. Each Hall supplies its own streets until a road joins them. Protect every Hall from removal. [Check nine openings, repeated landings, a bridge and a working sawmill](landing_test.gd).
+
+### The ground of a fight
+
+**Decision · 2026-12-24** (owner; our own, in Settlers II all soldiers are alike). Each people fights best on one kind of ground and worst on another. There a soldier lands a quarter more or a quarter fewer blows. This holds on every island, in the campaign and against villages, for attackers and defenders alike. Rain does not count, because it comes and goes too fast to plan with.
+
+| People | Stronger | Weaker |
+| --- | --- | --- |
+| Aurelia | open ground | forest |
+| Saffron League | open ground | forest |
+| Fjord Clans | coast | mountains |
+| Jade Rivers | wetland and coast | open ground |
+| Torc Kindred | forest | open ground |
+
+- [What lies within four points](footing.gd) of the building under attack decides, 61 points in all: twelve grown trees make a forest, ten points of water a coast, ten of mountain, lava or snow make mountains, six of swamp a wetland. Where several apply, the one furthest beyond its number counts. Everything else is open ground.
+- Wetland is rare outside the Wetlands: on a Meadow the Jade Rivers would be strong on 2 and weak on 38 percent of the plots. Every shore suits them for that reason.
+- Trees count as they stand. Felling a wood or planting one changes the ground. A sapling is no cover.
+- Ground and weather add up. The stronger side never lands more than three blows to two, so between equal ranks the weaker one still wins about one duel in four.
+- A duel keeps the odds it began with. The contest between two Halls on two islands has no ground.
+- Rivals reckon with the ground when they judge an attack. They do not choose their building sites by it.
+
+[Check the kinds of ground, the table, the sum and its limit](mettle_test.gd).
 
 ## Reports and freight
 

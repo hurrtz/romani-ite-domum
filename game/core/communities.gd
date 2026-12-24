@@ -23,6 +23,11 @@ const DESCRIPTIONS := [
 # 1 at home in it, 0 used to it, -1 they suffer (climate.gd).
 const COLD := [-1,-1,1,-1,0]
 const HEAT := [0,1,-1,0,-1]
+# The ground their soldiers fight best and worst on (footing.gd): 0 open,
+# 1 forest, 2 coast, 3 mountains, 4 wetland. Wetland alone would leave the
+# Jade Rivers without good ground on most islands, so every shore suits them.
+const STRONG := [[0],[0],[2],[4,2],[1]]
+const WEAK := [[1],[1],[3],[0],[0]]
 const GIVEN := [
 	["Livia","Gaius","Neria","Titus","Lucia","Marus","Vita","Cato","Olia","Felix","Sila","Remo"],
 	["Awa","Moussa","Binta","Idris","Nana","Sékou","Fanta","Malik","Aminata","Yaro","Mari","Issa"],

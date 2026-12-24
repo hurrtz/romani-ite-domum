@@ -10,7 +10,7 @@ const Annals = preload("annals.gd")
 const TILE_TICKS := G.EDGE_TICKS
 const Skirmish = preload("skirmish.gd")
 const Clash = Skirmish.Clash
-const Climate = Skirmish.Climate
+const Mettle = Skirmish.Mettle
 const Duel = Skirmish.Duel
 const ROUND_TICKS := 24
 const TITLES := {"search":"Carrier", "offer":"Envoy", "battle":"Expedition", "caravan":"Caravan", "games":"Games team"}
@@ -130,11 +130,11 @@ static func strength(s: Dictionary, crew: Array) -> int:
 # How likely these soldiers take a village as it is now.
 static func chance(s:Dictionary,crew:Array,cell:int) -> float:
 	var people:int=s.landmarks[cell].id-Atlas.CULTURE
-	return Clash.chance(Clash.force(s,crew),Clash.HEALTH[0]*hosts(s,cell),Climate.lean(s,crew,people))
+	return Clash.chance(Clash.force(s,crew),Clash.HEALTH[0]*hosts(s,cell),Mettle.share(s,cell,Mettle.peoples(s,crew),[people],true))
 
-static func weather(s:Dictionary,crew:Array,cell:int) -> String:
-	var now:int=Climate.air(s)
-	return Climate.verdict(s,Climate.average(s,crew,now,false),Climate.vigour(now,s.landmarks[cell].id-Atlas.CULTURE,true))
+# A village fights before its own hearths and counts as sheltered.
+static func reasons(s:Dictionary,crew:Array,cell:int) -> Array:
+	return Mettle.reasons(s,cell,Mettle.peoples(s,crew),[s.landmarks[cell].id-Atlas.CULTURE],true)
 
 # Count the 25 equal roll pairs for one round, then the chance of winning a
 # match in three, four or five rounds. No samples are drawn from its seed.
@@ -395,7 +395,7 @@ static func storm(town,m:Dictionary,e:Dictionary) -> void:
 		for id in m.crew:s.guards[id].outside=true
 	var both:=sides(town,m,e)
 	var before:=[both[0].crew.size(),both[1].crew.size()]
-	var state:=Skirmish.step(town,m.yard,m.fight,both[0],both[1],PAIRS,s.tick,true)
+	var state:=Skirmish.step(town,m.yard,m.fight,both[0],both[1],PAIRS,s.tick,m.cell,true)
 	m.fallen+=before[0]-both[0].crew.size()
 	e.losses=e.get("losses",0)+before[1]-both[1].crew.size()
 	if not e.losses:e.erase("losses")

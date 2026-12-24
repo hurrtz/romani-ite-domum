@@ -77,7 +77,8 @@ func gate() -> void:
 	var met:={}
 	var most:=0
 	var crowd:=0
-	for i in 5200:
+	# Until the first town falls, which takes about 5,200 steps here.
+	for i in 7000:
 		town.advance()
 		var fights:=Fray.fights(town)
 		if fights:

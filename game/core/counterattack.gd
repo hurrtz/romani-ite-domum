@@ -156,7 +156,7 @@ static func fight(town,r:Dictionary) -> void:
 			over(s)
 			capture(town,r.post,r.camp)
 		return
-	var state:=Skirmish.step(town,town.front(r.post),r.fight,both[0],both[1],1,s.tick,town.cosy.has(r.post))
+	var state:=Skirmish.step(town,town.front(r.post),r.fight,both[0],both[1],1,s.tick,r.post,town.cosy.has(r.post))
 	if state<0:
 		r.stage="enter"
 		r.elapsed=0

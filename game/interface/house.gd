@@ -7,6 +7,7 @@ const Facts=preload("facts.gd")
 const Houses=preload("../core/warehouses.gd")
 const Ports=preload("../core/harbours.gd")
 const Ships=preload("../core/ships.gd")
+const Mettle=preload("../core/mettle.gd")
 const Ruin=preload("../art/ruins.png")
 const WIDTH:=288.
 const STOCK:=8
@@ -48,7 +49,10 @@ func rows(on) -> Array:
 	for line in shelves(Facts.shelf(sim,cell)):
 		list.append([ceili(line[0][2]/float(WIDE))*24.+2.,func(o,y):shelf(o,y,line)])
 	if b.ready and not b.closing and not b.has("captor"):
-		if b.kind in Book.GARRISONS:list.append([soldiers_height(),soldiers])
+		if b.kind in Book.GARRISONS:
+			list.append([soldiers_height(),soldiers])
+			var ground:=Mettle.post(sim.s,cell,sim.s.culture)
+			if ground:list.append([22.,func(o,y):o.centered(ground,area(0,y,WIDTH,20),15,o.WARN if Mettle.weak(sim.s,cell,sim.s.culture) else o.GOOD,o.normal)])
 		match b.kind:
 			"barracks":list.append([38.,training])
 			"inn":list.append([38.,dishes])

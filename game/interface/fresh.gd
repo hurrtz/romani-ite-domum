@@ -5,6 +5,7 @@ const Map:=preload("cartography.gd")
 const Sim:=preload("../core/voyage.gd")
 const Options:=Sim.Options
 const Peoples:=Sim.Communities
+const Mettle:=preload("../core/mettle.gd")
 const Frontier=Sim.Frontier
 const OPENINGS:={
 	"battle":"Settle one island with up to four opponents. Defend your Hall and take theirs.",
@@ -26,6 +27,10 @@ var choosing:=false
 var seats:=[]
 var typing:=false
 var digits:=""
+
+# Their crafts, and what their soldiers are like.
+static func about(people:int) -> String:
+	return Peoples.DESCRIPTIONS[people]+"\n"+Mettle.portrait(people)
 
 func begin(_words:Array) -> void:
 	var last:Dictionary=game.hud.front.current
@@ -104,7 +109,7 @@ func draw(on) -> void:
 	for people in Peoples.NAMES.size():
 		var card:=area(people*pitch,328,pitch-6,144)
 		var chosen:bool=people==s.culture
-		on.raised(card,chosen,on.register(card,".people/%d"%people,Peoples.DESCRIPTIONS[people]))
+		on.raised(card,chosen,on.register(card,".people/%d"%people,about(people)))
 		Pen.miniature(on,"hall",people,Rect2(card.position+Vector2(14,10),Vector2(card.size.x-28,84)))
 		on.centered(Peoples.NAMES[people],Rect2(card.position+Vector2(0,94),Vector2(card.size.x,22)),17,on.CREAM if chosen else on.INK,on.display)
 		on.centered(Peoples.HERITAGE[people].replace(" • ",", "),Rect2(card.position+Vector2(0,116),Vector2(card.size.x,20)),14,on.CREAM if chosen else on.DIM,on.normal)
@@ -134,7 +139,7 @@ func opponents(on) -> void:
 		for j in 6:
 			var c:=j-1
 			var label:String=Peoples.NAMES[c] if c>=0 else "Random"
-			var hint:String=Peoples.DESCRIPTIONS[c] if c>=0 else "Draw a remaining civilization when you set sail."
+			var hint:String=about(c) if c>=0 else "Draw a remaining civilization when you set sail."
 			on.button(area(72+j*102,y+11,100,44),label,".nation/%d/%d"%[i,c],order.culture==c,hint,true,14)
 		for level in 3:
 			on.button(area(700+level*87,y+11,85,44),Frontier.LEVELS[level],".level/%d/%d"%[i,level],order.level==level,"",true,16)
