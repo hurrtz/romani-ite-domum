@@ -1,28 +1,33 @@
 extends "page.gd"
 
-# A village, a buried treasure or the old gate.
+# A village, a buried treasure, the cairn of a chapter or the old gate.
 const Atlas:=preload("../core/landmarks.gd")
 const Allies:=preload("../core/allies.gd")
 const Party:=preload("../core/expedition.gd")
 const Exchange:=Party.Exchange
 const Gateway:=preload("../view/gateway.gd")
 const Gate:=Gateway.Gate
+const Visits:=preload("../view/visits.gd")
+const Cairn:=Atlas.Cairn
 const WIDTH:=320.
 
 func e() -> Dictionary:
-	return sim.s.landmarks.get(cell,{})
+	return Atlas.place(sim.s,cell)
 
 func gate() -> bool:
 	return Gate.covers(sim.s,cell)
 
+func cairn() -> bool:
+	return e().get("id",-1)==Cairn.ID
+
 func village() -> bool:
-	return e().get("id",0)>=Atlas.CULTURE
+	return e().get("id",0)>=Atlas.CULTURE and not cairn()
 
 func gone() -> bool:
-	return not gate() and e().get("found",-1)<0
+	return not gate() and (e().get("found",-1)<0 or cairn() and Cairn.taken(sim.s))
 
 func title() -> String:
-	return "The old gate" if gate() else Atlas.NAMES[e().id]
+	return "The old gate" if gate() else "An old cairn" if cairn() else Atlas.NAMES[e().id]
 
 func words() -> String:
 	if gate():
@@ -30,6 +35,10 @@ func words() -> String:
 		if Gate.awake(sim.s):return Gate.INSCRIPTION+"\nThe gate is open."
 		return Gate.INSCRIPTION+"\nIt sleeps until the land around it is yours. "+("One more point." if gap==1 else "%d more points."%gap)
 	if sim.s.mission.get("cell")==cell:return Party.progress(sim.s)
+	if cairn():
+		var gap:int=Gate.gap(sim,cell)
+		if gap==0:return "Something lies beneath these stones. The Hall can send somebody to dig."
+		return "Something lies beneath these stones. Nobody digs until this land is yours. "+("One more point." if gap==1 else "%d more points."%gap)
 	if e().resolved>=0:return Allies.status(sim,cell) if village() else "The treasure is yours."
 	return "%s\n%s"%[Atlas.RELICS[e().id],Atlas.description(e().id)]
 
@@ -46,12 +55,15 @@ func offers() -> Array:
 			if m.stage=="packing":list.append(["Call it off",".recall",{},{},true])
 			else:list.append(["Follow them","journey",{},{},true])
 		return list
+	if cairn():
+		list.append(["Dig",".send/search",{},{},Gate.gap(sim,cell)==0])
+		return list
 	if not village():
 		if e().resolved<0:list.append(["Fetch the chest",".send/search",{},Atlas.REWARDS[e().id],true])
 		return list
 	var near:bool=not Atlas.posts(sim,cell).is_empty()
 	if e().resolved<0:
-		list.append(["Send gifts",".send/offer",Party.cost(e().id,"offer",0),{},near])
+		list.append(["Send gifts",".send/offer",Party.gifts(sim.s,e()),{},near])
 		list.append(["Attack","open/attack/%d"%cell,{},{},Party.army(sim,cell).limit>0])
 	else:
 		list.append(["Trade",".send/caravan",Exchange.packs(e(),false),Exchange.deal(e()).bring,near])
@@ -78,14 +90,16 @@ func size(on) -> Vector2:
 func draw(on) -> void:
 	on.field(area(0,0,WIDTH,128))
 	if gate():Gateway.draw(on,at(WIDTH*.5,112),Gateway.moment(),1. if Gate.awake(sim.s) else 0.,.8)
+	elif cairn():Pen.cairn(on,Visits.opened(sim.s.mission,cell,0.),at(WIDTH*.5,98),2.)
 	elif village():Pen.miniature(on,"outpost",e().id-Atlas.CULTURE,area(20,6,200,116),1.)
 	else:Pen.cache(on,e().id,9 if e().resolved>=0 else 0,at(120,84),1.)
-	if not gate():
+	if not gate() and not cairn():
 		Pen.relic(on,e().id,at(WIDTH-52,64),50.)
 		on.register(area(WIDTH-84,34,64,60),"block",Atlas.RELICS[e().id]+"\n"+Atlas.description(e().id))
 	var y:float=on.lines(words(),at(0,0).x,at(0,150).y,WIDTH,16,on.INK,0.,on.C)-box.position.y-8
 	for row in offers():
-		on.button(area(0,y,120,32),row[0],row[1],row[0]=="Attack","",row[4])
+		# An order without goods stands in the middle.
+		on.button(area(0. if row[2] or row[3] or offers().size()>1 else WIDTH*.5-60,y,120,32),row[0],row[1],row[0]=="Attack","",row[4])
 		var x:=136.
 		for side in [row[2],row[3]]:
 			if side==row[3] and row[3] and row[2]:

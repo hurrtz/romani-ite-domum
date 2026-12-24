@@ -117,7 +117,7 @@ static func slope(world,town,gate:int,fires:Dictionary) -> Dictionary:
 		if depth[n]>=40:break
 		for d in G.STEPS:
 			var p:int=n+d
-			if depth.has(p) or not s.land.has(p) or s.land[p] in ["rock","field","gate"] or fires.has(p) or s.sites.has(p):continue
+			if depth.has(p) or not s.land.has(p) or s.land[p] in ["rock","field","gate","cairn"] or fires.has(p) or s.sites.has(p):continue
 			if s.foreign.get(p,false) if s.has("foreign") else false:continue
 			if Atlas.blocks(world.s,p) or not Terrain.crossing(s,n,p) or not Terrain.passable(s,p):continue
 			depth[p]=depth[n]+1

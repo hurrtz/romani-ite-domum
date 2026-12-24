@@ -7,6 +7,8 @@ const Exchange = preload("exchange.gd")
 const Waytimes=preload("waytimes.gd")
 const Watch = preload("garrison.gd")
 const Annals = preload("annals.gd")
+const Artifacts = preload("artifacts.gd")
+const Cairn = Atlas.Cairn
 const TILE_TICKS := G.EDGE_TICKS
 const Skirmish = preload("skirmish.gd")
 const Clash = Skirmish.Clash
@@ -15,6 +17,7 @@ const Duel = Skirmish.Duel
 const ROUND_TICKS := 24
 const TITLES := {"search":"Carrier", "offer":"Envoy", "battle":"Expedition", "caravan":"Caravan", "games":"Games team"}
 const MATCHES := ["battle","games"]
+const Terrain := preload("terrain.gd")
 const STAGES := {"packing":"Gathering supplies", "out":"Outbound", "meet":"At the landmark", "enter":"Moving in", "help":"Helping a neighbour", "back":"Coming home", "delivery":"Carrying the chest to the Hall"}
 
 # A funded party is committed. Allow its guards to come down from the
@@ -66,6 +69,14 @@ static func cost(id: int, choice: String, size: int) -> Dictionary:
 	if choice == "games":
 		return {"ration":size,"cider":1,"meal":1}
 	return {}
+
+# What a village asks for before it joins.
+static func gifts(s:Dictionary,e:Dictionary) -> Dictionary:
+	var all:=cost(e.id,"offer",0)
+	if not Artifacts.has(s,Artifacts.SEAL):return all
+	var half:={}
+	for good in all:half[good]=ceili(all[good]*.5)
+	return half
 
 static func archer(g: Dictionary) -> bool:
 	return g.get("arm","sword")=="longbow"
@@ -150,10 +161,14 @@ static func estimate(ours: int, theirs: int) -> float:
 
 # Every party leaves by the staffed post's flag. Prefer existing streets
 # and meadows, then a woodland route. Never use a building as a pass.
+# Meadows first, then any land. Every step has dry ground on at least one
+# side, as everywhere off the roads. Where a marsh leaves no such way, the
+# party wades from shore to shore.
 static func route(s: Dictionary, site: int, cell: int) -> Array:
 	var flag:int=site+s.sites[site].facing
 	if not s.markers.has(flag) or G.occupied(s,cell):return []
 	var links:Dictionary=s.links.duplicate()
+	var wades:={}
 	var meadows:={}
 	var country:={}
 	for n in s.land:
@@ -161,10 +176,16 @@ static func route(s: Dictionary, site: int, cell: int) -> Array:
 		country[n]=true
 		if s.land[n]=="" or s.stumps.has(n):meadows[n]=true
 		for d in G.STEPS:
-			if s.land.has(n+d):links[G.edge(n,n+d)]=true
-	var path:=G.path(flag,cell,meadows,{},false,s.roads,links,{},[],s.get("rise",PackedByteArray()))
+			if not s.land.has(n+d):continue
+			if Terrain.crossing(s,n,n+d):links[G.edge(n,n+d)]=true
+			else:wades[G.edge(n,n+d)]=true
+	var heights:PackedByteArray=s.get("rise",PackedByteArray())
+	var path:=G.path(flag,cell,meadows,{},false,s.roads,links,{},[],heights)
 	if not path or path.size()>2.2*G.distance(site,cell)+2.:
-		path=G.path(flag,cell,country,{},false,s.roads,links,{},[],s.get("rise",PackedByteArray()))
+		path=G.path(flag,cell,country,{},false,s.roads,links,{},[],heights)
+	if not path:
+		links.merge(wades)
+		path=G.path(flag,cell,country,{},false,s.roads,links,{},[],heights)
 	return [site]+path if path else []
 
 static func passage(s: Dictionary, m: Dictionary) -> bool:
@@ -188,7 +209,7 @@ static func arrives(m:Dictionary,trail:Array) -> bool:
 static func allowed(e: Dictionary, choice: String) -> bool:
 	if not TITLES.has(choice) or e.get("found",-1)<0:
 		return false
-	if e.id<Atlas.CULTURE:
+	if Atlas.treasure(e):
 		return choice=="search" and e.resolved<0
 	return choice in ["caravan","games"] if e.resolved>=0 else choice in ["offer","battle"]
 
@@ -263,11 +284,12 @@ static func begin(town, cell: int, site: int, choice: String, size := 0, selecte
 	var s: Dictionary = town.s
 	if not s.mission.is_empty():
 		return "Wait for the current party to return"
-	var e: Dictionary = s.landmarks.get(cell,{})
+	var e: Dictionary = Atlas.place(s,cell)
 	if e.get("found",-1)<0:
 		return "Choose a discovered place with an open invitation"
 	if not allowed(e,choice):
 		return "Choose how to approach this place"
+	if e.id==Cairn.ID and not town.territory.has(cell):return "Bring the cairn inside your border first"
 	if choice=="battle":return campaign(town,cell,size,selected)
 	if choice=="search":
 		site=G.HOME
@@ -338,9 +360,10 @@ static func supplies(s: Dictionary,post:=-1) -> Dictionary:
 	var m: Dictionary = s.mission
 	if m.get("stage") != "packing":
 		return {}
-	var e: Dictionary = s.landmarks[m.cell]
+	var e: Dictionary = Atlas.place(s,m.cell)
 	if m.choice=="caravan":
 		return Exchange.packs(e,false)
+	if m.choice=="offer":return gifts(s,e)
 	if m.has("columns") and post>=0:return {"ration":m.columns[post].crew.size()}
 	return cost(e.id,m.choice,m.crew.size())
 
@@ -426,9 +449,14 @@ static func regroup(s:Dictionary,m:Dictionary) -> void:
 	else:m.erase("lost_steps")
 	if m.columns.size()==1:m.erase("columns")
 
+# How long somebody stays: to open a chest, to dig up a find, or with a village.
+const DIGGING:=70
+static func stay(m: Dictionary, e: Dictionary) -> int:
+	return 60 if m.choice!="search" else DIGGING if e.id==Cairn.ID else 46
+
 static func visit(s: Dictionary, m: Dictionary, e: Dictionary) -> void:
 	if m.choice!="games":
-		if m.elapsed >= (46 if m.choice == "search" else 60):
+		if m.elapsed >= stay(m,e):
 			m.result = m.choice
 			if m.choice=="caravan":
 				m.pack = Exchange.packs(e,true)
@@ -442,6 +470,7 @@ static func visit(s: Dictionary, m: Dictionary, e: Dictionary) -> void:
 		next(m,"back")
 
 static func report(m: Dictionary, e: Dictionary, town) -> String:
+	if e.id==Cairn.ID:return "Dug up and brought home: %s. It is in the treasury now."%Artifacts.NAMES[Artifacts.find(town.s.campaign.port)].to_lower()
 	var name: String = Atlas.NAMES[e.id]
 	match m.result:
 		"caravan": return "%s traded with you: %s."%[name,Book.label(Exchange.deal(e).bring).to_lower()]
@@ -482,6 +511,9 @@ static func arrive(town, m: Dictionary, e: Dictionary) -> void:
 	e.resolved = s.tick
 	e.hall=depot
 	e.choice = m.choice
+	if e.id==Cairn.ID:
+		Cairn.clear(town)
+		return
 	if m.choice == "offer":
 		var road:Array=town.route(m.post,depot)
 		if not road:road=town.Residents.Withdrawal.route(town,m.post,depot)
@@ -499,7 +531,7 @@ static func advance(town) -> void:
 	var m: Dictionary = s.mission
 	if m.is_empty():
 		return
-	var e: Dictionary = s.landmarks[m.cell]
+	var e: Dictionary = Atlas.place(s,m.cell)
 	if m.has("rally"):
 		m.rally+=1
 		if m.rally>=assembly_ticks(s,m):m.erase("rally")
@@ -569,17 +601,17 @@ static func valid(s: Dictionary) -> bool:
 	if issued>victories*(Book.GARRISONS.citadel.capacity-1):
 		return false
 	if s.has("report"):
-		if not s.report is Dictionary or not s.landmarks.has(s.report.get("cell")) or not s.report.get("label") is String:
+		if not s.report is Dictionary or not s.report.get("cell") is int or not Atlas.place(s,s.report.cell) or not s.report.get("label") is String:
 			return false
 		if not s.report.get("tick") is int or s.report.tick > s.tick or s.report.get("result") not in ["defeat","offer","battle","search","caravan","medal","rematch"]:
 			return false
 	var m: Dictionary = s.mission
 	if m.is_empty():
 		return true
-	if not s.landmarks.has(m.get("cell")) or not s.sites.has(m.get("post")):
+	if not m.get("cell") is int or not Atlas.place(s,m.cell) or not s.sites.has(m.get("post")):
 		return false
 	var b: Dictionary = s.sites[m.post]
-	var e: Dictionary = s.landmarks[m.cell]
+	var e: Dictionary = Atlas.place(s,m.cell)
 	if not Watch.incoming(s,m.post).is_empty():
 		return false
 	if m.has("porter"):
@@ -639,7 +671,7 @@ static func valid(s: Dictionary) -> bool:
 		return false
 	elif m.stage == "back" and maxi(score(m),m.rounds.count(false)) != 3:
 		return false
-	if m.stage=="meet" and m.choice not in MATCHES and m.elapsed >= (46 if m.choice=="search" else 60):
+	if m.stage=="meet" and m.choice not in MATCHES and m.elapsed >= stay(m,e):
 		return false
 	for i in m.rounds.size():
 		if m.rounds[i]!=round_won(s,m,e,i):

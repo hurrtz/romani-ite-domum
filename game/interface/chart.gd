@@ -43,6 +43,12 @@ func draw(on) -> void:
 		on.draw_circle(p,5,on.INK)
 		on.draw_circle(p,4,on.GOOD if e.resolved>=0 else on.RED)
 		on.register(Rect2(p-Vector2(7,7),Vector2(14,14)),"go/%d"%n,Atlas.NAMES[e.id])
+	var heap:=Atlas.Cairn.at(sim.s)
+	if Atlas.Cairn.covers(sim.s,heap):
+		var p:=Map.pos(sheet,heap,extent()).round()
+		on.draw_circle(p,5,on.INK)
+		on.draw_circle(p,4,Color("cfc3ae"))
+		on.register(Rect2(p-Vector2(7,7),Vector2(14,14)),"go/%d"%heap,"An old cairn")
 	if Gateway.Gate.found(sim.s):
 		Gateway.mark(on,Map.pos(sheet,Gateway.Gate.at(sim.s),extent()),4.,Gateway.Gate.awake(sim.s))
 	view(on)

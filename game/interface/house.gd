@@ -148,7 +148,7 @@ func training(on,y:float) -> void:
 func dishes(on,y:float) -> void:
 	for i in Book.SERVICE.size():
 		var dish:Dictionary=Book.SERVICE[i]
-		on.button(area(i*148,y+2,140,30),dish.name,"service/%d/%d"%[cell,i] if may_order() else "block",sim.menu(building())==dish,"%s\nWorkshops run %d%% faster for %d s"%[Book.label(dish.cargo),dish.boost,dish.seconds])
+		on.button(area(i*148,y+2,140,30),dish.name,"service/%d/%d"%[cell,i] if may_order() else "block",sim.menu(building())==dish,"%s\nWorkshops run %d%% faster for %d s"%[Book.label(dish.cargo),dish.boost,sim.feast(dish)])
 
 func sale(on,y:float) -> void:
 	var item:String=building().sale.good

@@ -46,9 +46,13 @@ static func approach(m: Dictionary, arrival: bool) -> Vector2:
 	var i: int = m.route.size()-1 if arrival else 1
 	return (Lens.pos(m.route[i])-Lens.pos(m.route[i-1])).normalized()
 
+# The digger stands before the left end of the cairn, a spade away.
+const DIG:=Vector2(-37,5)
+
 # Where a member stands at the meeting, from the place itself. The scenes
 # around it are drawn small in one plane.
 static func arrival(s: Dictionary, m: Dictionary, index: int, home: bool) -> Vector2:
+	if Party.Cairn.covers(s,m.cell):return DIG*SMALL
 	return meeting(m,index,home)*SMALL
 
 # An army halts before the place it is sent against.

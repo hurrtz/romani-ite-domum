@@ -33,6 +33,32 @@ func openings() -> void:
 		town.Lanterns.start(town,i,0)
 		check(town)
 
+# Wherever the game suggests a flag for a plot without a road, setting it
+# gives the plot its road.
+func suggestions() -> void:
+	var helped:=0
+	for seed_value in [9,104,144]:
+		var town:=Town.new()
+		town.begin(seed_value,"village",0,{"size":2,"resources":2,"supplies":1})
+		# Long roads without a stop close off the land between them.
+		var ends:Array=town.open_land.keys().filter(func(n):return G.hops(n,G.HOME)==7 and town.flag_issue(n)=="")
+		for i in range(0,ends.size(),3):
+			if town.flag_issue(ends[i]):continue
+			for flag in town.s.markers.keys():
+				if town.linked.has(flag) and G.hops(flag,ends[i])>4 and town.pave(flag,ends[i])=="":break
+		var record:Dictionary=town.s.duplicate(true)
+		for cell in town.open_land.keys():
+			if town.can_build(cell,"well",false) or town.spur(cell):continue
+			var flag:int=town.branch_point(cell)
+			if flag<0:continue
+			assert(town.add_flag(flag)=="" and town.spur(cell).size()>1,"%s by %s"%[G.offset(cell),G.offset(flag)])
+			helped+=1
+			town.s=record.duplicate(true)
+			town.refresh_land()
+			town.reindex()
+	assert(helped>3,"%d plots"%helped)
+	print(helped," plots helped by a flag")
+
 func choose(side: int, auto_road: bool) -> void:
 	var town:=Town.new()
 	town.begin(144,"shore")
@@ -90,6 +116,7 @@ func choose(side: int, auto_road: bool) -> void:
 
 func _init() -> void:
 	openings()
+	suggestions()
 	for side in G.STEPS:
 		assert(Doors.turn(Doors.turn(side,1),-1)==side)
 		for automatic in [false,true]:choose(side,automatic)
@@ -111,5 +138,5 @@ func _init() -> void:
 	assert(town.pave(G.at(2,1),G.HOME)=="")
 	assert(town.connected(town.of_kind("pier")))
 	check(town,false)
-	print("PASS one flag per building for every opening, twelve planned wells, six orientations, dormant doors and reconnection")
+	print("PASS one flag per building for every opening, twelve planned wells, six orientations, dormant doors, reconnection and flags suggested for plots without a road")
 	quit()

@@ -13,7 +13,7 @@ The screen follows Settlers II: a ledge with four buttons, and small windows tha
 
 ## Windows
 
-- A click on a building, a flag, a road, a free point, a village, a treasure, the old gate or a ship opens its window beside it. Several buildings may be open at once. Of ground, road end, attack and "Destroy" only one is open at a time.
+- A click on a building, a flag, a road, a free point, a village, a treasure, the old gate, a cairn or a ship opens its window beside it. Several buildings may be open at once. Of ground, road end, attack and "Destroy" only one is open at a time.
 - Drag a window by its frame. It opens again where it was left and never leaves the screen. The cross, a right click and Escape close it. The game goes on behind it.
 - Only a question that has to be answered first stops the clock.
 - On a visit to the neighbour every window can be read and none takes orders.
@@ -27,7 +27,7 @@ The screen follows Settlers II: a ledge with four buttons, and small windows tha
 | [Hall, storehouse, harbour](house.gd) | Goods, people, and what to collect, send away or refuse; expeditions | iwBaseWarehouse, iwHarborBuilding |
 | [Destroy](raze.gd) | One question before a building burns | iwDemolishBuilding |
 | [Ship](vessel.gd) | Cargo, course, found a colony | iwShip |
-| [Village, treasure, gate](place.gd) | Gifts, trade, games, attack, fetch the chest | — |
+| [Village, treasure, gate, cairn](place.gd) | Gifts, trade, games, attack, fetch the chest, dig | — |
 | [Attack](attack.gd) | On a village or an enemy building: how many go, the strong or the weak, and how often they would win | iwAttack |
 | [Map](chart.gd) | The island with borders, roads and buildings; press to look there | iwMinimap |
 | [Messages](mail.gd) | One at a time, the newest first | iwPostWindow |
@@ -74,9 +74,11 @@ The word `winter` typed on the island unlocks the playtest controls: Option + 1 
 
 ## Title, islands and chapters
 
-The title offers Continue, Campaign, New island, Load, Options and Quit. [New island](fresh.gd) shows the real coast for the chosen settings and number. The [campaign](route.gd) lists five letters; a chapter opens when the gate of the one before it was reached. [Saving](saves_page.gd) has three places of its own beside the automatic save and the island before. An island from another version is named as such and its file is kept.
+The title offers Continue, Campaign, New island, Treasury, Load, Options and Quit. [New island](fresh.gd) shows the real coast for the chosen settings and number. The [campaign](route.gd) lists five letters; a chapter opens when the gate of the one before it was reached. [Saving](saves_page.gd) has three places of its own beside the automatic save and the island before. An island from another version is named as such and its file is kept.
 
 **Decision · 2026-12-24** (owner). [Advanced settings](advanced.gd) is a second page of New island with [eight choices](../core/SPEC.md#advanced-settings), each with an explanation under the pointer. One line at the bottom says when the first winter or heatwave comes. Usual settings sets everything back. The first page says how many are changed. The next island starts with the same choices. The first attack can only be chosen for a Land battle. [Check](advanced_test.gd).
+
+**Decision · 2026-12-24** (owner). The [treasury](treasury.gd) shows all ten [artifacts](../core/SPEC.md#artifacts), keepsakes above, finds below. A click takes a piece along or leaves it at home; a fourth takes the place of the one chosen longest ago, and a new piece goes along by itself while there is room. Pieces of an open chapter show as a shadow with the place to look, later ones as a question mark. New island and the campaign show the three chosen ones beside Set sail, and nothing while the treasury is empty. The letter and the campaign page give the hint to the find. When a find is home, a [window](artifact.gd) says what it does without stopping the clock. The charter lists what stands beside the Hall. With the south-pointing spoon the building sites show signs with the ore of every place for a mine, and its window counts what lies within reach. [Check](treasury_test.gd).
 
 **Decision · 2026-12-23.** Show Greeks, Egyptians, Parthians, Nabataeans, Dacians and Yayoi Japanese in a disabled Planned row on New island and in the last chapter. Only the original five communities have playable identities.
 

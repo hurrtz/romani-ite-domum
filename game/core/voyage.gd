@@ -145,6 +145,7 @@ func advance() -> void:
 		update_borders()
 	if s.has("campaign"):
 		Lanterns.Gate.watch(self)
+		Lanterns.Cairn.watch(self)
 	if rival:
 		rival.advance()
 		if result == "" and winner() != "":

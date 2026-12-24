@@ -16,6 +16,9 @@ const Shipping = preload("view/shipping.gd")
 const Gateway = preload("view/gateway.gd")
 const Saves = preload("storage/saves.gd")
 const Journal = preload("storage/journal.gd")
+const Treasury = preload("storage/treasury.gd")
+const Artifacts = preload("core/artifacts.gd")
+const Cairn = preload("core/cairn.gd")
 const Plans = preload("view/plans.gd")
 const Hud = preload("interface/hud.gd")
 const HOME_CAMERA := Vector2(16, 25)
@@ -48,6 +51,7 @@ var capture := ""
 var isolated := false
 var disk := Saves.new()
 var journal := Journal.new()
+var treasury := Treasury.new("",journal)
 var write_protected := false
 var next_seed := 144
 var next_culture := 0
@@ -135,6 +139,7 @@ func _ready() -> void:
 	isolated = isolated or not capture.is_empty() or "--sandbox" in OS.get_cmdline_user_args()
 	if not isolated:
 		journal = Journal.new(disk.folder)
+		treasury = Treasury.new(disk.folder,journal)
 	size_window()
 	add_child(sound)
 	var silent := not capture.is_empty() or DisplayServer.get_name() == "headless"
@@ -182,6 +187,9 @@ func quit_safely() -> void:
 	elif not journal.retry():
 		hidden_ui = false
 		hud.open("ask/exit_story")
+	elif treasury.save()!=OK:
+		hidden_ui = false
+		hud.open("ask/exit_treasury")
 	else:
 		shutdown()
 
@@ -271,6 +279,8 @@ func resume_game(slot: String) -> bool:
 	if sim.s.has("campaign") and sim.s.campaign.done>0:
 		if journal.finish(sim.s)!=OK:
 			tell(journal.notice())
+	if treasury.collect(sim.s)!=OK:
+		tell(treasury.notice())
 	return true
 
 func embark(town) -> bool:
@@ -296,13 +306,15 @@ func embark(town) -> bool:
 func begin_island() -> void:
 	var town := Sim.new()
 	town.begin_free(next_seed,next_mode,next_culture,next_options,next_opponents)
+	Artifacts.bring(town,treasury.taken())
 	embark(town)
 
 func begin_chapter(port: int, people: int) -> bool:
 	if not front or port>journal.unlocked or port not in range(Sim.Lanterns.PORTS.size()):
 		return false
 	var town := Sim.new()
-	Sim.Lanterns.start(town,port,people)
+	Sim.Lanterns.start(town,port,people,treasury.owns(Artifacts.find(port)))
+	Artifacts.bring(town,treasury.taken())
 	if not embark(town):
 		return false
 	hud.open("letter")
@@ -324,9 +336,12 @@ func step() -> bool:
 		hud.open("rival")
 		accumulator=0.0
 		return true
+	if Cairn.record(sim.s).get("resolved",-1)==sim.s.tick:
+		unearth()
 	if not sim.s.has("campaign") or sim.s.campaign.done!=sim.s.tick:
 		return false
 	journal.finish(sim.s)
+	treasury.collect(sim.s)
 	if not write_protected:
 		store_game("auto")
 	press_reset()
@@ -335,6 +350,13 @@ func step() -> bool:
 	accumulator = 0.0
 	sound.cue("discovery")
 	return true
+
+# The carrier has brought the buried find home. It is the player's for good.
+func unearth() -> void:
+	treasury.collect(sim.s)
+	if not write_protected:
+		store_game("auto")
+	hud.open("artifact/%d"%Artifacts.find(sim.s.campaign.port))
 
 func save_frame() -> void:
 	for arg in OS.get_cmdline_user_args():
@@ -582,9 +604,9 @@ func pick(point: Vector2) -> int:
 		if Gateway.covers(town.s,pos):
 			best = Gateway.Gate.at(town.s)
 			depth = Lens.pos(best).y
-		for n in town.s.landmarks:
-			if town.s.landmarks[n].found < 0 or not town.Landmarks.blocks(town.s,n):
-				continue
+		var places:Array=town.s.landmarks.keys().filter(func(n):return town.s.landmarks[n].found>=0 and town.Landmarks.blocks(town.s,n))
+		if Cairn.covers(town.s,Cairn.at(town.s)):places.append(Cairn.at(town.s))
+		for n in places:
 			var diff := pos - Lens.ground(town.s,n)
 			if absf(diff.x)<40 and diff.y <= 18 and diff.y >= -52:
 				best = n
@@ -638,7 +660,10 @@ func act(command: String, key:="") -> void:
 		"setsail":begin_chapter(int(words[1]),int(words[2]))
 		"quit":quit_safely()
 		"shutdown":shutdown()
-		"retry":journal.retry()
+		"retry":
+			journal.retry()
+			if not front:treasury.collect(sim.s)
+			treasury.save()
 		"full":
 			var window := get_window()
 			window.mode = Window.MODE_WINDOWED if window.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
@@ -772,7 +797,7 @@ func world_click(cell: int) -> void:
 		tell(Sim.Fire.status(s,cell))
 	elif Gateway.Gate.covers(s,cell) and Gateway.Gate.found(s):
 		hud.open("place/%d"%Gateway.Gate.at(s),near)
-	elif s.landmarks.get(cell,{}).get("found",-1) >= 0 and town.Landmarks.blocks(s,cell):
+	elif Cairn.covers(s,cell) or s.landmarks.get(cell,{}).get("found",-1) >= 0 and town.Landmarks.blocks(s,cell):
 		hud.open("place/%d"%cell,near)
 	elif not hud.open("ground/%d"%cell,near):
 		hud.close_sort("ground")

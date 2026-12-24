@@ -7,6 +7,7 @@ const Calendar:=preload("calendar.gd")
 const Communities:=preload("communities.gd")
 const Shares:=preload("shares.gd")
 const G:=preload("grid.gd")
+const Artifacts:=preload("artifacts.gd")
 
 const Air:=Calendar.Air
 const KIND:="bath"
@@ -144,9 +145,16 @@ static func baths(s:Dictionary,burning:bool) -> Array:
 		var b:Dictionary=s.sites[cell]
 		return b.kind==KIND and b.ready and not b.closing and (not burning or lit(s,b)))
 
+# The bathhouses, and the Hall if the juniper sprig hangs there: it needs no
+# fuel (artifacts.gd).
+static func hearths(s:Dictionary,burning:bool) -> Array:
+	var list:=baths(s,burning)
+	if Artifacts.has(s,Artifacts.JUNIPER) and G.hall(s,G.home(s)):list.append(G.home(s))
+	return list
+
 static func refresh(town) -> void:
 	town.air=air(town.s)
-	var burning:=baths(town.s,true) if town.air else []
+	var burning:=hearths(town.s,true) if town.air else []
 	if burning==town.warmed:return
 	town.warmed=burning
 	town.cosy=around(town.s,burning)
@@ -167,7 +175,7 @@ static func workplace(b:Dictionary,need:Air) -> bool:
 
 # → [workplaces, those without a bathhouse near them].
 static func survey(town,need:Air) -> Array:
-	var area:=around(town.s,baths(town.s,false))
+	var area:=around(town.s,hearths(town.s,false))
 	var all:Array=town.s.sites.keys().filter(func(cell):return workplace(town.s.sites[cell],need))
 	return [all,all.filter(func(cell):return not area.has(cell))]
 

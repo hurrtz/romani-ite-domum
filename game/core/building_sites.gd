@@ -106,7 +106,8 @@ static func surroundings(s:Dictionary,cell:int,mine:=false) -> int:
 		if land=="rock" or land=="field" or s.get("burns",{}).has(n) or s.sites.has(n) or village(s,n):return Size.NONE
 		if land=="tree":limit=mini(limit,Size.SMALL)
 		# The gate's own point is two steps away, like that of a building.
-		if land=="gate":limit=mini(limit,Size.MEDIUM)
+		# A house beside a cairn leaves it in view.
+		if land in ["gate","cairn"]:limit=mini(limit,Size.MEDIUM)
 		if not mine and absi(s.rise[n]-h)>3*ALTITUDE:return Size.NONE
 		if approach(s,cell,n) and flag_ground(s,n) and spacing(s,n) and land=="" and not G.occupied(s,n) and (not s.roads.has(n) or s.markers.has(n)):
 			door=true

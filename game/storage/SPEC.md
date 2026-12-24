@@ -26,6 +26,10 @@ Starting a new island with **Set sail** confirms the displayed checkpoint notice
 
 A victory opens the next island and stamps the finished one. Keep the fastest finish per island and per community, even after replacing an island or starting free play. Replaying a chapter is optional. A damaged chapter stamp cannot remove the other stamps. If a stamp cannot be saved, explain the problem and allow a retry. Loading a finished settlement can restore its stamp. On completing a chapter at any speed pause on that exact tick and save automatically unless protection is on. Keep the time unchanged when the player continues. The [session test](chapters_test.gd) follows a real charter through pause, resume, replay and record recovery.
 
+## Treasury
+
+**Decision · 2026-12-24.** The [treasury](treasury.gd) outlives every island. A keepsake belongs to whoever has finished its chapter, so the chapter stamps vouch for it, also for chapters finished earlier. A find is written down the moment the carrier is home. Loading that island brings back a find whose record was lost. A damaged file falls back on its copy and is kept under another name before it is replaced. If it cannot be saved, say so, offer a retry and ask before quitting. The [check](treasury_test.gd) covers all of it.
+
 ## Visitors and equipment
 
 **Decision · 2026-12-17.** A fair resumes with its hosts, supplies, visiting party and travel clock intact. Keep each first benefit after a pavilion is removed. Check round trips during an event.

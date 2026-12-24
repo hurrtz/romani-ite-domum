@@ -43,6 +43,7 @@ var closing := {}
 
 const Fire=preload("fire.gd")
 const Climate=preload("climate.gd")
+const Artifacts=preload("artifacts.gd")
 const G = preload("grid.gd")
 const Book = preload("catalog.gd")
 const HALL_RADIUS := G.HALL_RADIUS
@@ -470,6 +471,8 @@ func spur(cell: int, facing := Entrances.AUTO) -> Array:
 
 # Suggest one optional stop for an otherwise isolated building. Looking
 # at a preview never changes a road. A player must order the flag first.
+# Only a way through a door this plot allows helps, and its own flag may not
+# touch the new one: any other flag leaves the building without a road.
 func branch_point(cell: int) -> int:
 	var goals:={}
 	var empty:=Entrances.ground(self)
@@ -477,9 +480,7 @@ func branch_point(cell: int) -> int:
 		empty.erase(r)
 		if linked.has(r) and not sections.flags.has(r) and not Streets.flag_issue(self,r):
 			goals[r]=true
-	var result:=G.path(cell,-1,empty,goals,false,{},null,s,G.STEPS)
-	if result.is_empty() or Roadworks.crosses(closing,result): return -1
-	return result.back()
+	return Entrances.stop(self,cell,empty,goals)
 
 func woodland_walks(cell: int) -> Dictionary:
 	var key := [cell,"woods"]
@@ -571,6 +572,8 @@ func site_issue(cell: int, kind: String, auto_road := true, facing := Entrances.
 		return "A grain field grows here"
 	if s.land[cell] == "gate":
 		return "The old gate stands here"
+	if s.land[cell] == "cairn":
+		return "An old cairn stands here"
 	if s.land[cell] != "":
 		return "Choose an open meadow"
 	if kind==Harbours.KIND and cell not in Harbours.points(s):return "Choose a harbour point on the coast"

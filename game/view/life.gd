@@ -18,6 +18,7 @@ const Slip = preload("slipway.gd")
 const Fleet = preload("fleet.gd")
 const Shipping = preload("shipping.gd")
 const Visits = preload("visits.gd")
+const Display = preload("display.gd")
 const Gateway = preload("gateway.gd")
 const Watch = preload("watch.gd")
 const Fray = preload("fray.gd")
@@ -310,7 +311,7 @@ func create_groves() -> void:
 					var base:=beached(cell,p+Vector2(-19,9),shape,.35)
 					var size:=.54+(seed_value%7)*.035
 					if not cleared(yards,cell,base,Understory.PATCHES,shrub,size):scenery.append([base.y,"shrub",base,shrub,size])
-			"gate":continue
+			"gate","cairn":continue
 			"rock":
 				scenery.append([p.y,"prop",p,Pen.outcrop(model.s,cell),rng.randf_range(.85,1.14),cell])
 			_:
@@ -526,6 +527,7 @@ func collect(objects: Array, jobs: Dictionary, own: bool) -> void:
 	collect_roadside(objects)
 	Watch.collect(self,objects)
 	Visits.collect(self,objects)
+	Display.collect(self,objects)
 	if own:
 		Gateway.collect(self,objects)
 		fray.collect(self,objects)

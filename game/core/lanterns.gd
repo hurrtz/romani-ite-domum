@@ -7,8 +7,11 @@ extends RefCounted
 # the letter asks for on the way: they guide a town and may stay undone.
 # The gates stand further out from chapter to chapter: two rounds of
 # guardhouses from the first Hall, then three, four, five and six.
+# On another side, and about as far out, lies a buried find (cairn.gd). The
+# hint is the last line of the letter, until the find is in the treasury.
 const G = preload("grid.gd")
 const Gate = preload("gate.gd")
+const Cairn = preload("cairn.gd")
 const Places = preload("landmarks.gd")
 const NAME := "The Lantern Route"
 const ROMAN := ["I","II","III","IV","V"]
@@ -16,9 +19,10 @@ const FESTIVAL := 2
 const PORTS := [
 	{
 		"title":"First Light", "seed":144, "culture":0, "mode":"village",
-		"settings":{"size":2,"resources":1,"supplies":1}, "gate":[-10,18], "sign":"light", "gift":{},
+		"settings":{"size":2,"resources":1,"supplies":1}, "gate":[-10,18], "cairn":[11,-17], "sign":"light", "gift":{},
 		"writer":"Livia, keeper of the light",
 		"letter":"The shepherds speak of a stone arch out in the hills, with our own letters cut into it: ROMANI ITE DOMVM. My grandmother saw it shine once. Settle the land around it, and perhaps it will show us the way home.",
+		"hint":"The surveyors who laid out this coast buried their instrument in the east, under a cairn about as far out as the arch.",
 		"arrival":"The first workshops stand around a well-stocked Hall. Raise a guardhouse at the edge of your land, and another beyond it, until the old gate lies inside your border.",
 		"ending":"The arch filled with blue light at dusk. We stepped through with our lanterns, sure we would smell the harbour at home. Instead there was snow on the pines, and a forester who had waited a long time for somebody to come.",
 		"keepsake":"Keeper’s lantern",
@@ -31,9 +35,10 @@ const PORTS := [
 	},
 	{
 		"title":"Winter Stores", "seed":960, "culture":2, "mode":"shore",
-		"settings":{"landscape":1,"size":2,"resources":2,"supplies":1,"seasons":true}, "gate":[2,-36], "sign":"hunter", "gift":{},
+		"settings":{"landscape":1,"size":2,"resources":2,"supplies":1,"seasons":true}, "gate":[2,-36], "cairn":[-4,34], "sign":"hunter", "gift":{},
 		"writer":"Edda, forester at Juniper Reach",
 		"letter":"So the gate at Aurelia woke at last. Ours has slept since my grandfather’s day. The way to it is long, and nobody crosses these woods hungry. Plant, hunt and fill the stores, and push your border out until the arch lies inside.",
+		"hint":"My grandfather left his sunstone under a cairn in the south-west, before the winter he did not come home.",
 		"arrival":"You land with the Hall alone. Its stores, tools and helpers will see the first workshops through. The gate stands a good way off, so gather supplies as you go.",
 		"ending":"Frost ran off the stones as the gate lit up. Edda gave each of us a sprig of juniper for the road. On the other side the sand was still warm, and the old caravan track had fallen silent.",
 		"keepsake":"Juniper sprig",
@@ -47,10 +52,11 @@ const PORTS := [
 	},
 	{
 		"title":"A Shared Road", "seed":1145, "culture":1, "mode":"village",
-		"settings":{"landscape":2,"size":2,"resources":1,"supplies":1}, "gate":[45,47], "sign":"fort",
+		"settings":{"landscape":2,"size":2,"resources":1,"supplies":1}, "gate":[45,47], "cairn":[-47,-8], "sign":"fort",
 		"gift":{"iron":2,"ale":3,"cloth":2,"pot":2},
 		"writer":"Binta, envoy of Ember Bank",
 		"letter":"We have a pot from Skeld, a matching one from the last caravan and nobody left who remembers the road. It led past the gate, that much we know. Look for the old caches, win our neighbours over and follow it to the end.",
+		"hint":"A gold trader’s scales lie under a cairn far in the west, where his last caravan turned back.",
 		"arrival":"A milling district and an envoy’s cargo. The Hall has gifts for Skeld and two pots. A village that joins you holds land for you too.",
 		"ending":"We lit a lamp on the road and waited. Then the arch behind it answered, brighter than any lamp. We walked through with the envoy’s seal in our hands and came out among the glassblowers of Willow Cove.",
 		"keepsake":"Envoy’s seal",
@@ -62,10 +68,11 @@ const PORTS := [
 	},
 	{
 		"title":"Lantern Fair", "seed":2132, "culture":3, "mode":"village",
-		"settings":{"landscape":3,"size":2,"resources":1,"supplies":2}, "gate":[-32,20], "sign":"glassworks",
+		"settings":{"landscape":3,"size":2,"resources":1,"supplies":2}, "gate":[-32,20], "cairn":[24,53], "sign":"glassworks",
 		"gift":{"salt":2,"pot":2},
 		"writer":"Mei, glassblower at Willow Cove",
 		"letter":"Our gate stands beyond the far meadows. We mean to wake it at the fair, with a lamp from every family. Fit them with glass, press oil for the wicks, and bring your border to the arch before the lights burn down.",
+		"hint":"Look in the south as well. My teacher laid a spoon of lodestone under a cairn there, and it has pointed that way ever since.",
 		"arrival":"Kiln, clay, orchard and dairy already working. The Hall holds cloth, salt and two pots. Many guardhouses lie between you and the gate, so keep boards and stone coming.",
 		"ending":"Four colours shone through the glass, and the gate took up every one of them. Mei pressed a lamp into our hands. “One gate is left,” she said. “The pilots believe it leads home.”",
 		"keepsake":"Festival glass",
@@ -78,10 +85,11 @@ const PORTS := [
 	},
 	{
 		"title":"The Open Strait", "seed":2151, "culture":-1, "mode":"village",
-		"settings":{"landscape":4,"size":2,"resources":0,"supplies":2}, "gate":[-61,-43], "sign":"yard",
+		"settings":{"landscape":4,"size":2,"resources":0,"supplies":2}, "gate":[-61,-43], "cairn":[15,48], "sign":"yard",
 		"gift":{"meat":6,"leather":4,"glass":3,"oil":4},
 		"writer":"The pilots of Bell Haven",
 		"letter":"This is the last gate on our chart. No crew has ever reached it alone. Bring all four shores together, build a ship for those who want to stay, and open the way for everybody who wants to go home.",
+		"hint":"The Torc Kindred buried a war horn in the south-west, under a cairn, so that nobody could call them to battle again.",
 		"arrival":"Choose any community. Start with food and cloth workshops, meat, leather, oil and glass. The last gate is the farthest of all.",
 		"ending":"The light held until the last of us had passed. We smelled the harbour before we saw it, and somebody rang the bell twice. Behind us the arch still shone, in case anyone else is looking for the way home.",
 		"keepsake":"Skylark pennant",
@@ -103,12 +111,14 @@ static func culture(port: int, chosen: int) -> int:
 	var fixed: int = PORTS[port].culture
 	return fixed if fixed>=0 else clampi(chosen,0,Places.People.NAMES.size()-1)
 
-static func start(town, port: int, chosen: int) -> void:
+# `dug` leaves out a find that is in the treasury already.
+static func start(town, port: int, chosen: int, dug:=false) -> void:
 	var chapter: Dictionary = PORTS[port]
 	town.begin(chapter.seed,chapter.mode,culture(port,chosen),chapter.settings)
 	var s: Dictionary = town.s
 	s.campaign = {"port":port,"done":-1,"gate":G.at(chapter.gate[0],chapter.gate[1]),"found":-1}
 	Gate.raise(town,s.campaign.gate)
+	if not dug:Cairn.raise(town,G.at(chapter.cairn[0],chapter.cairn[1]))
 	if port==1:
 		# Timbers of the old jetty. These are now vacant meadows,
 		# waiting for the first forester to walk out and replant them.
@@ -205,7 +215,7 @@ static func settled(options:Dictionary,settings:Dictionary) -> bool:
 	return options==older
 
 static func valid(s: Dictionary) -> bool:
-	if not Gate.valid(s):return false
+	if not Gate.valid(s) or not Cairn.valid(s):return false
 	for field in ["planted","banquets"]:
 		if s.has(field) and (not s[field] is int or s[field]<0):
 			return false

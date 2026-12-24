@@ -2,6 +2,7 @@ extends RefCounted
 
 const G=preload("grid.gd")
 const Gate=preload("gate.gd")
+const Artifacts=preload("artifacts.gd")
 const HERE:=-1
 const RETURN_TICKS:=120
 # RttR gameData/MilitaryConsts.h:83-87, in steps like the claims.
@@ -34,8 +35,9 @@ static func rebuild(town) -> void:
 			circle(exploring,cell,TOWER_REACH)
 	for cell in town.Allies.villages(s):circle(lit,cell,town.Allies.REACH+BEYOND)
 	if Gate.found(s):circle(lit,Gate.at(s),Gate.GLOW)
+	var scouts:=Artifacts.SCOUTS if Artifacts.has(s,Artifacts.SUNSTONE) else SCOUT_REACH
 	for trip in s.get("patrols",{}).values():
-		if trip.has("at"):circle(exploring,trip.at,SCOUT_REACH if trip.job=="scout" else GEOLOGIST_REACH)
+		if trip.has("at"):circle(exploring,trip.at,scouts if trip.job=="scout" else GEOLOGIST_REACH)
 	for ship in s.get("ships",[]):circle(exploring,ship.at,town.Ships.reach(ship))
 	lit.merge(exploring)
 	if not s.has("sight"):

@@ -7,6 +7,7 @@ const Lens=preload("lens.gd")
 const Surface=preload("surface.gd")
 const G = preload("../core/grid.gd")
 const Book = preload("../core/catalog.gd")
+const Artifacts = preload("../core/artifacts.gd")
 const Pen = preload("brush.gd")
 const SiteMark=preload("site_mark.gd")
 var game
@@ -80,7 +81,7 @@ func covered(sim,cell:int,point:=Vector2.INF) -> bool:
 
 # A mine's badge moves aside for the sign a geologist left on the point.
 func mark_position(sim,cell:int) -> Vector2:
-	return pin_at(cell)+(Vector2(24,7) if sim.veins.has(cell) and sim.Patrol.signs(sim.s).has(cell) else Vector2.ZERO)
+	return pin_at(cell)+(Vector2(24,7) if sim.veins.has(cell) and signs(sim).has(cell) else Vector2.ZERO)
 
 # At chart zoom the peak of a floating marker can reach beyond the
 # plot boundary. Search only the plots near the pointer.
@@ -104,6 +105,16 @@ func outline(cell: int, color: Color, thickness := 1.0, fill := false) -> void:
 	if fill:draw_colored_polygon(ring,Color(color,.20))
 	ring.append(ring[0])
 	draw_polyline(ring,color,thickness,true)
+
+# What the geologists have found, and with the south-pointing spoon every ore
+# under a place for a mine while the building sites are on show.
+func signs(sim) -> Dictionary:
+	var standing:Dictionary=sim.Patrol.signs(sim.s)
+	if not game.sites or not Artifacts.has(sim.s,Artifacts.SPOON):return standing
+	plots(sim)
+	for n in seams:
+		if not standing.has(n):standing[n]={"ore":sim.Geology.ore(sim.s,n),"units":sim.Geology.units(sim.s,n)}
+	return standing
 
 const PLATES:={"mine":Color("f6ae75"),"coalpit":Color("a9b3c9"),
 	"goldpit":Color("ffd75e"),"granitepit":Color("efe6d6")}
@@ -134,7 +145,7 @@ func _draw() -> void:
 	if not game or game.hidden_ui or game.front:
 		return
 	var sim = game.shown()
-	var standing:Dictionary=sim.Patrol.signs(sim.s)
+	var standing:Dictionary=signs(sim)
 	for n in standing:signpost(sim,n,standing[n])
 	var planning:bool=game.sites and not game.road_draft
 	if planning or game.road_draft:border(sim)
@@ -143,7 +154,7 @@ func _draw() -> void:
 		for n in candidates:SiteMark.draw(self,mark_position(sim,n),candidates[n],game.magnification)
 	harbours(sim,planning)
 	for pane in game.hud.panes:
-		if pane.key.begins_with("house/") and sim.s.sites.get(pane.page.cell,{}).get("kind")==sim.Climate.KIND:warmth(sim,pane.page.cell)
+		if pane.key.begins_with("house/") and (sim.s.sites.get(pane.page.cell,{}).get("kind")==sim.Climate.KIND or sim.Climate.hearths(sim.s,false).has(pane.page.cell)):warmth(sim,pane.page.cell)
 		if pane.key.get_slice("/",0) in ["ground","raze"]:outline(pane.page.cell,Color("fff4a8"),2.4)
 	if sim.closing:clearance(sim,sim.closing,Color("ffb448"))
 	if game.road_draft:road(sim)

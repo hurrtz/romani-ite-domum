@@ -50,10 +50,7 @@ static func branch(town, cell: int) -> int:
 		empty.erase(r)
 		if town.linked.has(r) and not town.sections.flags.has(r) and town.flag_issue(r)=="":
 			goals[r]=true
-	if goals.is_empty():return -1
-	var result:Array=town.G.path(cell,-1,empty,goals,false,{},null,town.s,town.G.STEPS)
-	if result.is_empty() or town.Roadworks.crosses(town.closing,result): return -1
-	return result.back()
+	return town.Entrances.stop(town,cell,empty,goals)
 
 # Give a plot its connection the way a player would: nothing if the
 # automatic spur already reaches a flag, otherwise a flag on a nearby road.

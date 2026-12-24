@@ -11,6 +11,7 @@ const Trades=preload("trades.gd")
 const Residents=preload("residents.gd")
 const Warehouses=preload("warehouses.gd")
 const Ships=preload("ships.gd")
+const Artifacts=preload("artifacts.gd")
 const KIND:="harbour"
 # RttR gives every coast of 32 points or more one harbour point per 64, each
 # as far from the others as it can be (mapGenerator/Harbors.cpp:73-110,
@@ -82,7 +83,7 @@ static func fit(s:Dictionary,open:PackedByteArray,cell:int) -> bool:
 	var h:int=s.rise[cell]
 	for d in G.FAN:
 		var n:int=cell+d
-		if s.land.get(n) in ["rock","field","gate"] or s.sites.has(n) or Lots.village(s,n):return false
+		if s.land.get(n) in ["rock","field","gate","cairn"] or s.sites.has(n) or Lots.village(s,n):return false
 		if s.land.has(n) and absi(s.rise[n]-h)>3*Lots.ALTITUDE:return false
 	for d in G.RING:
 		var n:int=cell+d
@@ -499,10 +500,14 @@ static func found(town,cell:int,ship:Dictionary) -> String:
 	town.notice("Town",cell,"A new colony has been founded.","done")
 	return ""
 
-# The builders of a colony stay in the harbour they have built.
+# The builders of a colony stay in the harbour they have built. With the
+# Skylark’s pennant a finished ship lies at the first one.
 static func opened(town,cell:int) -> void:
 	var s:Dictionary=town.s
 	var b:Dictionary=s.sites[cell]
+	if Artifacts.has(s,Artifacts.PENNANT) and not s.has("pennant") and Ships.mooring(town,cell)>=0:
+		s.pennant=s.tick
+		Ships.launch(town,cell)
 	if b.erase("sea"):
 		for id in b.get("crew",[]):settle(s,s.people[id],cell)
 		b.erase("crew")

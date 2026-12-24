@@ -485,7 +485,7 @@ static func release(town) -> void:
 		Posts.stand_down(town,p)
 		PackTrains.hitch(town.s,p)
 
-static func walk(town, speed: float) -> void:
+static func walk(town, speed: float, donkeys:=1.) -> void:
 	var s: Dictionary = town.s
 	if s.tick % 10 == 0:
 		harness(town)
@@ -497,7 +497,7 @@ static func walk(town, speed: float) -> void:
 		if Posts.road(s,p) and not p.has("boat"):Use.observe(town,p)
 		var step:float=SPEED * speed * town.STEP
 		if town.air:step*=Climate.comfort(town,p.line[clampi(roundi(p.position),0,p.line.size()-1)])
-		move_hand(town,p,step)
+		move_hand(town,p,step*donkeys if p.mule else step)
 		if p.wait==RELEASE_TICKS and not p.loaded and not p.mule:
 			released = true
 	if released and not s.fortified.is_empty():

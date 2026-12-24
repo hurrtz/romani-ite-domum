@@ -54,8 +54,8 @@ static func watch(town) -> void:
 		town.notice("Land",story.gate,"The gate is open.")
 
 # How many points the border still has to grow.
-static func gap(town) -> int:
-	var cell:=at(town.s)
+static func gap(town,cell:=-1) -> int:
+	if cell<0:cell=at(town.s)
 	if town.territory.has(cell):return 0
 	var best:=G.SIDE
 	for n in town.border:best=mini(best,G.hops(n,cell))

@@ -161,6 +161,21 @@ static func plan(town, cell: int, auto_road: bool, side:=AUTO, kind:="") -> Arra
 		return [cell]+path if path else []
 	return G.path(cell,-1,empty,goals,false,{},null,s,options)
 
+# Of these road points, the one where a flag gives the plot its road, or -1.
+static func stop(town,cell:int,empty:Dictionary,goals:Dictionary) -> int:
+	for d in G.STEPS:
+		var n:int=cell+d
+		if goals.has(n) and town.territory.has(n) and not town.border.has(n) and Lots.approach(town.s,cell,n):return n
+	var doors:=choices(town,cell,AUTO)
+	if not doors:return -1
+	var left:=goals.duplicate()
+	while left:
+		var line:=G.path(cell,-1,empty,left,false,{},null,town.s,doors)
+		if line.is_empty() or town.Roadworks.crosses(town.closing,line):return -1
+		if line.size()>3:return line.back()
+		left.erase(line.back())
+	return -1
+
 # Empty road plots are legal endpoints. A building endpoint is shorthand
 # for its actual flag and cannot select a different wall by proximity.
 static func road(town, first: int, last: int) -> Array:

@@ -7,6 +7,7 @@ const G = preload("../core/grid.gd")
 const Calendar = preload("../core/calendar.gd")
 const Climate = preload("../core/climate.gd")
 const Visits = preload("visits.gd")
+const Display = preload("display.gd")
 const Gateway = preload("gateway.gd")
 const Anchors = preload("../art/sockets.gd")
 const Pen = preload("brush.gd")
@@ -125,6 +126,11 @@ func gateway() -> void:
 	glow(p+Gateway.HEART,80,(power*(.3+.5*night)+(1.-power)*.1*night)*breath,halo)
 	glow(p+Vector2(0,6),118,power*(.1+.3*night)*breath,halo)
 
+# The lantern and the festival glass beside the Hall.
+func treasures() -> void:
+	for lamp in Display.lights(sim.s):
+		if area.grow(60).has_point(lamp[0]):glow(Lens.lift(sim.s,lamp[0]),24,(.08+lamp[1]*night)*(.94+.06*sin(seconds*5.)))
+
 # A concealed landing has no night lights. Once found, the windows follow
 # the host architecture and the standards double as lamps at the gate.
 func neighbours(padded: Rect2) -> void:
@@ -181,6 +187,7 @@ func _draw() -> void:
 	if not sim:
 		return
 	gateway()
+	treasures()
 	if night > 0.03:
 		var padded := area.grow(220)
 		var dry := 1.-smoothstep(0.,.3,precipitation)

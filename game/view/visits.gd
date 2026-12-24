@@ -8,11 +8,15 @@ const Games = preload("games.gd")
 const Caravan = preload("caravan.gd")
 const March = preload("march.gd")
 const Atlas = preload("../core/landmarks.gd")
+const Cairn = Atlas.Cairn
+const Artifacts = preload("../core/artifacts.gd")
 const Allies = preload("../core/allies.gd")
 const Errands=preload("errands.gd")
 const Party = preload("../core/expedition.gd")
 const Watch = preload("watch.gd")
 const Work = preload("workshop.gd")
+const Works = preload("construction.gd")
+const Outfit = preload("outfit.gd")
 const Pen = preload("brush.gd")
 const Hearth = preload("hearth.gd")
 const Livery = preload("livery.gd")
@@ -71,6 +75,8 @@ static func collect(on, objects: Array) -> void:
 		var p := Lens.pos(cell)
 		if on.visible_area.has_point(p):
 			objects.append([p.y,"landmark",p,e,cell])
+	if Cairn.covers(s,Cairn.at(s)) and on.visible_area.has_point(Lens.pos(Cairn.at(s))):
+		objects.append([Lens.pos(Cairn.at(s)).y,"landmark",Lens.pos(Cairn.at(s)),Cairn.record(s),Cairn.at(s)])
 	March.collect(on,objects)
 	var m: Dictionary = s.mission
 	if m.is_empty() or m.stage in ["packing","delivery"] or m.has("rally"):
@@ -105,9 +111,50 @@ static func lid(m: Dictionary, cell: int, alpha: float) -> int:
 		return 0
 	return roundi(smoothstep(15,27,m.elapsed+alpha)*9)
 
+# The buried find. Three strokes with the spade, of which the second opens
+# the stones, then the piece comes up on the blade and into the hands. The
+# spade stays in the earth.
+const STROKE:=14.
+const LIFT:=[6,6,7,7,7,8,9,10]
+const BLADE:={8:Vector2(15,-10),9:Vector2(17,-15),10:Vector2(19,-20)}
+const EARTH:=Color("a9794c")
+
+static func digger() -> int:
+	return Pen.dressed("builder",6)
+
+static func opened(m: Dictionary, cell: int, alpha: float) -> bool:
+	if m.get("cell")!=cell:return false
+	return m.stage in ["back","delivery"] or m.stage=="meet" and m.elapsed+alpha>=1.5*STROKE
+
+static func lifted(m: Dictionary, alpha: float) -> bool:
+	return m.stage!="meet" or m.elapsed+alpha>=3.*STROKE+LIFT.size()
+
+static func unearth(on, p: Vector2, m: Dictionary) -> void:
+	var s: Dictionary = on.model.s
+	var tick: float = m.elapsed+on.fraction
+	var foot := p+March.DIG
+	var piece := "artifact/%d"%Artifacts.find(s.campaign.port)
+	if lifted(m,on.fraction):
+		Pen.shade(on,foot,1.4)
+		Pen.person(on,s.culture,digger(),1,Pen.Pose.LADEN,0,foot)
+		Pen.cargo(on,s.culture,piece,foot,Vector2.LEFT,0,digger())
+		sparkle(on,foot+Vector2(-12,-10),tick*on.model.STEP)
+		return
+	var frame:int=int(fmod(tick/STROKE,1.)*16) if tick<3.*STROKE else LIFT[int(tick-3.*STROKE)]
+	Works.worker(on,foot,s.culture,frame)
+	if tick<3.*STROKE:
+		if frame in range(6,10):Work.cloud(on,foot+Vector2(20,-2),tick*on.model.STEP,EARTH,true)
+	elif BLADE.has(frame):Pen.parcel(on,piece,foot+BLADE[frame])
+
 static func place(on, p: Vector2, e: Dictionary, cell: int) -> void:
 	var s: Dictionary = on.model.s
 	var t: float = on.elapsed
+	if e.id==Cairn.ID:
+		var open:=opened(s.mission,cell,on.fraction)
+		Pen.cairn(on,open,p,1.,on.frost)
+		if open and lifted(s.mission,on.fraction):Pen.tool(on,"spade",p+Vector2(-13,-7),17.)
+		if not open:sparkle(on,p,t)
+		return
 	var present: bool = s.mission.get("cell") == cell and s.mission.get("stage") == "meet"
 	if e.id < Atlas.CULTURE:
 		var step := lid(s.mission,cell,on.fraction)
@@ -154,6 +201,13 @@ static func _party(on, p: Vector2, m: Dictionary, v: Vector2, index: int) -> voi
 	else:
 		var dir:=Pen.Face.of(v)
 		var home: bool = m.stage == "back"
+		if not m.has("former_scout") and Atlas.place(s,m.cell).id==Cairn.ID:
+			f=Way.beat(m.route,Party.distance(m,on.fraction),home,Way.cycle(6))
+			Pen.shade(on,p,1.4)
+			Pen.person(on,s.culture,digger(),dir,Pen.Pose.LADEN,f,p)
+			if home:Pen.cargo(on,s.culture,"artifact/%d"%Artifacts.find(s.campaign.port),p,v,f,digger())
+			else:Outfit.carry(on,s.culture,digger(),dir,f,"spade",p)
+			return
 		var laden: bool = home or m.choice == "offer"
 		var role:= (0 if m.has("porter") else 3) if m.choice=="search" else 2
 		f=Way.beat(m.route,Party.distance(m,on.fraction),home,Way.cycle(role))
@@ -163,7 +217,7 @@ static func _party(on, p: Vector2, m: Dictionary, v: Vector2, index: int) -> voi
 			Pen.cargo(on,on.model.s.culture,"chest" if home else "treaty",p,v,f,role)
 
 	if index==0 and m.stage=="back" and not m.has("goal") and Party.success(m):
-		var id: int = s.landmarks[m.cell].id
+		var id: int = Atlas.place(s,m.cell).id
 		var point := p+Vector2(0,-62+sin(on.elapsed*4)*1.5)
 		on.draw_circle(point,16,Color("2825448e"))
 		on.draw_arc(point,15,0,TAU,32,SUN,1.0,true)
@@ -180,11 +234,14 @@ static func meeting(on, p: Vector2, m: Dictionary) -> void:
 
 static func _meeting(on, p: Vector2, m: Dictionary) -> void:
 	var s: Dictionary = on.model.s
-	var e: Dictionary = s.landmarks[m.cell]
+	var e: Dictionary = Atlas.place(s,m.cell)
 	var t: float = (m.elapsed+on.fraction)*on.model.STEP
 	var f := int(t*8)%8
 	if m.choice=="caravan":
 		Caravan.meet(on,p,m,e,t)
+		return
+	if e.id==Cairn.ID:
+		unearth(on,p,m)
 		return
 	if m.choice=="search":
 		var dig := p+Vector2(-20,11)

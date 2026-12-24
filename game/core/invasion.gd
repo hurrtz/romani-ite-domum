@@ -36,6 +36,7 @@ const ENTER:=9
 const BEHIND:=3.
 # From how far garrisons help each other (nofAttacker.cpp:533).
 const AID:=14
+const Artifacts:=preload("artifacts.gd")
 
 static func name_of(s:Dictionary) -> String:
 	return Frontier.Peoples.NAMES[s.culture]+" "+str(s.get("seat",0)) if s.has("seat") else "Your town"
@@ -70,7 +71,7 @@ static func paths(town,gate:int,flags:Dictionary) -> Dictionary:
 		if depth[n]>=Party.MAX_WALK-1:continue
 		for d in G.STEPS:
 			var p:int=n+d
-			if next.has(p) or not s.land.has(p) or s.land[p] in ["rock","field","gate"]:continue
+			if next.has(p) or not s.land.has(p) or s.land[p] in ["rock","field","gate","cairn"]:continue
 			if s.sites.has(p) or town.footprints.has(p) or s.foreign.get(p,false) or s.get("burns",{}).has(p):continue
 			if Party.Atlas.blocks(s,p) or not Ground.crossing(s,n,p) or not Ground.passable(s,p):continue
 			next[p]=n
@@ -238,7 +239,7 @@ static func march(world,town,m:Dictionary,players:Array) -> void:
 		return
 	if m.stage=="out":
 		var length:=Party.duration(m)
-		if not m.has("called") and length-m.elapsed<=AID*Party.TILE_TICKS:
+		if not m.has("called") and length-m.elapsed<=aid(enemy.s)*Party.TILE_TICKS:
 			m.called=true
 			summon(enemy,m.cell,m.crew.size())
 		if m.elapsed>=length-BEHIND*Party.TILE_TICKS and assailed(players,m.cell,m):return
@@ -272,6 +273,10 @@ static func march(world,town,m:Dictionary,players:Array) -> void:
 		m.stage="enter"
 		m.elapsed=0
 
+# The war horn calls neighbours from further away.
+static func aid(s:Dictionary) -> int:
+	return Artifacts.AID if Artifacts.has(s,Artifacts.CARNYX) else AID
+
 # Garrisons send help to a building under attack (nofAttacker.cpp:519-570):
 # one soldier for each attacker as far as the settings allow, from the
 # nearest first. The last one stays, and founding Halls send nobody. In RttR
@@ -279,9 +284,10 @@ static func march(world,town,m:Dictionary,players:Array) -> void:
 # so they go there. → who comes from where
 static func willing(town,cell:int,attackers:int) -> Dictionary:
 	var s:Dictionary=town.s
+	var reach:=aid(s)
 	var posts:Array=s.sites.keys().filter(func(n):
 		var b:Dictionary=s.sites[n]
-		return n!=cell and b.has("beds") and b.ready and not b.closing and not b.has("captor") and G.hops(n,cell)<=AID and not Watch.fighting(s,n) and not Watch.incoming(s,n) and not Watch.invited(s,n))
+		return n!=cell and b.has("beds") and b.ready and not b.closing and not b.has("captor") and G.hops(n,cell)<=reach and not Watch.fighting(s,n) and not Watch.incoming(s,n) and not Watch.invited(s,n))
 	posts.sort_custom(func(a,b):
 		var one:=G.hops(a,cell)
 		var two:=G.hops(b,cell)

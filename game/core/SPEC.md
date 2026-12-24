@@ -304,6 +304,24 @@ The letter's requests are optional. Every chapter has a permanent record of comp
 
 Start each chapter on its own chart with fixed opening conditions. Later districts may include workshops, staffed streets and supplies at the start. Give no production or journey credit for them. The story is separate from the local charter. A solved chapter stays playable. A victory in battle and an accepted offer both qualify as a welcome.
 
+## Artifacts
+
+**Decision · 2026-12-24** (owner). The player keeps ten [artifacts](artifacts.gd) for good: the keepsake of each chapter, which comes when its gate opens, and one buried find on each of the five islands. Up to three go along to an island, chosen in the treasury on the title screen, and stand there beside the founding Hall. Opponents have none.
+
+| Chapter | Keepsake | Find |
+| --- | --- | --- |
+| First Light | Keeper’s lantern: the land within 30 points of the Hall is known from the start | Groma: plots are levelled twice as fast |
+| Winter Stores | Juniper sprig: the Hall keeps everybody within nine points warm in winter and cool in the heat | Sunstone: scouts see six points far instead of three |
+| A Shared Road | Envoy’s seal: villages join for half the gifts, rounded up | Gold scales: every fourth bar of gold gives two coins |
+| Lantern Fair | Festival glass: feasts and banquets last twice as long | South-pointing spoon: ore inside the border is known without a geologist |
+| The Open Strait | Skylark pennant: the first harbour opens with a finished ship | Carnyx: help for an attacked garrison comes from 21 points away instead of 14 |
+
+They help and decide nothing: none makes soldiers stronger or a trade produce more than it takes in, apart from the coins. The [effects check](artifacts_test.gd) sets every one beside the same island without it.
+
+**Decision · 2026-12-24.** An old [cairn](cairn.gd) marks each find, about as far from the Hall as the gate but on another side. The chapter’s letter says where to look. A report tells when it is seen. Somebody from the Hall digs it up as soon as the point lies inside your border, and it counts once they are home. It takes its own point, which is a meadow again afterwards. An island whose find is in the treasury already has no cairn. The gate alone ends a chapter; the find is optional. The [check](cairn_test.gd) covers all five islands.
+
+**Decision · 2026-12-24.** Donkeys walk a quarter faster on an island whose treasure is the caravan ledger. Its old effect had been lost with the donkey trains.
+
 ## The island fair
 
 **Decision · 2026-12-17.** Keep the fairs optional. Each one uses materials made in nearby trades. A town can prepare its own and its three neighbours' fairs with its starting inventory, local production and exchanges with neighbours. The original chapters and race have the same finish conditions.

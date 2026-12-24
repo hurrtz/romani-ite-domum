@@ -191,6 +191,8 @@ For a longer game, connect more local businesses to the five communities. Make p
 
 Start the first chapter in a guided village. Begin the second with a Hall and a founding home. Open later chapters in established districts to avoid repeating the same early building work. Make it possible to finish peacefully. Save chapter results independently of the current island and keep earlier progress when replaying.
 
+**Decision · 2026-12-24** (owner). The campaign leaves something behind that lasts. Every chapter gives an artifact when its gate opens and hides another one on its island. All ten belong to the player for good and work on every island after that, in the campaign and in Free Play. Three go along at a time, so that the choice counts. See [artifacts](game/core/SPEC.md#artifacts).
+
 **Decision · 2026-12-18.** Occupation is visible at street scale. A staffed site must show the job, the preparations between batches, or the real worker out on assignment. Extend the [activity check](game/view/occupied_test.gd) when adding a role or building. Show a household's quiet hours only when someone is home.
 
 ## Fire and clearance

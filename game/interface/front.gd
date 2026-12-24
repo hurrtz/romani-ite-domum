@@ -36,7 +36,7 @@ func open(game) -> void:
 	cursor=0
 	entries.clear()
 	if current:entries.append(["continue","Continue"])
-	entries.append_array([["open/route","Campaign"],["open/new","New island"],["open/saves/load","Load"],["open/options","Options"],["quit","Quit"]])
+	entries.append_array([["open/route","Campaign"],["open/new","New island"],["open/treasury","Treasury"],["open/saves/load","Load"],["open/options","Options"],["quit","Quit"]])
 	if recovery:game.hud.open("ask/"+recovery)
 
 func press(game,code:int) -> void:

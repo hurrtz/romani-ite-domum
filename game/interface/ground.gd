@@ -5,6 +5,7 @@ extends "page.gd"
 
 const Plans=preload("../core/blueprints.gd")
 const Mettle=preload("../core/mettle.gd")
+const Artifacts=preload("../core/artifacts.gd")
 const PLOT:=Vector2(62,55)
 const GAP:=4.
 const ORDER:=["Village","Craft","Food","Harvest","Guilds","Metal","Arms","Watch","Civic"]
@@ -110,6 +111,7 @@ func plot(on) -> void:
 	if not mountain:
 		for i in ceiling:
 			on.button(area(i*84,6,80,28),Plans.SIZES[i+1],".tab/%d"%(i+1),tab==i+1)
+	elif Artifacts.has(sim.s,Artifacts.SPOON):seam(on)
 	var row:=tools()
 	for i in row.size():on.token(at(box.size.x-40-i*48,0),row[i][0],row[i][1],row[i][2])
 	over=""
@@ -140,6 +142,18 @@ func plot(on) -> void:
 		words=ground
 		tone=on.WARN if Mettle.weak(sim.s,cell,sim.s.culture) else on.GOOD
 	on.write(words,at(2,0).x,at(0,low+37).y,14 if on.length_of(words,15)>box.size.x-4 else 15,tone)
+
+# What a mine here would find, read from the south-pointing spoon.
+func seam(on) -> void:
+	var x:=0.
+	for kind in sim.Geology.MINES:
+		var left:int=sim.Geology.left(sim.s,cell,kind)
+		if not left:continue
+		on.good(Book.RECIPES[kind].out,at(x+12,20))
+		on.write(str(left),at(x+27,0).x,at(0,26).y,16,on.INK,on.heavy)
+		on.register(area(x,4,56,32),"block","%s\n%d loads within reach"%[sim.Geology.LABEL[kind],left])
+		x+=60.
+	if not x:on.write("No ore within reach",at(2,0).x,at(0,26).y,16,on.DIM)
 
 func act(words:Array) -> void:
 	match words[0]:

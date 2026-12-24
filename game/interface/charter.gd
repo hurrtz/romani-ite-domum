@@ -1,15 +1,16 @@
 extends "page.gd"
 
-# The goals of the settlement, the treasures it holds and the great ship
-# at the end of the road.
+# The goals of the settlement, the treasures it holds, the great ship at the
+# end of the road and what the player has brought along.
 const Atlas:=preload("../core/landmarks.gd")
+const Artifacts:=preload("../core/artifacts.gd")
 const WIDTH:=400.
 
 func title() -> String:
 	return "Charter"
 
 func size(_on) -> Vector2:
-	return Vector2(WIDTH,sim.MILESTONES.size()*46+76+58+(48 if sim.s.has("campaign") else 0))
+	return Vector2(WIDTH,sim.MILESTONES.size()*46+76+58+(60 if sim.s.has("artifacts") else 0)+(48 if sim.s.has("campaign") else 0))
 
 func draw(on) -> void:
 	for i in sim.MILESTONES.size():
@@ -37,6 +38,14 @@ func draw(on) -> void:
 		if known:Pen.relic(on,e.id,spot.get_center(),50.,Color.WHITE if ours else Color(1,1,1,.32))
 		else:on.centered("?",spot,24,on.LOW)
 		i+=1
+	if sim.s.has("artifacts"):
+		y+=62
+		on.write("From the treasury",at(2,0).x,at(0,y+31).y,16,on.DIM,on.heavy)
+		for j in sim.s.artifacts.size():
+			var id:int=sim.s.artifacts[j]
+			var spot:=area(228+j*57.,y,54,54)
+			on.field(spot,false,on.register(spot,"open/artifact/%d"%id,Artifacts.NAMES[id]+"\n"+Artifacts.DEEDS[id]))
+			Pen.artifact(on,id,spot.get_center(),50.)
 	if sim.s.has("campaign"):on.button(area(130,box.size.y-34,140,32),"The letter","open/letter")
 
 # Once the light burns the shipyard may build the Skylark.

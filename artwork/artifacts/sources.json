@@ -1,0 +1,132 @@
+{
+  "generator": "PixelLab Pro Flash",
+  "date": "2026-12-24",
+  "style": "Rich detailed 16-bit pixel art, warm light from the upper left, dark outline, single object centred, no text",
+  "requests": [
+    {
+      "piece": "keepers-lantern",
+      "image": "68adcf94-ef07-58fc-afc6-44cfe5dcecdc",
+      "width": 96,
+      "height": 96,
+      "seed": 0,
+      "subject": "The lantern of a Roman lighthouse keeper: a cylindrical bronze hand lantern with a domed pierced lid, a carrying ring on top, thin horn panes between slender bronze posts, a warm oil flame burning inside, a little laurel relief around the foot"
+    },
+    {
+      "piece": "juniper-sprig",
+      "image": "cc017488-d635-5bc5-bd44-8694350b3d9b",
+      "width": 96,
+      "height": 96,
+      "seed": 0,
+      "subject": "A sprig of juniper tied as a gift: dense dark green needled twigs with many dusty blue juniper berries, a few snow crystals, bound at the stems with a red woven Norse ribbon and a small round silver clasp"
+    },
+    {
+      "piece": "envoys-seal",
+      "image": "1b40d564-28b6-5b2d-8fc9-38670076ef00",
+      "width": 96,
+      "height": 96,
+      "seed": 0,
+      "subject": "The sealed letter of a West African Sahel envoy: a folded parchment letter tied crosswise with an indigo cord, a big round red wax seal in the middle showing a flying bird, two short ribbons in saffron and teal hanging from the seal, worn golden edges"
+    },
+    {
+      "piece": "festival-glass",
+      "image": "b2f59be9-21c7-5942-9107-aab8de063563",
+      "width": 96,
+      "height": 96,
+      "seed": 0,
+      "subject": "A Chinese festival lamp of coloured glass: a round hanging lantern of red, blue, green and amber glass panes in a gilded bronze frame, glowing from inside, a carrying hook on top with a red silk knot, a red and gold tassel below"
+    },
+    {
+      "piece": "skylark-pennant",
+      "image": "2c75a0b9-84ee-5944-8d0d-ddfd71bb66d4",
+      "width": 96,
+      "height": 96,
+      "seed": 0,
+      "subject": "The pennant of a sailing ship on a short turned wooden staff with a golden ball finial: a long swallow-tailed flag of deep blue and teal cloth waving to the right, a white skylark flying in the middle, gold embroidered hem, small rope at the staff"
+    },
+    {
+      "piece": "groma",
+      "image": "bce14e40-0a72-5785-b382-8fb132e70c0f",
+      "width": 96,
+      "height": 96,
+      "seed": 0,
+      "subject": "A Roman groma, the surveyor's cross: an upright bronze-shod wooden staff with a bracket carrying a horizontal iron-bound wooden cross of four equal arms, from the end of each arm hangs a cord with a small pointed bronze plumb bob, traces of green patina, an old precious instrument"
+    },
+    {
+      "piece": "sunstone",
+      "image": "8821e652-feb9-5e6c-9c41-17696a369058",
+      "width": 96,
+      "height": 96,
+      "seed": 0,
+      "subject": "A Viking sunstone: one large clear calcite crystal (Iceland spar), a slanted rhombic block with pale blue and honey-gold light inside, held in a hammered silver claw mount with Norse knotwork and a short twisted silver chain with a ring"
+    },
+    {
+      "piece": "gold-scales",
+      "image": "da799a82-22ca-53ce-9fb0-2c6a08199879",
+      "width": 96,
+      "height": 96,
+      "seed": 0,
+      "subject": "The gold scales of a West African Sahel gold merchant: a small hand balance with a slender brass beam and a brass pointer, two round shallow brass pans hanging on indigo cords, a little heap of gold dust and nuggets in one pan, a geometric cast brass gold weight in the other"
+    },
+    {
+      "piece": "south-pointing-spoon",
+      "image": "a77ba865-be7c-5232-a92c-1d21f21aec18",
+      "width": 96,
+      "height": 96,
+      "seed": 0,
+      "subject": "The ancient Chinese south-pointing spoon (sinan), the first compass: a dark polished lodestone ladle with a round bowl and a short handle resting on a square bronze plate, a round heaven disc engraved in the middle of the plate, fine rings of engraved marks, green patina at the edges, seen slightly from above"
+    },
+    {
+      "piece": "carnyx",
+      "image": "0bb8e5ce-9367-53ef-a0e2-d5f4f64ee371",
+      "width": 96,
+      "height": 96,
+      "seed": 0,
+      "subject": "A Celtic Iron Age carnyx, a tall bronze war trumpet: a long slender upright tube that curves at the top into the head of a wild boar with an open mouth, a crest of bristles along the neck, a red enamel eye, a curved mouthpiece at the bottom, golden bronze with brown patina, drawn diagonally to fill the square"
+    },
+    {
+      "piece": "cairn",
+      "image": "41ff6123-7fd6-5acf-b50e-3086c0406143",
+      "width": 96,
+      "height": 96,
+      "seed": 0,
+      "subject": "Seen from above at about 35 degrees: a small old cairn, a low rounded heap of weathered grey-brown field stones with moss and grass growing between them, one short upright marker stone in the middle carved with a simple spiral, a few tufts of grass around the foot, no ground plate, no shadow",
+      "cairn": true
+    },
+    {
+      "piece": "cairn-open",
+      "image": "487a597e-5d17-5508-9415-7967d0965673",
+      "width": 96,
+      "height": 96,
+      "seed": 0,
+      "subject": "Edit of cairn: the same cairn after it has been dug open, the carved marker stone leans to the left side, the stones in the front middle are taken out and lie beside it on the grass, a dark square stone-lined hollow is open in the middle with fresh brown earth around it",
+      "cairn": true
+    },
+    {
+      "piece": "cairn-winter",
+      "image": "48b11df9-bb73-58e0-8cff-8f85a27a3355",
+      "width": 96,
+      "height": 96,
+      "seed": 0,
+      "subject": "Edit of cairn: the same cairn in winter, a layer of white snow with pale blue shadows lies on top of the stones and on the marker stone, the grass tufts are dry and frosted",
+      "cairn": true
+    },
+    {
+      "piece": "cairn-open-winter",
+      "image": "4c3fbafc-724a-5195-893e-67a4e665ea27",
+      "width": 96,
+      "height": 96,
+      "seed": 0,
+      "subject": "Edit of cairn-open: the same dug-open cairn in winter, white snow with pale blue shadows on top of the stones, the brown earth and the dark hollow stay free of snow",
+      "cairn": true
+    },
+    {
+      "piece": "pedestal",
+      "image": "7c5dd09c-ab99-52e7-9973-853e86e9053e",
+      "width": 48,
+      "height": 48,
+      "seed": 0,
+      "subject": "Seen from above at about 35 degrees: a small plain pedestal of pale weathered limestone, a square base step, a short square block and a slightly wider flat square top plate, empty on top, a few chips and a little moss at the foot, no ground plate, no shadow",
+      "stone": true
+    }
+  ]
+}

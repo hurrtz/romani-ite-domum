@@ -25,6 +25,9 @@ const RELICS = preload("../art/relics.png")
 # The sizes each relic is drawn in, one block of nine below the other.
 const RELIC := [100.0,50.0,32.0]
 const SEAL := 8
+# The keepsakes and finds of the campaign, five to a row in the same sizes.
+const ARTIFACTS = preload("../art/artifacts.png")
+const CAIRN = preload("../art/cairn.png")
 const GOODS = preload("../art/goods.png")
 const PEOPLE = [preload("../art/aurelia_atlas.gd"),preload("../art/saffron_atlas.gd"),
 	preload("../art/fjord_atlas.gd"),preload("../art/jade_atlas.gd"),preload("../art/celt_atlas.gd")]
@@ -286,6 +289,9 @@ static func parcel(on:CanvasItem,kind:String,point:Vector2,top:=-INF,step_y:=0.)
 	picture(on,kind,point,Frames.local_width(PARCEL_WIDTH),top,step_y)
 
 static func picture(on:CanvasItem,kind:String,point:Vector2,width:float,top:float,step_y:float) -> void:
+	if kind.begins_with("artifact/"):
+		artifact(on,int(kind.get_slice("/",1)),point,Frames.local_width(16.))
+		return
 	if kind.begins_with("kit/"):
 		tool(on,kind.trim_prefix("kit/"),point,width,false,step_y)
 		return
@@ -333,6 +339,20 @@ static func relic(on: CanvasItem, id: int, point: Vector2, width := 100.0, tint 
 	var source := Rect2(Vector2(id%3,floori(id/3.0))*size+Vector2(0,top),Vector2.ONE*size)
 	var span := Vector2.ONE*width
 	on.draw_texture_rect_region(RELICS,Rect2((point-span*.5).round(),span),source,tint)
+
+# A piece from the treasury (core/artifacts.gd).
+static func artifact(on:CanvasItem,id:int,point:Vector2,width:=100.,tint:=Color.WHITE) -> void:
+	var i:=0 if width>60 else (1 if width>36 or width<30 else 2)
+	var size:float=RELIC[i]
+	var top:float=2.*[0.,RELIC[0],RELIC[0]+RELIC[1]][i]
+	var source:=Rect2(Vector2(id%5,floori(id/5.))*size+Vector2(0,top),Vector2.ONE*size)
+	on.draw_texture_rect_region(ARTIFACTS,Rect2((point-Vector2.ONE*width*.5).round(),Vector2.ONE*width),source,tint)
+
+# The heap of stones over a buried find, before and after the digging.
+static func cairn(on:CanvasItem,open:bool,point:Vector2,factor:=1.,frost:=0.) -> void:
+	var target:=Rect2((point-Vector2(24,33)*factor).round(),Vector2(48,48)*factor)
+	if frost<1.:on.draw_texture_rect_region(CAIRN,target,Rect2(96*int(open),0,96,96))
+	if frost>0.:on.draw_texture_rect_region(CAIRN,target,Rect2(96*int(open),96,96,96),Color(Color.WHITE,frost))
 
 static func mover(on: CanvasItem, tex: Texture2D, row: int, frame: int, point: Vector2, scale := 1.0) -> void:
 	var animal := tex==MULES

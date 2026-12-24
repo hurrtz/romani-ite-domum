@@ -17,7 +17,7 @@ static func hint(game,cell:int) -> Dictionary:
 	if not sim.sees(cell):return {}
 	if game.road_draft:return {"blocked":not game.plans.road_possible(sim,cell)}
 	if s.get("burns",{}).has(cell) or s.sites.has(cell):return {}
-	if game.Gateway.Gate.covers(s,cell) or sim.Landmarks.blocks(s,cell):return {}
+	if game.Gateway.Gate.covers(s,cell) or sim.Landmarks.Cairn.covers(s,cell) or sim.Landmarks.blocks(s,cell):return {}
 	var action:={"blocked":false}
 	if sim.sections.flags.has(cell) or not sim.territory.has(cell):return action
 	if not s.roads.has(cell) and sim.open_land.has(cell) and not sim.Sea.channel(s,cell):

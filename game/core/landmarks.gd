@@ -4,6 +4,7 @@ const Lots=preload("building_sites.gd")
 const G = preload("grid.gd")
 const People = preload("communities.gd")
 const Watch = preload("garrison.gd")
+const Cairn = preload("cairn.gd")
 const DIRECTIONS := ["East","South-east","South","South-west","West","North-west","North","North-east"]
 const NAMES := ["The reed chest","Old ferry stones","The bell garden","Vela","Banta","Skeld","Linhai","Dunbarra"]
 const RELICS := ["Amber clasp","Caravan ledger","Harbour bell","Bronze sun","Indigo sash","Whale brooch","Jade leaf","Bronze torc"]
@@ -29,7 +30,7 @@ static func direction(cell: int) -> String:
 static func description(id: int) -> String:
 	match id:
 		MOVEMENT: return "Carriers move 10% faster."
-		FREIGHT: return "Send two more consignments at once."
+		FREIGHT: return "Donkeys walk 25% faster."
 		TRADE: return "One extra good from each ship, market or trading house order."
 	return "Gain the specialties of the %s community." % People.NAMES[id-CULTURE]
 
@@ -43,6 +44,15 @@ static func title(kind: String) -> String:
 
 static func ally(kind) -> bool:
 	return kind is String and kind.begins_with("ally/") and kind.trim_prefix("ally/") in ["3","4","5","6","7"]
+
+# A chest, a village or the buried find of a campaign island.
+static func place(s:Dictionary,cell:int) -> Dictionary:
+	if s.landmarks.has(cell):return s.landmarks[cell]
+	return Cairn.record(s) if cell>=0 and Cairn.at(s)==cell else {}
+
+# Something a carrier from the Hall can fetch.
+static func treasure(e:Dictionary) -> bool:
+	return e.id<CULTURE or e.id==Cairn.ID
 
 static func blocks(s: Dictionary, cell: int) -> bool:
 	var place: Dictionary = s.landmarks.get(cell,{})

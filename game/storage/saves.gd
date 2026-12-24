@@ -11,6 +11,7 @@ const Village = preload("../core/village.gd")
 const Expedition = preload("../core/expedition.gd")
 const Lanterns = preload("../core/lanterns.gd")
 const Landmarks = preload("../core/landmarks.gd")
+const Artifacts = preload("../core/artifacts.gd")
 const Allies = preload("../core/allies.gd")
 const Rowboats=preload("../core/rowboats.gd")
 const Doorstep=preload("../core/doorstep.gd")
@@ -59,7 +60,7 @@ func island(s: Dictionary) -> bool:
 		return false
 	if not s.get("feast_until") is int or not s.get("contracts") is int or s.contracts < 0:
 		return false
-	if not s.get("banquet_served",false) is bool or s.feast_until<0 or s.feast_until>s.tick+600:
+	if not s.get("banquet_served",false) is bool or s.feast_until<0 or s.feast_until>s.tick+600*(Artifacts.LASTING if Artifacts.has(s,Artifacts.GLASS) else 1):
 		return false
 	if not Transport.valid(s) or not Village.Crew.valid(s) or not Woodland.valid(s) or not Garrison.valid(s) or not Garrison.Command.valid(s):
 		return false
@@ -67,6 +68,7 @@ func island(s: Dictionary) -> bool:
 		return false
 	if not Landmarks.valid(s) or not Allies.valid(s) or not Expedition.valid(s) or not Village.Forester.valid(s):
 		return false
+	if not Artifacts.valid(s):return false
 	if not Rowboats.valid(s) or not Village.Fire.valid(s) or not Village.Climate.valid(s) or not Downfall.valid(s) or not Catapult.valid(s) or not Counterattack.valid(s):return false
 	if not Village.Granite.valid(s) or not Village.Surplus.valid(s) or not Lanterns.valid(s):
 		return false

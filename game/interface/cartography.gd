@@ -182,7 +182,7 @@ static func engrave(image: Image, land: Dictionary, stumps := {}, region := 0, e
 	order.sort_custom(func(a,b): return G.pos(a).y<G.pos(b).y)
 	for cell in order:
 		# The gate is marked once it is found, never drawn into the paper.
-		if land[cell] in ["","gate"] or stumps.has(cell):
+		if land[cell] in ["","gate","cairn"] or stumps.has(cell):
 			continue
 		var root := Vector2i(pos(box,cell,extent,focus).round())
 		if root.x<6 or root.y<10 or root.x>=PIXELS.x-6 or root.y>=PIXELS.y-4:

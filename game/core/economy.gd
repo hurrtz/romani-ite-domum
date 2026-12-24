@@ -553,7 +553,7 @@ func collect_output(capacity:int) -> void:
 
 func walk() -> void:
 	# Settlers II has one pace; only the relic still rewards a town.
-	Relay.walk(self,1.1 if relics.has(Landmarks.MOVEMENT) else 1.0)
+	Relay.walk(self,1.1 if relics.has(Landmarks.MOVEMENT) else 1.0,1.25 if relics.has(Landmarks.FREIGHT) else 1.0)
 
 func work_seconds(site: Dictionary) -> float:
 	if not site.ready:
@@ -736,6 +736,10 @@ func set_out(cell:int,good:String) -> int:
 	Relay.FlagStore.put_down(s,q)
 	return key
 
+# How long a dish helps the workshops, in seconds.
+func feast(dish:Dictionary) -> int:
+	return dish.seconds*(Artifacts.LASTING if Artifacts.has(s,Artifacts.GLASS) else 1)
+
 func deposit(b: Dictionary, goods: Dictionary) -> void:
 	for good in goods:
 		b.stock[good] = b.stock.get(good,0)+goods[good]
@@ -757,6 +761,7 @@ func rate(kind: String) -> float:
 # weather. The pictures use the same figure between two ticks.
 func pace(cell: int) -> float:
 	var b: Dictionary = s.sites[cell]
+	if not b.ready and Blueprint.grading(b) and Artifacts.has(s,Artifacts.GROMA):return Artifacts.HASTE*Climate.comfort(self,cell)
 	return (rate(b.kind) if b.ready and (Book.RECIPES.has(b.kind) or b.kind=="forester") else 1.0)*Climate.comfort(self,cell,b.kind if b.ready else "")
 
 func work(cell: int) -> void:
@@ -775,6 +780,7 @@ func work(cell: int) -> void:
 	if not b.ready:
 		if Blueprint.grading(b):
 			var before:float=b.progress
+			ease=pace(cell)
 			b.progress = minf(Blueprint.grade(b.kind),snappedf(b.progress+STEP*ease,STEP*minf(ease,1.)))
 			# A levelled point changes plot sizes and walking times around it.
 			if Relief.level(s,cell,b.facing,before,b.progress):
@@ -884,7 +890,7 @@ func work(cell: int) -> void:
 			s.banquet_served = b.get("banquet",false)
 			if s.banquet_served:
 				s.banquets = s.get("banquets",0)+1
-			s.feast_until = s.tick + service.seconds*HZ
+			s.feast_until = s.tick + feast(service)*HZ
 			b.output += 1
 		return
 	if b.kind=="stall":
@@ -952,7 +958,7 @@ func work(cell: int) -> void:
 			b.erase("making")
 			Annals.count(s,"tools")
 		else:
-			deposit(b,Batches.goods(b.kind,made))
+			deposit(b,Artifacts.struck(s,Batches.goods(b.kind,made)))
 		if b.has("light_hull"):b.light_hull=true
 		if b.kind == "lodge":
 			Woodland.finish(self,b)

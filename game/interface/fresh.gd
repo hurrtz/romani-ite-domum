@@ -7,6 +7,7 @@ const Options:=Sim.Options
 const Peoples:=Sim.Communities
 const Mettle:=preload("../core/mettle.gd")
 const Advanced:=preload("advanced.gd")
+const Treasury:=preload("treasury.gd")
 const Frontier=Sim.Frontier
 const OPENINGS:={
 	"battle":"Settle one island with up to four opponents. Defend your Hall and take theirs.",
@@ -119,6 +120,7 @@ func draw(on) -> void:
 	var changed:=Options.changed(game.next_options)
 	on.button(area(160,518,190,36),"Advanced settings",".advanced",false,"First season, map, mines, soldiers and more"+(". %d changed"%changed if changed else ""))
 	if changed:on.centered("%d changed"%changed,area(356,518,90,36),15,on.DIM,on.heavy)
+	if not game.save_issue:Treasury.shelf(on,game,area(500,518,232,36))
 	onward(on)
 
 # In a Land battle the opponents are chosen before the island is settled.
