@@ -2,11 +2,11 @@
 
 Draw each asset from original shapes on an integer pixel lattice. Use a dark warm contour, sunlit upper left facets, cooler shadows, lively silhouettes and small activity cues. Turquoise roofs and vermilion tiles anchor the village. Keep working figures visible against ochre roads. Assets are transparent and independent of terrain.
 
-## Mac icon studies
+## Mac icon
 
-**Open question · 2026-12-23.** Which emblem should replace the striped lighthouse? [Compare all three](icon-studies/index.html) with the current icon at 32, 48, 64 and 96 points on both backgrounds. The [Beacon](icon-studies/01-the-beacon.png) follows the stepped [Aurelian lighthouse](shoreline/light-aur.png) with its open brazier. The [Aureus](icon-studies/02-the-aureus.png) uses a helmeted profile in relief. [Homeward](icon-studies/03-homeward.png) takes its sail from the [opening harbour](../game/art/harbour.png).
+**Decision · 2026-12-24** (owner). The [Aureus](icon-studies/02-the-aureus.png), a helmeted profile in relief on a gold coin, is the icon of the app. It replaces the striped lighthouse. macOS 26 puts a grey plate behind an icon that is no tile and shrinks it to half its size, so [the generator](icon.mjs) lays the coin on a tile of sea water with the margins of Apple's template. The coin keeps a readable face from 48 points up. At 32 pixels and less, in the lists of the Finder, the system draws its plate around any icon.
 
-Keep the three transparent 1024 px studies and their [generation prompts](icon-studies/prompts.json) outside the game export until the owner chooses. [The existing generator](icon.mjs) still supplies the shipped icon.
+[Compare the three studies](icon-studies/index.html) and their [generation prompts](icon-studies/prompts.json). They stay outside the game export.
 
 ## Pipeline
 
@@ -82,7 +82,7 @@ Run the Node drawing scripts from the repository root. [Check art](../scripts/ch
 | `node artwork/keepsakes.mjs` | `keepsakes.png` | Five centred 96 × 96 chapter gifts in [route order](../game/core/lanterns.gd). Each represents an exchange on that island, from the first lantern to the pennant of the Skylark. |
 | `node artwork/relics.mjs` | `relics.png` | The eight treasures in [landmark order](../game/core/landmarks.gd), then the seal of the four shores, three to a row. **Decision · 2026-12-22.** Each is a [PixelLab picture](relics/sources.json) of 96 × 96. The sheet holds it in cells of 100 for the showcase, 50 for a list and 32 for a badge, each averaged from the picture. |
 | `node artwork/gate.mjs` | `gate.png`, `gate_film.png`, `gate_spill.png` | The campaign's stone arch from a [PixelLab picture](gate/manifest.json) of 240 × 300, foot (113,242), in summer and snow. **Decision · 2026-12-22** (owner). It stands on the diagonal, left foot behind, narrows upward and carries a figure, after the gate of the original Settlers II. The film is drawn by the generator: 24 looping frames of 80 × 153, asleep and awake. The spill is its light on the stones. The game mirrors all three when the view turns by a quarter. |
-| `node artwork/icon.mjs` | `icon.png` | Mac lighthouse and breaking wave emblem, 128 × 128. |
+| `node artwork/icon.mjs` | `icon.png` | The [Mac icon](#mac-icon), 1024 × 1024, from the study of the coin. The export scales it down with the Lanczos filter. |
 
 **Decision · 2026-12-16.** Use seeded drawing code to keep proportions, colors and texture reproducible. Different craft silhouettes and props share one projection. Animate mechanical parts separately so their movement can follow workshop state. Add a one-pixel light rim along the upper and left edges of working people where their outfits blend into timber or earth. Ignore translucent neighbours so one highlight can never spread into the next.
 
