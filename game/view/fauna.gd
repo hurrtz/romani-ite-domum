@@ -68,7 +68,7 @@ static func row(kind: int, anim: Dictionary) -> int:
 static func collect(on: Node2D, objects: Array) -> void:
 	var s: Dictionary = on.model.s
 	for a in s.wildlife:
-		if a.has("return_at") or a.has("hunter") or not on.model.sees(a.cell):
+		if a.has("return_at") or a.has("hunter") or a.has("gone") or not on.model.sees(a.cell):
 			continue
 		if not on.visible_area.grow(88).has_point(Lens.pos(a.cell)):
 			continue

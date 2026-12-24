@@ -44,7 +44,7 @@ static func task(job:Dictionary,elapsed:float) -> String:
 	return LABELS[phase(job,elapsed)]
 
 static func huntable(a:Dictionary) -> bool:
-	return not a.has("hunter") and not a.has("dead")
+	return not a.has("hunter") and not a.has("dead") and not a.has("gone")
 
 # nofHunter.cpp:236-286: walk towards the animal until it is nearer than
 # seven edges, then take the first point four edges from it, in six
@@ -169,7 +169,9 @@ static func valid(s: Dictionary) -> bool:
 			return false
 		if a.has("dead")!=(phase(job,b.progress)>=Phase.PURSUIT):return false
 		claimed[job.animal] = true
+	# On a shared island the huts of the others have their game as well.
 	for i in s.wildlife.size():
-		if s.wildlife[i].has("hunter")!=claimed.has(i):
+		var a:Dictionary=s.wildlife[i]
+		if a.has("hunter")!=claimed.has(i) and not (s.has("camps") and a.has("hunter") and not s.sites.has(a.hunter)):
 			return false
 	return true

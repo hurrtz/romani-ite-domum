@@ -138,6 +138,7 @@ func advance() -> void:
 		for town in players.duplicate():
 			if town in players:Invasion.tick(self,town,players)
 		Invasion.alarm(players)
+		Wildlife.sweep(s)
 		update_borders()
 	if s.has("campaign"):
 		Lanterns.Gate.watch(self)

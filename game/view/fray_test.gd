@@ -68,7 +68,7 @@ func village() -> void:
 func gate() -> void:
 	places.clear()
 	var town=game.Sim.new()
-	town.begin_free(300,"battle",0,game.Sim.Options.STANDARD,[{"level":2,"culture":2},{"level":2,"culture":3}])
+	town.begin_free(77,"battle",0,game.Sim.Options.STANDARD,[{"level":2,"culture":2},{"level":2,"culture":3}])
 	game.replace_game(town,Vector2.ZERO,3.2,0)
 	game.set_speed(0)
 	game.hidden_ui=true
@@ -100,4 +100,10 @@ func gate() -> void:
 			await frame("strays")
 			break
 	assert(met.has("enter") and met.has("strays") and crowd>3 and most>1)
-	assert(pictures("graves")>3)
+	# Most of them fell where the longest fight was, not at the Hall that burns.
+	var fallen:={}
+	for body in town.s.graves:fallen[body.cell]=fallen.get(body.cell,0)+1
+	var field:int=fallen.keys().reduce(func(a,b):return a if fallen[a]>=fallen[b] else b)
+	game.center=G.pos(field)
+	await frame("field")
+	assert(pictures("graves")>=fallen[field] and fallen[field]>3,"%d drawn of %d"%[pictures("graves"),fallen[field]])

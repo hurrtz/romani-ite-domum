@@ -91,20 +91,25 @@ static func clear(s:Dictionary) -> void:
 	if not s.graves:s.erase("graves")
 
 # Room for two before a gate: open ground around its flag, nearest first,
-# where nobody lies yet.
+# where nobody lies yet. After a long siege there is none left; then as far
+# from the dead as possible, and never where others are fighting.
 static func spot(town,flag:int,taken:=[]) -> Vector2:
-	var s:Dictionary=town.s
 	var middle:=G.ground(G.offset(flag))
-	var full:=taken.duplicate()
-	for body in s.get("graves",[]):
-		if G.hops(body.cell,flag)<=3:full.append(G.ground(G.offset(body.cell))+body.at-middle)
-	var second:=Vector2.INF
-	for k in 72:
+	var bodies:=[]
+	for body in town.s.get("graves",[]):
+		if G.hops(body.cell,flag)<=4:bodies.append(G.ground(G.offset(body.cell))+body.at-middle)
+	var best:=Vector2(.4,0)
+	var most:=-1.
+	for k in 180:
 		var v:=Vector2.from_angle(k*2.39996+posmod(flag,7))*(.4+.15*sqrt(k))
-		if not open(town,G.pick(G.project(G.lattice(middle+v)))):continue
-		if not second.is_finite():second=v
-		if full.all(func(at):return at.distance_squared_to(v)>.2):return v
-	return second if second.is_finite() else Vector2(.4,0)
+		if taken.any(func(at):return at.distance_squared_to(v)<=.2):continue
+		var room:=INF
+		for at in bodies:room=minf(room,at.distance_squared_to(v))
+		if room<=most or not open(town,G.pick(G.project(G.lattice(middle+v)))):continue
+		if room>.2:return v
+		most=room
+		best=v
+	return best
 
 # Where those stand who wait for their turn: around the flag, behind the
 # ones who fight, on the side they came from.

@@ -226,6 +226,7 @@ static func finish(town) -> void:
 	town.reindex()
 	# Now, not on the next tick: the player may pause and save right here.
 	town.Relay.Rerouting.refresh(town)
-	for pair in walking:Withdrawal.send_home(town,pair[0],pair[1])
+	var known:={}
+	for pair in walking:Withdrawal.send_home(town,pair[0],pair[1],known)
 	for p in s.people.values()+s.mules:
 		if p.phase=="back" and crosses(cut,p.path):Withdrawal.remember(p,town.sections.owner)

@@ -41,6 +41,7 @@ static func choose(s:Dictionary,cell:int) -> Array:
 
 # Anything to fish within reach of this hut.
 static func any(s:Dictionary,cell:int) -> bool:
+	if not shore(s,cell,Trails.REACH.pier):return false
 	return not Trails.targets(s,cell,"pier",quality(s,{})).is_empty()
 
 # The same for the many questions of the interface. The answer changes with

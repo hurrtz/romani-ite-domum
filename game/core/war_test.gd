@@ -10,6 +10,7 @@ const Watch=Town.Garrison
 func _init() -> void:
 	odds()
 	places()
+	crowded()
 	conquest()
 	holding()
 	hall()
@@ -114,6 +115,22 @@ func settled(town) -> void:
 		for n in t.s.sites:
 			if t.s.has("lost"):continue
 			assert(t.territory.has(n) or t.s.sites[n].closing,"%s outside its land"%t.s.sites[n].kind)
+
+# A long siege: three pairs at a time and sixty dead before one gate. No
+# pair ever fights inside another one, and nobody falls onto a body while
+# there is open ground left.
+func crowded() -> void:
+	for start in [144,77,300]:
+		var town:=Town.new()
+		town.begin_free(start,"battle",0,Town.Options.STANDARD,[{"level":0,"culture":2}])
+		var flag:int=town.front(G.HOME)
+		var pairs:=[]
+		for n in 60:
+			var at:=Clash.spot(town,flag,pairs)
+			assert(at.length()<=3. and pairs.all(func(other):return other.distance_to(at)>.4),"Two fights in one place after %d on %d"%[n,start])
+			if n<40:assert(town.s.get("graves",[]).all(func(body):return body.at.distance_to(at)>.25),"On a body after %d on %d"%[n,start])
+			pairs.append(at)
+			if pairs.size()==3:Clash.lay(town.s,flag,pairs.pop_front(),town.s.tick,1,0,n)
 
 func conquest() -> void:
 	var both:=setup(6,1)

@@ -17,6 +17,7 @@ const Downfall=preload("downfall.gd")
 # How long a rival arms before the first attack, and between two of them.
 # RttR rests 2500, 750 and 100 game frames (ai/aijh/AIPlayerJH.cpp:176-191).
 const DELAY:=[2400,1600,950]
+const WAVE:=3
 const REST:=[417,125,17]
 # From the last spot of the fight to the door.
 const ENTER:=9
@@ -126,7 +127,9 @@ static func send(town,enemy,cell:int,count:int,weak:=false) -> String:
 	return ""
 
 # RttR AIPlayerJH::TryToAttack: a Hall without guards first, otherwise any
-# building in sight. Only the hardest rival counts the enemy beforehand.
+# building in sight. The harder the rival, the better the odds it asks for.
+# A Hall is worn down in waves: RttR does not count its defenders at all, but
+# a third of their number has to be there, or soldiers would leave singly.
 static func raid(town,players:Array) -> void:
 	var s:Dictionary=town.s
 	if s.tick<maxi(DELAY[s.level],s.get("regroup",0)) or s.tick%16!=s.seat*3:return
@@ -142,7 +145,8 @@ static func raid(town,players:Array) -> void:
 	for offer in targets.slice(0,6):
 		var troops:=pool(town,offer[2],offer[1])
 		if not troops.ids:continue
-		if chance(town,troops.ids,offer[2],offer[1])<[.1,.3,.6][s.level]:continue
+		var wave:bool=offer[1]==G.home(offer[2].s) and troops.ids.size()*WAVE>=defence(offer[2],offer[1]).size()
+		if not wave and chance(town,troops.ids,offer[2],offer[1])<[.1,.3,.6][s.level]:continue
 		send(town,offer[2],offer[1],troops.ids.size())
 		return
 

@@ -1,0 +1,77 @@
+extends RefCounted
+
+# What a computer player still wants to build. As in RttR
+# (ai/aijh/BuildingPlanner.cpp:121-371) the numbers follow from what it has
+# by now: garrisons call for wood, farms for mills, mines for smelters.
+# A recruit needs more here than in Settlers II: mail, a helmet and boots.
+const Geology:=preload("geology.gd")
+const G:=preload("grid.gd")
+const Trades:=preload("trades.gd")
+const ToolOrders:=preload("tool_orders.gd")
+# Of two lacking kinds the one that is missing altogether comes first, then
+# the earlier one in this list. Some are of no use alone.
+const ORDER:=["lodge","saw","forester","quarry","farm","well","hunter","pier","mill","oven","tanner","coalpit","mine","foundry","kiln","smith",
+	"armourer","swordsmith","shieldmaker","cordwainer","brew","barracks","lookout","ranch","butcher","goldpit","mint"]
+const FIRST:={"farm":3,"well":2,"saw":2}
+
+const WOOD:=["lodge","forester","saw"]
+const STOCK:=16
+const EQUIPMENT:=["sword","buckler","mail","helm","boots","ale"]
+const KITS:=7
+
+static func tally(s:Dictionary) -> Dictionary:
+	var have:={}
+	for kind in ORDER:have[kind]=0
+	for b in s.sites.values():
+		if not b.closing:have[b.kind]=have.get(b.kind,0)+1
+	return have
+
+# Logs that pile up call for another sawmill, not for more axes, and full
+# racks of equipment (kits) for another drill hall.
+static func wanted(have:Dictionary,posts:int,logs:int,kits:int) -> Dictionary:
+	var forester:=int(1.45*log(maxi(1,posts))+1.)
+	var other:int=have.brew+have.ranch
+	var meals:int=have.oven+have.butcher+have.hunter+have.pier
+	var mill:=clampi(have.farm-other,1,have.oven+1)
+	var iron:int=2 if meals>4 and have.coalpit>1 else 1
+	var smelts:=int(have.foundry>0)
+	var hides:=int(have.tanner>0)
+	var ranch:int=maxi(hides,have.farm/4)
+	return {"forester":forester,"lodge":2*mini(forester,have.saw)+1 if logs<24 else 0,"saw":clampi(maxi((have.lodge+1)/2,logs/12),1,4),"quarry":clampi(posts/2,1,3),
+		"hunter":2,"pier":clampi(posts-1,1,3),"farm":mini(have.mill+other+2,8),"mill":mill,"oven":have.mill,
+		"well":have.oven+have.brew+have.ranch+hides,"tanner":1,"ranch":ranch,"butcher":have.ranch,
+		"mine":iron,"coalpit":maxi(1,have.mine*2-1+have.goldpit),"kiln":smelts+have.mint,"foundry":have.mine,"smith":smelts,
+		"armourer":smelts,"swordsmith":smelts,"shieldmaker":hides,"cordwainer":hides,
+		"brew":int(have.swordsmith>0),"barracks":clampi(kits/KITS,int(have.swordsmith>0),3),"goldpit":smelts,"mint":have.goldpit,"lookout":1}
+
+# → the kinds still lacking, the most urgent first. A second workshop waits
+# until somebody has the tools for it.
+# Without planks nothing else goes on, so wood comes first when it is short.
+static func lacking(town,posts:int) -> Array:
+	var poor:bool=town.reserve("board")<STOCK
+	var have:=tally(town.s)
+	var kits:int=EQUIPMENT.map(func(good):return town.reserve(good)).min()
+	var want:=wanted(have,posts,town.reserve("log"),kits)
+	var tools:=ToolOrders.supply(town.s)
+	var list:=ORDER.filter(func(kind):
+		if have[kind]>=want[kind]:return false
+		return have[kind]==0 or Trades.workshop(kind).all(func(role):return tools.get(Trades.KIT.get(role,""),1)>0))
+	var rank:={}
+	for kind in list:rank[kind]=100.*maxi(0,have[kind]+1-FIRST.get(kind,1))/want[kind]+ORDER.find(kind)*.1-(1000. if poor and kind in WOOD else 0.)
+	list.sort_custom(func(a,b):return rank[a]<rank[b])
+	return list
+
+# Everybody knows where ore lies, as in RttR. → the nearest point with ore
+# of that kind on land nobody holds yet, or -1.
+static func seam(town,kind:String) -> int:
+	var s:Dictionary=town.s
+	if not s.has("deposits"):return -1
+	var best:=-1
+	var way:=1<<30
+	for n in s.land:
+		if Geology.ore(s,n)!=kind or town.territory.has(n) or town.excluded.has(n):continue
+		var far:=G.hops(s.home,n)
+		if far<way:
+			best=n
+			way=far
+	return best

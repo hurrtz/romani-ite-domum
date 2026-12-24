@@ -7,7 +7,7 @@ const LEVELS:=["Easy","Medium","Hard"]
 const DEFAULT:=[{"culture":-1,"level":1}]
 const COLOURS:=["#ed5838","#3ac9dd","#ad79ef","#ffcb47","#72d05c"]
 const SHARED:=["land","terrain","rise","earth","levelled","deposits","fields","stumps","regrowth",
-	"fish","harbours","rock_left","dens","camps","hinterland"]
+	"fish","harbours","rock_left","dens","wildlife","camps","hinterland"]
 
 static func valid(orders:Variant) -> bool:
 	if not orders is Array or orders.size() not in range(1,5):return false

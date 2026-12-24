@@ -13,27 +13,34 @@ const TRIES := 3
 # Resolve a one-off walk, never an edge in the road or freight graph.
 # Search from the person's current end of the broken link to the nearest
 # point connected to the destination. Use the street from that point on.
-static func route(town,start:int,dest:int,reach:=-1) -> Array:
+# known keeps the ground and the streets for several people sent at once.
+static func route(town,start:int,dest:int,reach:=-1,known:={}) -> Array:
 	if start==dest:return [dest]
 	var s:Dictionary=town.s
 	var streets:Dictionary=town.sections.walking
-	var goals:=G.connected(s.roads,streets,[dest])
-	goals.erase(dest)
+	if not known.has(dest):
+		known[dest]=G.connected(s.roads,streets,[dest])
+		known[dest].erase(dest)
+		known[dest][town.front(dest)]=true
+	var goals:Dictionary=known[dest]
 	var door:int=town.front(dest)
-	goals[door]=true
 	var head:=[start]
 	if s.sites.has(start):
 		start=town.front(start)
 		head.append(start)
 	if not goals.has(start):
-		var ground:={}
-		for n in s.land:
-			if s.land[n]=="" and not G.occupied(s,n) and not town.footprints.has(n) and not town.Landmarks.blocks(s,n):
-				ground[n]=true
+		if not known.has("ground"):
+			var free:={}
+			for n in s.land:
+				if s.land[n]=="" and not G.occupied(s,n) and not town.footprints.has(n) and not town.Landmarks.blocks(s,n):
+					free[n]=true
+			known.ground=free
+		var ground:Dictionary=known.ground
 		var field:=G.path(start,-1,ground,goals,false,{},null,s)
 		if not field:
 			# Some older towns have closed-in entrances. The original
 			# walk can still use the former road outside the claim.
+			ground=ground.duplicate()
 			for n in s.land:
 				if not s.sites.has(n):ground[n]=true
 			field=G.path(start,-1,ground,goals,false,{},null,s)
@@ -107,7 +114,7 @@ static func origin(town,lane:Dictionary,p:Dictionary) -> Array:
 		return [lane.line,town.Posts.middle(lane.line)]
 	return [[p.site],0.]
 
-static func send_home(town,p:Dictionary,snapshot:Array) -> void:
+static func send_home(town,p:Dictionary,snapshot:Array,known:={}) -> void:
 	var s:Dictionary=town.s
 	var track:Array=snapshot[0]
 	var pos:float=snapshot[1]
@@ -126,7 +133,7 @@ static func send_home(town,p:Dictionary,snapshot:Array) -> void:
 	var cost:=INF
 	for hall in halls:
 		for i in endpoints:
-			var line:=route(town,track[i],hall,-1 if afloat or town.Residents.is_mule(p) else REACH)
+			var line:=route(town,track[i],hall,-1 if afloat or town.Residents.is_mule(p) else REACH,known)
 			if not line:continue
 			var distance:=G.duration(line,s.paving,s.rise,s.fortified)
 			if not afloat and lo!=hi and line.size()>1 and line[1]==track[hi if i==lo else lo]:continue

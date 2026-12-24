@@ -11,6 +11,7 @@ const Terrain:=preload("terrain.gd")
 const Atlas:=preload("landmarks.gd")
 const Frontier:=preload("frontier.gd")
 const Woodland:=preload("woodland.gd")
+const Hunter:=preload("hunter.gd")
 # Whoever was outdoors, and the first out of each door, runs off across
 # country as in RttR (figures/noFigure.cpp, StartWandering).
 const CROWD:=48
@@ -53,6 +54,7 @@ static func blaze(town) -> Dictionary:
 	for n in s.sites:
 		var b:Dictionary=s.sites[n]
 		if b.has("harvest"):Woodland.finish(town,b)
+		if b.has("hunt"):Hunter.deliver(town,b)
 		if b.ready and not b.closing:fires[n]={"start":s.tick,"kind":b.kind}
 	return fires
 

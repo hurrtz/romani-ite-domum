@@ -224,7 +224,8 @@ func fall(cell:int) -> void:
 	forfeit(held)
 	clear_ruins()
 
-func raze(cell:int) -> void:
+# The town is counted again afterwards, once for all that go together.
+func demolish(cell:int) -> void:
 	var b:Dictionary=s.sites[cell]
 	Rowboats.remove(self,cell)
 	if b.kind in Book.GARRISONS:
@@ -249,6 +250,9 @@ func raze(cell:int) -> void:
 		Warehouses.vacate(self,cell)
 		Roadworks.unhook(self)
 	turn_away(cell)
+
+func raze(cell:int) -> void:
+	demolish(cell)
 	reindex()
 	Relay.Rerouting.refresh(self)
 
@@ -319,7 +323,10 @@ func forfeited(held:Dictionary,left:Dictionary) -> Dictionary:
 
 func forfeit(held:Dictionary) -> int:
 	var lost:=forfeited(held,territory)
-	for cell in lost.sites:raze(cell)
+	for cell in lost.sites:demolish(cell)
+	if lost.sites:
+		reindex()
+		Relay.Rerouting.refresh(self)
 	if lost.roads:
 		var cuts:Dictionary=s.get("cuts",{}).duplicate()
 		cuts.merge(lost.roads)

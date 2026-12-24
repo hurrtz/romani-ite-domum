@@ -42,14 +42,18 @@ const RURAL:=["lodge","forester","hunter","lookout","quarry","post","catapult"]
 static var _ways:={}
 static func ways(s:Dictionary) -> Dictionary:
 	var kinds:=[s.seed,s.get("culture",0),s.land.size()]
-	for cell in s.sites:
-		kinds.append(cell)
-		kinds.append(s.sites[cell].kind)
-	var key:=hash([kinds,s.roads.keys()])
+	var towns:Array=[s]+s.get("foes",[])
+	for town in towns:
+		for cell in town.sites:
+			kinds.append(cell)
+			kinds.append(town.sites[cell].kind)
+		kinds.append(town.roads.keys())
+	var key:=hash(kinds)
 	if _ways.has(key):return _ways[key]
 	var fear:={}
-	for cell in s.sites:startle(s,fear,cell,SHY_ROAD if s.sites[cell].kind in RURAL else SHY)
-	for cell in s.roads:startle(s,fear,cell,SHY_ROAD)
+	for town in towns:
+		for cell in town.sites:startle(s,fear,cell,SHY_ROAD if town.sites[cell].kind in RURAL else SHY)
+		for cell in town.roads:startle(s,fear,cell,SHY_ROAD)
 	# Where people have settled nearly everything, the quietest corners
 	# have to do.
 	var calm:=[]
@@ -139,13 +143,23 @@ static func sprout(s:Dictionary,cell:int) -> void:
 static func forget(s:Dictionary,cell:int) -> void:
 	if s.has("dens"):s.dens.erase(cell)
 
-# Removing an animal keeps every hunter's reference to the others.
+# Removing an animal keeps every hunter's reference to the others. Towns on
+# one island hunt the same game, so there it waits for the end of the tick.
 static func remove(s:Dictionary,index:int) -> void:
+	if s.has("camps"):s.wildlife[index].gone=true
+	else:strike(s,[s],index)
+
+static func strike(s:Dictionary,towns:Array,index:int) -> void:
 	s.wildlife.remove_at(index)
-	for b in s.sites.values():
-		if b.has("hunt") and b.hunt.animal>index:b.hunt.animal-=1
-	for p in s.get("people",{}).values():
-		if p.get("outing",{}).get("animal",-1)>index:p.outing.animal-=1
+	for town in towns:
+		for b in town.sites.values():
+			if b.has("hunt") and b.hunt.animal>index:b.hunt.animal-=1
+		for p in town.get("people",{}).values():
+			if p.get("outing",{}).get("animal",-1)>index:p.outing.animal-=1
+
+static func sweep(world:Dictionary) -> void:
+	for i in range(world.wildlife.size()-1,-1,-1):
+		if world.wildlife[i].has("gone"):strike(world,[world]+world.foes,i)
 
 static func standing(s:Dictionary,cell:int) -> bool:
 	for a in s.wildlife:
@@ -263,7 +277,7 @@ static func valid(s: Dictionary) -> bool:
 			return false
 		if G.hops(a.from,a.cell)>1:
 			return false
-		if a.has("hunter") and not a.hunter is int:
+		if a.has("hunter") and not a.hunter is int or a.has("gone") and not s.has("camps"):
 			return false
 		if a.has("dead") and (not a.dead is int or a.dead>s.tick):
 			return false

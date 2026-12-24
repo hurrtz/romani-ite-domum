@@ -139,6 +139,10 @@ The [workshop town](../tests/workshop_town_test.gd) allows 52,000 steps for its 
 
 **Decision · 2026-12-16.** Keep the planner deterministic and inspectable. Each game saves the rival's full state, so loading a checkpoint cannot reset or advance the opponent.
 
+**Decision · 2026-12-24.** On a shared island [army.gd](army.gd) decides when a rival acts, [planner.gd](planner.gd) what it still lacks and [steward.gd](steward.gd) what needs tidying. The numbers wanted follow from the buildings there are, so nothing has to be saved. A kind that is missing altogether goes before a second one of another kind, and a rival saves up for a dear building instead of taking the next cheap one. Two brakes had kept every rival at 46 soldiers for good: a fixed list of 21 buildings, and one narrow tree of roads with eight loads waiting at the Hall's flag. Look at no more than forty plots per order, since a step of the simulation has to stay short. The [planner test](planner_test.gd) plays fifteen minutes with a reload every few.
+
+The [wildlife](wildlife.gd) belongs to the island (`Frontier.SHARED`), and the first town moves it. An animal that is gone keeps its place in the list until the end of the tick, because the hunters of all towns point at places in that list.
+
 ## Shipbuilding
 
 **Decision · 2026-12-16.** Give the shipyard its own sequence of recipes in the catalog. Keep the current stage on the site and the launch tick on the town. Each stage claims its supplies through the normal delivery queue. A launch is a permanent town milestone. The ship's animation can then be reconstructed after a save. Use the existing chapter finish tick for the harbour race, so a victory never depends on which town attempts the crossing.

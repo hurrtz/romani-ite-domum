@@ -76,6 +76,8 @@ const Skirmish=Invasion.Skirmish
 # Check only after every town, guard and doorway passed ordinary validation.
 static func valid(players:Array) -> bool:
 	var world:Dictionary=players.front()
+	for a in world.wildlife:
+		if a.has("hunter") and not players.any(func(t):return t.sites.get(a.hunter,{}).has("hunt")):return false
 	if world.has("lost") and not is_same(world.lost,true):return false
 	for dead in world.defeated:
 		if not dead.get("fell") is int or dead.fell<1 or dead.fell>world.tick:return false
