@@ -67,7 +67,7 @@ func island(s: Dictionary) -> bool:
 		return false
 	if not Landmarks.valid(s) or not Allies.valid(s) or not Expedition.valid(s) or not Village.Forester.valid(s):
 		return false
-	if not Rowboats.valid(s) or not Village.Fire.valid(s) or not Downfall.valid(s) or not Catapult.valid(s) or not Counterattack.valid(s):return false
+	if not Rowboats.valid(s) or not Village.Fire.valid(s) or not Village.Climate.valid(s) or not Downfall.valid(s) or not Catapult.valid(s) or not Counterattack.valid(s):return false
 	if not Village.Granite.valid(s) or not Village.Surplus.valid(s) or not Lanterns.valid(s):
 		return false
 	if not Fields.valid(s) or not Fishery.valid(s):

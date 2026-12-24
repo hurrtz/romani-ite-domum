@@ -26,6 +26,43 @@ static func cycle(island: int, seconds: float) -> Vector2:
 	var n := floorf(t/CYCLE)
 	return Vector2(n,t-n*CYCLE)
 
+# ---- Cold and hot days (2026-12-24) --------------------------------------
+# An island opened with seasons has a winter and heatwaves of its own land.
+# Everybody else passes ALIKE: snow in winter and nothing more.
+enum Air { MILD, COLD, HOT }
+const ALIKE := -1
+const DAYS := 8
+# Days of the year, two to a season from spring on. The first summer is
+# mild everywhere, so the first test of a new town is its first winter.
+const COLD_FROM := [6,5,DAYS,6,6]
+const HOT_FROM := [3,DAYS,2,3,3]
+const HOT_UNTIL := 4
+
+# `date` counts the days from nought.
+static func air_on(land: int, date: int) -> Air:
+	var today := date%DAYS
+	if today>=(COLD_FROM[land] if land>=0 else 6): return Air.COLD
+	if land>=0 and date>=DAYS and today>=HOT_FROM[land] and today<HOT_UNTIL: return Air.HOT
+	return Air.MILD
+
+static func air_at(land: int, seconds: float) -> Air:
+	return air_on(land,floori(maxf(0.,seconds)/DAY))
+
+# When a shower begins.
+static func onset(island: int, number: int) -> float:
+	return number*CYCLE+STARTS-island%45
+
+# Not a drop falls in a heatwave.
+static func dry(island: int, number: int, land := ALIKE) -> bool:
+	if land<0: return false
+	var start := onset(island,number)
+	return air_at(land,start)==Air.HOT or air_at(land,start+CYCLE-STARTS)==Air.HOT
+
+# How hard it rains or snows by the clock alone, before `abundance`.
+static func downfall(island: int, seconds: float, land := ALIKE) -> float:
+	var now := cycle(island,seconds)
+	return 0. if dry(island,int(now.x),land) else falling(now.y)
+
 static func falling(phase: float) -> float:
 	return smoothstep(STARTS,STARTS+4.,phase)*(1.0-smoothstep(CYCLE-4.,CYCLE,phase))
 
@@ -34,12 +71,12 @@ static func abundance(island: int, number: int) -> float:
 
 # A shower that begins as rain ends as rain, even into the first winter
 # morning.
-static func frozen(island: int, number: int) -> bool:
-	return season_at(maxf(0.,number*CYCLE+STARTS-island%45))==3
+static func frozen(island: int, number: int, land := ALIKE) -> bool:
+	return air_at(land,onset(island,number))==Air.COLD
 
 # Only liquid precipitation reaches a fire. The strength includes the
 # first and last few drops as well as the peak of this particular shower.
-static func rainfall(island: int, seconds: float) -> float:
+static func rainfall(island: int, seconds: float, land := ALIKE) -> float:
 	var now := cycle(island,seconds)
-	if now.y<=STARTS or frozen(island,int(now.x)):return 0.
+	if now.y<=STARTS or frozen(island,int(now.x),land) or dry(island,int(now.x),land):return 0.
 	return falling(now.y)*abundance(island,int(now.x))

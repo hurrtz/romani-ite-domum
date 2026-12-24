@@ -31,7 +31,7 @@ const PORTS := [
 	},
 	{
 		"title":"Winter Stores", "seed":960, "culture":2, "mode":"shore",
-		"settings":{"landscape":1,"size":2,"resources":2,"supplies":1}, "gate":[2,-36], "sign":"hunter", "gift":{},
+		"settings":{"landscape":1,"size":2,"resources":2,"supplies":1,"seasons":true}, "gate":[2,-36], "sign":"hunter", "gift":{},
 		"writer":"Edda, forester at Juniper Reach",
 		"letter":"So the gate at Aurelia woke at last. Ours has slept since my grandfather’s day. The way to it is long, and nobody crosses these woods hungry. Plant, hunt and fill the stores, and push your border out until the arch lies inside.",
 		"arrival":"You land with the Hall alone. Its stores, tools and helpers will see the first workshops through. The gate stands a good way off, so gather supplies as you go.",
@@ -197,6 +197,13 @@ static func outstanding(s: Dictionary) -> int:
 			return index
 	return -1
 
+# A chapter that was begun before its winter could bite goes on without.
+static func settled(options:Dictionary,settings:Dictionary) -> bool:
+	if options.has("seasons") or not settings.has("seasons"):return options==settings
+	var older:=settings.duplicate()
+	older.erase("seasons")
+	return options==older
+
 static func valid(s: Dictionary) -> bool:
 	if not Gate.valid(s):return false
 	for field in ["planted","banquets"]:
@@ -208,7 +215,7 @@ static func valid(s: Dictionary) -> bool:
 	if not story is Dictionary or not story.get("port") is int or story.port<0 or story.port>=PORTS.size():
 		return false
 	var c: Dictionary = PORTS[story.port]
-	if s.seed!=c.seed or s.get("mode")!=c.mode or s.options!=c.settings or s.culture!=culture(story.port,s.culture):
+	if s.seed!=c.seed or s.get("mode")!=c.mode or not settled(s.options,c.settings) or s.culture!=culture(story.port,s.culture):
 		return false
 	if not story.get("done") is int or story.done < -1 or story.done==0 or story.done>s.tick:
 		return false

@@ -26,23 +26,28 @@ static func force(s:Dictionary,ids:Array) -> int:
 	return ids.reduce(func(sum,id):return sum+health(s.guards[id]),0)
 
 # → the hits either side can still take. One of them is 0.
-static func outcome(key:int,ours:int,theirs:int) -> Vector2i:
+# In weather that suits one side better the odds are not even: ours land so
+# many blows in a thousand (climate.gd).
+const EVEN:=500
+
+static func outcome(key:int,ours:int,theirs:int,odds:=EVEN) -> Vector2i:
 	var rng:=RandomNumberGenerator.new()
 	rng.seed=key
 	while ours and theirs:
-		if rng.randi()%2:ours-=1
+		if rng.randi()%2 if odds==EVEN else rng.randi()%1000>=odds:ours-=1
 		else:theirs-=1
 	return Vector2i(ours,theirs)
 
 # The winner of one duel goes on with what is left, so only the hits of a
 # whole side count: how likely are theirs used up before ours?
-static func chance(ours:int,theirs:int) -> float:
+static func chance(ours:int,theirs:int,odds:=EVEN) -> float:
 	if ours<=0:return 0.
 	if theirs<=0:return 1.
-	var term:=pow(.5,theirs)
+	var share:=odds/1000.
+	var term:=pow(share,theirs)
 	var total:=term
 	for k in range(1,ours):
-		term*=(theirs+k-1)/(2.*k)
+		term*=(theirs+k-1)*(1.-share)/k
 		total+=term
 	return minf(total,1.)
 

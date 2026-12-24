@@ -10,6 +10,7 @@ const Clash:=preload("clash.gd")
 const Watch:=preload("garrison.gd")
 const Duel:=preload("duel.gd")
 const Annals:=preload("annals.gd")
+const Climate:=preload("climate.gd")
 const G:=Clash.G
 
 static func fresh() -> Dictionary:
@@ -34,7 +35,7 @@ static func health(a:Dictionary,b:Dictionary,d:Dictionary) -> Vector2i:
 
 static func result(a:Dictionary,b:Dictionary,d:Dictionary) -> Vector2i:
 	var strong:=health(a,b,d)
-	return Clash.outcome(d.key,strong.x,strong.y)
+	return Clash.outcome(d.key,strong.x,strong.y,d.get("odds",Clash.EVEN))
 
 static func plan(a:Dictionary,b:Dictionary,d:Dictionary) -> Dictionary:
 	return Duel.plan(d.key,result(a,b,d).x>0)
@@ -42,8 +43,14 @@ static func plan(a:Dictionary,b:Dictionary,d:Dictionary) -> Dictionary:
 static func spot_of(fight:Dictionary,who:int,id:int) -> Vector2:
 	return fight.spots.get(Vector2i(who,id),Vector2.INF)
 
+# Attackers stand in the open. The defenders are spared the weather when
+# their gate lies near a working bathhouse.
+static func odds(ground,a:Dictionary,b:Dictionary,one:int,two:int,sheltered:bool) -> int:
+	if not ground:return Clash.EVEN
+	return Climate.odds(ground.s,a.guards[one].get("origin",a.s.culture),b.guards[two].get("origin",b.s.culture),sheltered)
+
 # One tick. → -1 once the defenders are gone, 1 once the attackers are, 0 while it goes on.
-static func step(ground,flag:int,fight:Dictionary,a:Dictionary,b:Dictionary,pairs:int,now:int) -> int:
+static func step(ground,flag:int,fight:Dictionary,a:Dictionary,b:Dictionary,pairs:int,now:int,sheltered:=false) -> int:
 	for d in fight.duels.duplicate():
 		if now<d.since+Duel.TICKS:continue
 		var left:=result(a,b,d)
@@ -62,6 +69,8 @@ static func step(ground,flag:int,fight:Dictionary,a:Dictionary,b:Dictionary,pair
 		fight.duels.append({"a":one,"b":two,"at":Clash.spot(ground,flag,taken) if ground else Vector2.ZERO,"since":now,
 			"key":absi(hash([a.s.seed,now,flag,one,two])),
 			"from":spot_of(fight,-1,one),"out":spot_of(fight,1,two)})
+		var share:=odds(ground,a,b,one,two,sheltered)
+		if share!=Clash.EVEN:fight.duels[-1].odds=share
 		fight.spots.erase(Vector2i(-1,one))
 		fight.spots.erase(Vector2i(1,two))
 	if fight.duels:return 0
@@ -104,7 +113,8 @@ static func valid(fight,a:Dictionary,b:Dictionary,pairs:int,now:int) -> bool:
 	if fight.duels.size()>pairs:return false
 	var used:=[{},{}]
 	for d in fight.duels:
-		if not d is Dictionary or d.size()!=7 or not d.get("key") is int or d.key<0:return false
+		if not d is Dictionary or d.size()!=7+int(d.has("odds")) or not d.get("key") is int or d.key<0:return false
+		if d.has("odds") and (not d.odds is int or d.odds<=0 or d.odds>=1000 or d.odds==Clash.EVEN):return false
 		if not d.get("since") is int or d.since<0 or d.since>now or now>=d.since+Duel.TICKS:return false
 		for field in ["at","from","out"]:
 			if not d.get(field) is Vector2 or is_nan(d[field].x) or is_nan(d[field].y):return false

@@ -12,10 +12,10 @@ const WEIGHTS := {
 	"food":{"granitepit":3,"coalpit":5,"mine":7,"goldpit":10},
 	"grain":{"mill":5,"ranch":3,"brew":3,"stable":2},
 	"iron":{"swordsmith":8,"armourer":8,"smith":4},
-	"coal":{"mint":10,"swordsmith":8,"armourer":8,"foundry":7},
-	"log":{"saw":8,"kiln":3},
+	"coal":{"mint":10,"swordsmith":8,"armourer":8,"foundry":7,"bath":6},
+	"log":{"saw":8,"kiln":3,"bath":6},
 	"board":{"site":10,"smith":4,"toolwright":4,"yard":2},
-	"water":{"oven":6,"brew":3,"ranch":2,"stable":2}
+	"water":{"oven":6,"brew":3,"ranch":2,"stable":2,"bath":6}
 }
 const FOOD := ["fish","meat","bread"]
 const USUAL := 3

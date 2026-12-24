@@ -10,6 +10,7 @@ const Sections = preload("sections.gd")
 const Use=preload("road_use.gd")
 const Rerouting=preload("rerouting.gd")
 const Atlas=preload("landmarks.gd")
+const Climate=preload("climate.gd")
 const SPEED := G.PACE
 # Settlers II (nofCarrier::walked): whoever reaches a flag sets the good
 # down, takes the next one and turns round on the spot. The last step
@@ -494,7 +495,9 @@ static func walk(town, speed: float) -> void:
 	var released := false
 	for p in s.carriers:
 		if Posts.road(s,p) and not p.has("boat"):Use.observe(town,p)
-		move_hand(town,p,SPEED * speed * town.STEP)
+		var step:float=SPEED * speed * town.STEP
+		if town.air:step*=Climate.comfort(town,p.line[clampi(roundi(p.position),0,p.line.size()-1)])
+		move_hand(town,p,step)
 		if p.wait==RELEASE_TICKS and not p.loaded and not p.mule:
 			released = true
 	if released and not s.fortified.is_empty():

@@ -135,7 +135,7 @@ static func work(town, cell: int, b: Dictionary) -> void:
 		s.wildlife[job.animal].hunter = cell
 		job.grades=Waytimes.profile(s,job.trail)
 		b.hunt = job
-	b.progress += town.STEP*town.rate(b.kind)
+	b.progress += town.STEP*town.pace(cell)
 	var a:Dictionary=s.wildlife[b.hunt.animal]
 	if not a.has("dead") and phase(b.hunt,b.progress)>=Phase.PURSUIT:
 		a.dead=s.tick

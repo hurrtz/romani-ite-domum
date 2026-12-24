@@ -61,7 +61,7 @@ func douse() -> void:
 	sim.reindex()
 	assert(sim.retire(cell)=="")
 	var fire:Dictionary=s.burns[cell]
-	var forecast:=Fire.remaining(s.seed,s.tick,0)
+	var forecast:=Fire.remaining(s,s.tick,0)
 	var started:int=s.tick
 	var disk:=Disk.new()
 	var save:={"version":disk.VERSION,"state":s,"center":Vector2.ZERO,"zoom":1.}
@@ -114,14 +114,14 @@ func showers() -> void:
 	Fire.ignite(s,cell,"lodge")
 	for i in 50:sim.advance()
 	assert(Fire.age(s.burns[cell],s.tick)==50)
-	assert(Fire.remaining(s.seed,s.tick,50)==Fire.CLEAR-50)
+	assert(Fire.remaining(s,s.tick,50)==Fire.CLEAR-50)
 	# Once the rain is steady even the lightest shower puts out a new
 	# blaze within 18 real seconds. Heavier showers finish sooner.
 	var slow:=0
 	var quick:=Fire.FLAMES
 	for seed in 90:
 		var tick:=(104-seed%45)*Town.HZ
-		var duration:=Fire.remaining(seed,tick,0)-(Fire.CLEAR-Fire.FLAMES)
+		var duration:=Fire.remaining({"seed":seed},tick,0)-(Fire.CLEAR-Fire.FLAMES)
 		slow=maxi(slow,duration)
 		quick=mini(quick,duration)
 	assert(quick>=35 and slow<=60 and slow-quick>15)

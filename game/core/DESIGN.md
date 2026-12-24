@@ -155,6 +155,14 @@ The [wildlife](wildlife.gd) belongs to the island (`Frontier.SHARED`), and the f
 
 **Decision · 2026-12-20.** Calculate the [effects of a cut](roadworks.gd) in a temporary network. Cancel uncollected reservations, recover parcels from cleared stops and transfer each physical load in transit to its bearer before removing the links. Snapshot positions, including fractional midpoints. Rebuild the graph immediately so a paused edit takes effect before another order. A [return walk](withdrawal.gd) joins the nearest surviving stretch with access to the chosen Hall. Temporary steps belong to the walker alone, so they can never attract freight. [Check two consecutive cuts](roadworks_test.gd), [a bridge between Halls](landing_test.gd) and [six packs on three animals](convoy_test.gd).
 
+## Weather and work
+
+**Decision · 2026-12-24.** [calendar.gd](calendar.gd) says when it is cold or hot, from the landscape and the number of the day alone. An island without seasons asks with `ALIKE` and gets the old weather. Nothing about the weather is saved. A bathhouse has one field, `lit`: the tick at which the piece in use is burnt. `s.options.seasons` is absent on older islands, which keeps them valid.
+
+[climate.gd](climate.gd) holds all rules. Once per tick `refresh` collects the heated bathhouses, and only when that list changes it lays out the set of points they reach, `town.cosy`. Everything that takes time asks `pace(cell)` or `comfort`, so a slow worker is a lower rate on the same clock and an animation follows without a rule of its own. The keeper puts the next piece in one tick early, or the whole neighbourhood would be cold for a tick between two pieces.
+
+Odds in a fight are blows in a thousand, from the strengths of both sides in quarters. The attack window averages them over the soldiers that would go. [planner.gd](planner.gd) asks for a bathhouse as soon as three workplaces lie outside every reach, planned ones included, and never for more than one to four workplaces; [army.gd](army.gd) puts it beside the uncovered workplace with the most uncovered neighbours.
+
 ## Woodland
 
 **Decision · 2026-12-16.** Use the same [local search](trails.gd) for placement, the working quarry and timber selection. Cache the permanent trails on each board revision. For each existing workplace try removing each interior plot on its shortest trail in turn. Only these plots can sever all sources. This preserves alternative routes and avoids searching again for every candidate plot. Count reserved and regrowing trees as permanent woodland for placement. Recompute today's paths when a worker chooses a tree, skipping reserved timber and allowing passage through regrowth. The [access tests](trails_test.gd) cover both resources.

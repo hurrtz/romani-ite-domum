@@ -113,6 +113,7 @@ func status(cell: int) -> String:
 	if b.ready and b.kind in Book.RECIPES and not b.has("hunt") and rack_full(cell):
 		return "Waiting for pickup"
 	if b.ready and b.kind=="catapult":return Catapult.status(self,cell)
+	if b.ready and b.kind==Climate.KIND:return Climate.status(self,cell)
 	var lacking := missing(cell)
 	if not lacking.is_empty():
 		var still := missing(cell, true)
@@ -402,7 +403,8 @@ func season() -> int:
 
 func raining() -> bool:
 	# Wait for the first audible drops before switching the ambience.
-	return Calendar.cycle(s.seed,float(s.tick)/HZ).y >= Calendar.STARTS+1.
+	var now := Calendar.cycle(s.seed,float(s.tick)/HZ)
+	return now.y>=Calendar.STARTS+1. and not Calendar.dry(s.seed,int(now.x),Climate.zone(s))
 
 func town_name() -> String:
 	if s.get("mode") == "guild":

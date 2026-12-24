@@ -59,8 +59,9 @@ static func terrain_mix(s:Dictionary) -> Dictionary:
 	return TERRAIN_MIX[s.options.get("landscape",0)]
 
 static func valid(values: Variant) -> bool:
-	if not values is Dictionary or values.size()!=STANDARD.size()+int(values.has("landscape"))+int(values.has("opponents")):
+	if not values is Dictionary or values.size()!=STANDARD.size()+["landscape","opponents","seasons"].filter(func(key):return values.has(key)).size():
 		return false
+	if values.has("seasons") and not is_same(values.seasons,true):return false
 	if values.has("opponents") and (not values.opponents is int or values.opponents not in range(1,5)):return false
 	if values.has("landscape") and (not values.landscape is int or values.landscape<1 or values.landscape>=Shores.NAMES.size()):
 		return false

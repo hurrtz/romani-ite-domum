@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Calendar=preload("calendar.gd")
+const Climate=preload("climate.gd")
 const Book=preload("catalog.gd")
 const G=preload("grid.gd")
 const Peoples=preload("communities.gd")
@@ -19,13 +20,13 @@ static func ignite(s:Dictionary,cell:int,kind:String) -> void:
 static func age(fire:Dictionary,tick:int) -> int:
 	return tick-fire.start+fire.get("soaked",0)
 
-static func dousing(seed:int,tick:int) -> int:
-	return roundi((DOWNPOUR-1)*Calendar.rainfall(seed,float(tick)/Calendar.HZ))
+static func dousing(s:Dictionary,tick:int) -> int:
+	return roundi((DOWNPOUR-1)*Calendar.rainfall(s.seed,float(tick)/Calendar.HZ,Climate.zone(s)))
 
 static func advance(town) -> void:
 	var s:Dictionary=town.s
 	var cleared:=false
-	var rain:=dousing(s.seed,s.tick)
+	var rain:=dousing(s,s.tick)
 	for cell in s.burns.keys():
 		var fire:Dictionary=s.burns[cell]
 		var progress:=age(fire,s.tick)
@@ -39,17 +40,17 @@ static func advance(town) -> void:
 
 # On inspection, include the coming rain so the countdown always counts
 # down in real seconds at normal speed. Never spend the rubble interval.
-static func remaining(seed:int,tick:int,progress:int) -> int:
+static func remaining(s:Dictionary,tick:int,progress:int) -> int:
 	if progress>=FLAMES:return CLEAR-progress
 	var steps:=0
 	while progress<FLAMES:
 		steps+=1
-		progress+=1+dousing(seed,tick+steps)
+		progress+=1+dousing(s,tick+steps)
 	return steps+CLEAR-FLAMES
 
 static func status(s:Dictionary,cell:int) -> String:
 	var progress:=age(s.burns[cell],s.tick)
-	var left:=ceili(remaining(s.seed,s.tick,progress)*Calendar.REAL_SECONDS/Calendar.HZ)
+	var left:=ceili(remaining(s,s.tick,progress)*Calendar.REAL_SECONDS/Calendar.HZ)
 	return "%s. The ground clears in %d:%02d"%["Burning" if progress<FLAMES else "Cooling embers",left/60,left%60]
 
 static func valid(s:Dictionary) -> bool:

@@ -47,8 +47,9 @@ static func remove(town,cell:int) -> void:
 		var b:Dictionary=town.s.sites[yard]
 		if b.has("skiff_for") and (cell==yard or b.skiff_for==cell):cancel(b)
 
-static func work(town,b:Dictionary) -> void:
-	b.progress+=town.STEP
+static func work(town,cell:int) -> void:
+	var b:Dictionary=town.s.sites[cell]
+	b.progress+=town.STEP*town.pace(cell)
 	if b.progress+.0001<SECONDS:return
 	var hut:Dictionary=town.s.sites[b.skiff_for]
 	town.consume(b,COST)

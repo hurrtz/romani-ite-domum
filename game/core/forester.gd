@@ -103,7 +103,7 @@ static func work(town, cell: int, b: Dictionary) -> void:
 		b.tending = {"tree":path.back(),"trail":path,"grades":Waytimes.profile(s,path),"planted":false}
 	var job: Dictionary = b.tending
 	var plot: int = job.tree
-	b.progress += town.STEP*town.rate(b.kind)
+	b.progress += town.STEP*town.pace(cell)
 	var ends := times(job)
 	if not job.planted and b.progress+.0001>=ends[Phase.PLANT]:
 		job.planted = true

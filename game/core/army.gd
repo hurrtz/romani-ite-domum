@@ -105,6 +105,17 @@ func expand(target:int,needs:Array) -> bool:
 # AIPlayerJH.cpp:530, a random warehouse or military building). Foresters
 # belong to the woodcutters.
 func quarter(kind:String) -> int:
+	if kind=="bath":
+		# In the middle of those who would otherwise be cold.
+		var open:=Planner.exposed(self)
+		var centre:=s.home as int
+		var most:=0
+		for n in open:
+			var near_by:int=open.filter(func(m):return G.hops(n,m)<=Climate.REACH-2).size()
+			if near_by>most:
+				most=near_by
+				centre=n
+		return centre
 	var near:=[s.home]
 	if kind=="forester":near=s.sites.keys().filter(func(n):return s.sites[n].kind=="lodge")
 	elif s.sites.size()>12:near+=s.sites.keys().filter(func(n):return s.sites[n].has("secured"))

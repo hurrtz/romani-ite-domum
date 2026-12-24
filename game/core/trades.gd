@@ -3,8 +3,10 @@ extends RefCounted
 const Plans = preload("blueprints.gd")
 const WATER := "Water carrier"
 const LOADER := "Loader"
-# Settlers II sends plain helpers to a well and a catapult. They bring no tool.
-const HELPERS := [WATER,LOADER]
+const KEEPER := "Bath keeper"
+# Settlers II sends plain helpers to a well and a catapult. They bring no
+# tool, and neither does the keeper of a bathhouse.
+const HELPERS := [WATER,LOADER,KEEPER]
 const WATCH := "Guard"
 const BOW := "Bowman"
 const TRAINEE := "Guard trainee"
@@ -14,7 +16,7 @@ const ROSTERS := {3:[0,1,2],4:[0,1,3,4],5:[0,1,3,4,5],6:[0,1,3,4,5,2]}
 const SINGLE := {
 	"shieldmaker":"Shield maker", "swordsmith":"Swordsmith", "armourer":"Armourer",
 	"cordwainer":"Bootmaker", "bowyer":"Bowyer", "toolwright":"Tool joiner",
-	"lookout":"Scout", "catapult":LOADER,
+	"lookout":"Scout", "catapult":LOADER, "bath":KEEPER,
 	"saddler":"Saddler","butcher":"Butcher","forester":"Forester",
 	"hunter":"Hunter","lodge":"Woodcutter","quarry":"Stonecutter","farm":"Farmer","oven":"Baker",
 	"pier":"Fisher","fold":"Shepherd","well":"Water carrier","ranch":"Cattle keeper","stable":"Donkey keeper",

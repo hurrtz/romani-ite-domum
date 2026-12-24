@@ -198,6 +198,7 @@ func needs(b: Dictionary) -> Dictionary:
 		var coins:=Garrison.purse(s,b)
 		return {"coin":coins} if coins else {}
 	if b.kind=="catapult":return {"stone":Catapult.STORE}
+	if b.kind==Climate.KIND:return {}
 	if b.kind == "wharf":
 		return order().cargo
 	if b.kind == "market":
@@ -243,6 +244,7 @@ func serving(b: Dictionary) -> Dictionary:
 # is on its way, then what a store can send, then what the island makes.
 func batch(cell: int) -> Dictionary:
 	var b: Dictionary = s.sites[cell]
+	if b.ready and b.kind==Climate.KIND:return Climate.batch(self,cell)
 	var target := needs(b)
 	if not b.ready or not target or not Book.RECIPES.get(b.kind,{}).has("any") or amount(cell,target.keys()[0]):return target
 	for test in [func(food):return incoming(cell,food)>0,func(food):return source_for(cell,food)>=0,
@@ -312,7 +314,7 @@ func stock_report(good: String, preferred := "") -> Dictionary:
 		if site.kind == report.producer:
 			report.workshops.append(cell)
 		if not site.paused:
-			var target: int = needs(site).get(good,0)
+			var target: int = (wanted(cell) if site.ready and site.kind==Climate.KIND else needs(site)).get(good,0)
 			stock = input_count(cell,good)
 			if target <= stock:
 				continue
@@ -399,7 +401,7 @@ func expedite(queues:Array) -> void:
 			var cell:int=group[(first+k)%group.size()]
 			var b:Dictionary=s.sites[cell]
 			if b.ready and b.kind in Book.HOMES:continue
-			var target:int=(wanted(cell) if Book.RECIPES.get(b.kind,{}).has("any") else needs(b)).get(good,0)
+			var target:int=(wanted(cell) if b.kind==Climate.KIND or Book.RECIPES.get(b.kind,{}).has("any") else needs(b)).get(good,0)
 			if target<=0 or target<=input_count(cell,good)+incoming(cell,good):continue
 			var source:=source_for(cell,good)
 			if source<0:continue
@@ -418,6 +420,7 @@ func wanted(cell:int) -> Dictionary:
 	var b:Dictionary=s.sites[cell]
 	var target:=needs(b)
 	# Boards for the next boats or the next steps of a ship.
+	if b.ready and b.kind==Climate.KIND:return Climate.wanted(self,cell)
 	if b.kind=="yard" and b.ready and not b.has("skiff_for") and not on_skylark(b):return {"board":SHELF}
 	if not b.ready or not target or not Book.RECIPES.has(b.kind):return target
 	if b.kind in Geology.MINES and Geology.left(s,cell)<=Book.RECIPES[b.kind].units:return batch(cell)
@@ -750,6 +753,12 @@ func rate(kind: String) -> float:
 		if b.ready and not b.paused and not b.closing and connected(site):bonus*=1.25
 	return bonus * (1.0+served().boost*.01 if s.feast_until > s.tick else 1.0)
 
+# How fast a building gets on: the craft of its people, the feast, the
+# weather. The pictures use the same figure between two ticks.
+func pace(cell: int) -> float:
+	var b: Dictionary = s.sites[cell]
+	return (rate(b.kind) if b.ready and (Book.RECIPES.has(b.kind) or b.kind=="forester") else 1.0)*Climate.comfort(self,cell,b.kind if b.ready else "")
+
 func work(cell: int) -> void:
 	var b: Dictionary = s.sites[cell]
 	if b.paused or b.closing or (not connected(cell) and not b.has("beds")):
@@ -762,10 +771,11 @@ func work(cell: int) -> void:
 		return
 	if not Assignments.ready(b):
 		return
+	var ease:=Climate.comfort(self,cell,b.kind if b.ready else "")
 	if not b.ready:
 		if Blueprint.grading(b):
 			var before:float=b.progress
-			b.progress = minf(Blueprint.grade(b.kind),snappedf(b.progress+STEP,STEP))
+			b.progress = minf(Blueprint.grade(b.kind),snappedf(b.progress+STEP*ease,STEP*minf(ease,1.)))
 			# A levelled point changes plot sizes and walking times around it.
 			if Relief.level(s,cell,b.facing,before,b.progress):
 				paths.clear()
@@ -773,7 +783,7 @@ func work(cell: int) -> void:
 			return
 		if not missing(cell).is_empty():
 			return
-		b.progress += STEP
+		b.progress += STEP*ease
 		if b.progress + 0.0001 >= work_seconds(b):
 			if b.kind==Harbours.KIND:Harbours.opened(self,cell)
 			Assignments.release(self,b)
@@ -794,6 +804,9 @@ func work(cell: int) -> void:
 	if b.kind=="catapult":
 		Catapult.work(self,cell,b)
 		return
+	if b.kind==Climate.KIND:
+		Climate.stoke(self,cell,b)
+		return
 	if b.kind=="hunter":
 		Hunter.work(self,cell,b)
 		return
@@ -809,7 +822,7 @@ func work(cell: int) -> void:
 	if b.kind == "barracks":
 		if not missing(cell).is_empty():
 			return
-		b.progress += STEP
+		b.progress += STEP*ease
 		if b.progress + 0.0001 >= work_seconds(b):
 			consume(b,Book.outfit(b))
 			b.progress = 0.0
@@ -827,7 +840,7 @@ func work(cell: int) -> void:
 		if not Fishery.shore(s,front(cell),Book.SHORE_WORK.yard):
 			return
 		if b.has("skiff_for"):
-			if missing(cell).is_empty() and connected(b.skiff_for) and route(cell,b.skiff_for):Rowboats.work(self,b)
+			if missing(cell).is_empty() and connected(b.skiff_for) and route(cell,b.skiff_for):Rowboats.work(self,cell)
 			return
 		# A ferry waiting for a boat comes before the Skylark's next stage.
 		if b.has("ships"):
@@ -840,7 +853,7 @@ func work(cell: int) -> void:
 			b.progress=0.
 		if b.has("boat_order"):
 			if not missing(cell).is_empty():return
-			b.progress+=STEP
+			b.progress+=STEP*ease
 			if b.progress+.0001>=BOAT_SECONDS:
 				consume(b,BOAT_COST)
 				b.progress=b.boat_order
@@ -850,7 +863,7 @@ func work(cell: int) -> void:
 			return
 		if not missing(cell).is_empty():
 			return
-		b.progress += STEP
+		b.progress += STEP*ease
 		if b.progress + 0.0001 >= work_seconds(b):
 			consume(b, needs(b))
 			b.progress = 0.0
@@ -863,7 +876,7 @@ func work(cell: int) -> void:
 	if b.kind == "inn":
 		if s.feast_until > s.tick or not missing(cell).is_empty():
 			return
-		b.progress += STEP
+		b.progress += STEP*ease
 		if b.progress + 0.0001 >= work_seconds(b):
 			var service := menu(b)
 			consume(b,service.cargo)
@@ -880,7 +893,7 @@ func work(cell: int) -> void:
 	if b.kind=="factor":
 		if b.order<0 or not missing(cell).is_empty():
 			return
-		b.progress += STEP
+		b.progress += STEP*ease
 		if b.progress+.0001 >= work_seconds(b):
 			var paid := paying(Book.COMMISSIONS[b.order])
 			consume(b,paid.cargo)
@@ -895,7 +908,7 @@ func work(cell: int) -> void:
 		return
 	if b.kind == "market":
 		if missing(cell).is_empty():
-			b.progress += STEP
+			b.progress += STEP*ease
 			if b.progress + 0.0001 >= work_seconds(b):
 				var paid := contract()
 				consume(b,paid.cargo)
@@ -906,7 +919,7 @@ func work(cell: int) -> void:
 		return
 	if b.kind == "wharf":
 		if missing(cell).is_empty():
-			b.progress += STEP
+			b.progress += STEP*ease
 			if b.progress + 0.0001 >= work_seconds(b):
 				var paid := order()
 				consume(b, paid.cargo)
@@ -927,7 +940,7 @@ func work(cell: int) -> void:
 	if recipe.has("tool") and not b.has("making"):
 		ToolOrders.start(s,cell)
 		if not b.has("making"):return
-	b.progress += STEP * rate(b.kind)
+	b.progress += STEP * pace(cell)
 	var made:int=b.get("turned",0)
 	if b.progress + 0.0001 >= work_seconds(b):
 		consume(b, serving(b) if recipe.has("any") else recipe.needs)
@@ -957,6 +970,7 @@ func work(cell: int) -> void:
 
 func advance() -> void:
 	s.tick += 1
+	Climate.advance(self)
 	if s.has("burns"):Fire.advance(self)
 	if not s.has("home"):
 		Woodland.grow(s)

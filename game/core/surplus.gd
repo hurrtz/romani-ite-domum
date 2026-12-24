@@ -55,7 +55,7 @@ static func book(town, cell: int, b: Dictionary) -> void:
 static func work(town, cell: int, b: Dictionary) -> void:
 	if not b.sale.pair or not town.missing(cell).is_empty():
 		return
-	b.progress+=town.STEP
+	b.progress+=town.STEP*town.pace(cell)
 	if b.progress+.0001<SECONDS:
 		return
 	var goods:=proceeds(b.sale.good)

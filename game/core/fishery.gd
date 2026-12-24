@@ -115,7 +115,7 @@ static func work(town,cell:int,b:Dictionary) -> void:
 			return
 		b.fishing={"trail":path,"grades":Waytimes.profile(s,path),"cast":false,"caught":false}
 	var job:Dictionary=b.fishing
-	b.progress+=town.STEP*town.rate(b.kind)
+	b.progress+=town.STEP*town.pace(cell)
 	if not job.cast and b.progress+.0001>=times(job)[Phase.LEAVE]:
 		job.cast=true
 		cast(s,cell,job)

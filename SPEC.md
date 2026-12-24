@@ -86,6 +86,8 @@ Each flag holds eight goods. Set them down before the next crew collects them. K
 - **Decision · 2026-12-16.** Use high-resolution pixel art with an isometric projection and modern camera controls. Small moving figures make logistics readable while the player watches the village.
 - **Decision · 2026-12-16.** A coastal charter gives production chains a shared purpose and an ending without forcing the player to leave a successful town. The charter also works as a standalone single-player goal outside the campaign. Multiplayer is out of scope.
 
+- **Decision · 2026-12-24.** The game keeps the rules of Settlers II as its ground and gains an identity of its own through features beside them. The first is [seasons that matter](game/core/SPEC.md#seasons-that-matter): cold, heat, bathhouses and peoples who bear the weather differently.
+
 ## Ways to play
 
 **Decision · 2026-12-18.** Every new Free play island begins with the Harbour Hall and its entrance flag alone. The founding household, garrison, pack donkeys and wares inside are those of a Settlers II headquarters (2026-12-22), so the player can choose every site and street from the first order. This applies to both sides of a Harbour race. Keep the [starting supplies](game/core/SPEC.md) selectable. Campaign districts and resumed islands keep their own layouts.

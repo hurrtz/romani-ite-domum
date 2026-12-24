@@ -63,7 +63,7 @@ static func set_mode(town,cell:int,ships:bool) -> String:
 static func work(town,cell:int) -> void:
 	var b:Dictionary=town.s.sites[cell]
 	if not town.missing(cell).is_empty():return
-	b.progress+=town.STEP
+	b.progress+=town.STEP*town.pace(cell)
 	if b.progress+.0001<STEP_SECONDS:return
 	town.consume(b,STEP_COST)
 	b.progress=0.

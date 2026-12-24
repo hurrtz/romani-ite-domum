@@ -87,6 +87,28 @@ The player orders recovery on victory. Gullhaven orders it five game seconds aft
 
 **Decision · 2026-12-16.** Make competition optional. Use an economic race so both players pursue the same visible goal without changing the quiet village mode.
 
+## Seasons that matter
+
+**Decision · 2026-12-24** (owner; our own, Settlers II has no seasons). In winter and in a heatwave people who are neither warmed nor cooled [get half as much done](climate.gd). This holds for craftsmen, carriers and builders. Nobody falls ill, dies or stops, and food, harvests and buildings take no harm. New free islands begin this way and can be opened without it. In the campaign only Winter Stores has it. Islands begun before keep their old rules.
+
+- **When.** Winter is cold from its first to its last day. The second day of summer is a heatwave without rain, except in the first year. The Fjords turn cold a day earlier, on the second day of autumn, and have no heatwave. The Savanna has no cold and no snow, and is hot all summer from the second year on.
+- **The bathhouse** is a medium building for three planks and three stones, with one keeper and no tool. It warms or cools every place within nine points, the reach of a guardhouse's land. In the cold it burns logs or coal, whichever the stores hold more of; a share of nothing in the distribution rules one of them out. In the heat it uses water. One piece lasts 45 seconds of the island clock and it holds six. It orders them one season ahead and rests for the remainder of the year.
+- **A fire of one's own.** Bakers, smiths, brewers, glassmakers and others who work at a fire are warm in winter without a bathhouse. In the heat they suffer like everybody else.
+- **One letter** comes a season ahead, and only if workplaces lie outside the reach of every bathhouse. It says how many.
+- **Rivals** live by the same rules. They put a bathhouse in the middle of at least three uncovered workplaces before the season comes.
+
+**Decision · 2026-12-24** (owner). The weather also tells the peoples apart in a fight. Whoever suffers strikes a quarter less often, whoever is at home in it a quarter more. Hits, ranks and healing stay as they are.
+
+| People | Winter | Heatwave |
+| --- | --- | --- |
+| Aurelia | suffers | unaffected |
+| Saffron League | suffers | stronger |
+| Fjord Clans | stronger | suffers |
+| Jade Rivers | suffers | unaffected |
+| Torc Kindred | unaffected | suffers |
+
+A garrison near a working bathhouse does not suffer and keeps its advantage. Attackers stand outside and are never sheltered. A village fights before its own hearths and counts as sheltered. [Check the calendar, the reach, the pace, the letter and the odds](climate_test.gd).
+
 ## Harbours and ships
 
 **Decision · 2026-12-22** (owner). [Harbours](harbours.gd) and [ships](ships.gd) follow Settlers II.
@@ -250,7 +272,7 @@ The letter's requests are optional. Every chapter has a permanent record of comp
 | Chapter | Community | What the letter asks for |
 | --- | --- | --- |
 | First Light | Aurelia | Finish the seven charter goals at Alder Bay |
-| Winter Stores | Fjord Clans | Begin among three clearings from the old jetty. Saw planks, plant saplings, bring back meat, tan hides and salt meat |
+| Winter Stores | Fjord Clans | The one chapter with [seasons that matter](#seasons-that-matter). Begin among three clearings from the old jetty. Saw planks, plant saplings, bring back meat, tan hides and salt meat |
 | A Shared Road | Saffron League | Recover a cache, welcome a neighbouring settlement and complete a caravan or win friendly games |
 | Lantern Fair | Jade Rivers | Blow glass, press oil, ship a Lantern festival commission and host a banquet |
 | The Open Strait | Player’s choice | Light the coast, welcome all three neighbours and launch the Skylark |
@@ -289,7 +311,7 @@ The Hall and manned garrisons see beyond their claim. **Decision · 2026-12-22.*
 
 ### How soldiers fight
 
-**Decision · 2026-12-24** (owner; replaces the rounds and the rule that nobody dies). Every fight follows the same [rules](clash.gd), those of Settlers II: against a village, at the gate of an enemy, in a raid and between the two Halls. One soldier meets one other. Every blow is even odds, and a rank only stands more hits: three for the lowest, then four, five, six, and seven for the highest (`MilitaryConsts.h:76`). Whoever has none left is dead. The winner keeps the wounds and meets the next one; one hit heals every 500 to 1,000 game frames inside a building. Bows give no advantage. Each pair takes open ground of its own near the gate, clear of the dead as long as there is room, and never where another pair is fighting.
+**Decision · 2026-12-24** (owner; replaces the rounds and the rule that nobody dies). Every fight follows the same [rules](clash.gd), those of Settlers II: against a village, at the gate of an enemy, in a raid and between the two Halls. One soldier meets one other. Every blow is even odds unless [the weather](#seasons-that-matter) favours one side, and a rank only stands more hits: three for the lowest, then four, five, six, and seven for the highest (`MilitaryConsts.h:76`). Whoever has none left is dead. The winner keeps the wounds and meets the next one; one hit heals every 500 to 1,000 game frames inside a building. Bows give no advantage. Each pair takes open ground of its own near the gate, clear of the dead as long as there is room, and never where another pair is fighting.
 
 A [duel](duel.gd) takes eight seconds: the two walk up, then strike by turns, a blow every 0.8 seconds, blocked, parried, dodged or a hit. Two pairs fight at once before a village; at a gate it depends on the size of the building, and the others wait around them. That is our own; Settlers II lets one pair fight at a time.
 

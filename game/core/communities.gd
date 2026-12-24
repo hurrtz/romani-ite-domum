@@ -19,6 +19,10 @@ const DESCRIPTIONS := [
 	"Faster farming, weaving and water drawing.",
 	"Faster cattle farming, brewing and stonecutting."
 ]
+# How soldiers bear the weather where seasons matter (owner, 2026-12-24):
+# 1 at home in it, 0 used to it, -1 they suffer (climate.gd).
+const COLD := [-1,-1,1,-1,0]
+const HEAT := [0,1,-1,0,-1]
 const GIVEN := [
 	["Livia","Gaius","Neria","Titus","Lucia","Marus","Vita","Cato","Olia","Felix","Sila","Remo"],
 	["Awa","Moussa","Binta","Idris","Nana","Sékou","Fanta","Malik","Aminata","Yaro","Mari","Issa"],

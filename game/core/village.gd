@@ -42,6 +42,7 @@ var sections: RefCounted
 var closing := {}
 
 const Fire=preload("fire.gd")
+const Climate=preload("climate.gd")
 const G = preload("grid.gd")
 const Book = preload("catalog.gd")
 const HALL_RADIUS := G.HALL_RADIUS
@@ -62,6 +63,10 @@ var enemies:={}
 # Enemy military buildings on the same island, for the catapults.
 var forts:={}
 var rivals:=[]
+# The weather that matters now, the bathhouses at work and whom they reach.
+var air:=0
+var warmed:=[]
+var cosy:={}
 # What the towns of one island know of each other (frontier.gd).
 var garrisoned:=[]
 var taken:={}
@@ -275,6 +280,7 @@ func reindex() -> void:
 	linked = G.connected(s.roads,sections.walking,G.hubs(s))
 	closing = Roadworks.plan(self,s.get("cuts",{}))
 	set_claim(coverage())
+	Climate.refresh(self)
 	Posts.stray(self)
 
 func set_claim(claim:Dictionary) -> void:
@@ -540,6 +546,7 @@ func site_issue(cell: int, kind: String, auto_road := true, facing := Entrances.
 	if kind in Book.CIVIC:
 		if Book.CIVIC[kind].shore!=s.culture:return "This landmark belongs to another community"
 		if count(kind,false):return "This landmark already has a site"
+	if kind==Climate.KIND and not Climate.on(s):return "Nobody is cold on this island"
 	if not s.land.has(cell):
 		return "Choose dry land"
 	if not territory.has(cell):

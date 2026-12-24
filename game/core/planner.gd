@@ -8,11 +8,17 @@ const Geology:=preload("geology.gd")
 const G:=preload("grid.gd")
 const Trades:=preload("trades.gd")
 const ToolOrders:=preload("tool_orders.gd")
+const Climate:=preload("climate.gd")
 # Of two lacking kinds the one that is missing altogether comes first, then
 # the earlier one in this list. Some are of no use alone.
 const ORDER:=["lodge","saw","forester","quarry","farm","well","hunter","pier","mill","oven","tanner","coalpit","mine","foundry","kiln","smith",
 	"armourer","swordsmith","shieldmaker","cordwainer","brew","barracks","lookout","ranch","butcher","goldpit","mint"]
 const FIRST:={"farm":3,"well":2,"saw":2}
+
+# So many workplaces without a bathhouse nearby are worth another one.
+const COLD:=3
+# And no more than one for so many.
+const CROWD:=4
 
 const WOOD:=["lodge","forester","saw"]
 const STOCK:=16
@@ -58,8 +64,20 @@ static func lacking(town,posts:int) -> Array:
 		return have[kind]==0 or Trades.workshop(kind).all(func(role):return tools.get(Trades.KIT.get(role,""),1)>0))
 	var rank:={}
 	for kind in list:rank[kind]=100.*maxi(0,have[kind]+1-FIRST.get(kind,1))/want[kind]+ORDER.find(kind)*.1-(1000. if poor and kind in WOOD else 0.)
+	# With the winter or the heat a season away nothing but wood is dearer.
+	if exposed(town).size()>=COLD and town.count(Climate.KIND,false)*CROWD<town.s.sites.values().filter(func(b):return Climate.workplace(b,Climate.coming(town.s))).size():
+		list.append(Climate.KIND)
+		rank[Climate.KIND]=-500.
 	list.sort_custom(func(a,b):return rank[a]<rank[b])
 	return list
+
+# The workplaces that no bathhouse will reach, planned ones included.
+static func exposed(town) -> Array:
+	var need:=Climate.coming(town.s)
+	if not need:return []
+	var s:Dictionary=town.s
+	var area:=Climate.around(s,s.sites.keys().filter(func(n):return s.sites[n].kind==Climate.KIND and not s.sites[n].closing))
+	return s.sites.keys().filter(func(n):return not area.has(n) and Climate.workplace(s.sites[n],need))
 
 # Everybody knows where ore lies, as in RttR. → the nearest point with ore
 # of that kind on land nobody holds yet, or -1.
