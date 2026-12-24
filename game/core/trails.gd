@@ -3,6 +3,7 @@ extends RefCounted
 const G = preload("grid.gd")
 const Atlas = preload("landmarks.gd")
 const Book = preload("catalog.gd")
+const Research = preload("research.gd")
 
 # Settlers II work radii in edges from the building (RttR
 # figures/nofFarmhand.cpp:40-65 with the first value of each
@@ -25,6 +26,10 @@ const EDGE_SECONDS := G.EDGE_TICKS/10.
 
 # Game frames to ticks: 20 GF are one second at normal speed, a tick is
 # 0.3 seconds.
+# How far this trade of this town goes, with what the academy found out.
+static func span(s:Dictionary,kind:String) -> int:
+	return REACH[kind]+Research.spread(s,kind)
+
 static func ticks(gf:float) -> int:
 	return roundi(gf/6.)
 
@@ -119,7 +124,7 @@ static func choose(s:Dictionary,start:int,kind:String,quality:Callable,taken:={}
 	var area:=reach(s,start,limit)
 	var classes:=[[],[]]
 	var found:=0
-	var all:=rings(start,REACH[kind])
+	var all:=rings(start,span(s,kind))
 	for r in range(1,all.size()):
 		var any:=false
 		for n in all[r]:
@@ -141,7 +146,7 @@ static func choose(s:Dictionary,start:int,kind:String,quality:Callable,taken:={}
 static func targets(s:Dictionary,start:int,kind:String,quality:Callable,limit:=OUT) -> Array:
 	var area:=reach(s,start,limit)
 	var result:=[]
-	var all:=rings(start,REACH[kind])
+	var all:=rings(start,span(s,kind))
 	for r in range(1,all.size()):
 		for n in all[r]:
 			if area.depth.has(n) and quality.call(n)>=0:result.append(route(area,n))

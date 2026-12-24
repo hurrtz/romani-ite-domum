@@ -12,6 +12,7 @@ const Residents=preload("residents.gd")
 const Warehouses=preload("warehouses.gd")
 const Ships=preload("ships.gd")
 const Artifacts=preload("artifacts.gd")
+const Research=preload("research.gd")
 const KIND:="harbour"
 # RttR gives every coast of 32 points or more one harbour point per 64, each
 # as far from the others as it can be (mapGenerator/Harbors.cpp:73-110,
@@ -167,8 +168,13 @@ static func crew_of(task:String) -> Array:
 	for i in SCOUTS:scouts.append("Scout")
 	return scouts
 
-static func cargo_of(task:String) -> Dictionary:
-	return Book.COST[KIND] if task=="colony" else {}
+# What is left over when the harbour stands is the colony's first store.
+static func cargo_of(s:Dictionary,task:String) -> Dictionary:
+	if task!="colony":return {}
+	var cargo:Dictionary=Book.COST[KIND].duplicate()
+	if Research.has(s,"settlers"):
+		for good in cargo:cargo[good]*=2
+	return cargo
 
 static func is_port(s:Dictionary,cell:int) -> bool:
 	return s.sites.has(cell) and s.sites[cell].kind==KIND and s.sites[cell].ready and not s.sites[cell].closing
@@ -204,7 +210,7 @@ static func settle(s:Dictionary,p:Dictionary,cell:int) -> void:
 static func complete(s:Dictionary,cell:int,task:String) -> bool:
 	var b:Dictionary=s.sites[cell]
 	if not b.has(task) or b[task].crew.size()<crew_of(task).size():return false
-	var cargo:=cargo_of(task)
+	var cargo:=cargo_of(s,task)
 	for good in cargo:
 		if b[task].goods.get(good,0)<cargo[good]:return false
 	return b[task].crew.all(func(id):return s.people[id].phase=="ready")
@@ -214,7 +220,7 @@ static func gathered(s:Dictionary,cell:int,task:String) -> String:
 	if not b.has(task):return ""
 	if complete(s,cell,task):return "Waiting for a ship" if s.get("ships",[]) else "Ready. A shipyard has to build a ship"
 	var parts:=[]
-	var cargo:=cargo_of(task)
+	var cargo:=cargo_of(s,task)
 	for good in cargo:parts.append("%d/%d %s"%[b[task].goods.get(good,0),cargo[good],Book.GOODS[good].to_lower()])
 	var here:int=b[task].crew.filter(func(id):return s.people[id].phase=="ready").size()
 	parts.append("%d/%d %s"%[here,crew_of(task).size(),"builders" if task=="colony" else "scouts"])
@@ -228,7 +234,7 @@ static func muster(town,cell:int) -> void:
 	for task in ["colony","explore"]:
 		if not b.has(task):continue
 		var e:Dictionary=b[task]
-		var cargo:=cargo_of(task)
+		var cargo:=cargo_of(s,task)
 		for good in cargo:
 			var lack:int=cargo[good]-e.goods.get(good,0)
 			var take:=mini(lack,town.available(cell,good))
@@ -308,7 +314,7 @@ static func wants(town,group:Array) -> Dictionary:
 				if b.rules[key]&Warehouses.COLLECT:add.call(cell,key,1)
 			for task in ["colony","explore"]:
 				if not b.has(task):continue
-				var cargo:=cargo_of(task)
+				var cargo:=cargo_of(s,task)
 				for good in cargo:add.call(cell,good,cargo[good]-b[task].goods.get(good,0)-town.incoming(cell,good))
 			continue
 		if not town.can_ship(cell,group[0]):continue
@@ -556,7 +562,7 @@ static func valid(s:Dictionary,assigned:Dictionary) -> bool:
 			if not b.has(task):continue
 			var e=b[task]
 			if not e is Dictionary or not e.get("goods") is Dictionary or not e.get("crew") is Array:return false
-			var cargo:=cargo_of(task)
+			var cargo:=cargo_of(s,task)
 			for good in e.goods:
 				if not cargo.has(good) or not e.goods[good] is int or e.goods[good]<0 or e.goods[good]>cargo[good]:return false
 			if not crew_valid(s,e.crew,crew_of(task),cell,assigned,true):return false

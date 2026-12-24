@@ -217,8 +217,23 @@ func needs(b: Dictionary) -> Dictionary:
 		return Book.STAGES[b.stage].needs if on_skylark(b) else BOAT_COST
 	if b.kind in Geology.MINES and Geology.spent(s,b):return {}
 	if Book.RECIPES.has(b.kind):
-		return serving(b) if Book.RECIPES[b.kind].has("any") else Book.RECIPES[b.kind].needs
+		return serving(b) if Book.RECIPES[b.kind].has("any") else mixture(b)
 	return {}
+
+# What a batch takes. A good that may stand in for another one goes in when
+# the workshop holds more of it (research.gd). Once begun, it stays with that.
+func mixture(b:Dictionary) -> Dictionary:
+	var usual:Dictionary=Book.RECIPES[b.kind].needs
+	var swap:=Research.instead(s,b.kind)
+	if not swap:return usual
+	var other:bool=b.has("instead") if b.progress>0. else b.stock.get(swap[1],0)>b.stock.get(swap[0],0)
+	return swapped(usual,swap) if other else usual
+
+static func swapped(goods:Dictionary,swap:Array) -> Dictionary:
+	var other:=goods.duplicate()
+	other[swap[1]]=other[swap[0]]
+	other.erase(swap[0])
+	return other
 
 # The shipyard that builds the Skylark: the one that has begun, else the
 # first that is not building ships.
@@ -251,6 +266,9 @@ func batch(cell: int) -> Dictionary:
 	var b: Dictionary = s.sites[cell]
 	if ordering(b):return ordering(b).batch(self,cell)
 	var target := needs(b)
+	var swap:=Research.instead(s,b.kind) if b.ready else []
+	if swap and target.has(swap[0]) and not amount(cell,swap[0]):
+		if not incoming(cell,swap[0]) and (incoming(cell,swap[1]) or source_for(cell,swap[0])<0 and source_for(cell,swap[1])>=0):return swapped(target,swap)
 	if not b.ready or not target or not Book.RECIPES.get(b.kind,{}).has("any") or amount(cell,target.keys()[0]):return target
 	for test in [func(food):return incoming(cell,food)>0,func(food):return source_for(cell,food)>=0,
 		func(food):return s.sites.values().any(func(site):return not site.paused and Book.makes(site.kind,food))]:
@@ -406,7 +424,7 @@ func expedite(queues:Array) -> void:
 			var cell:int=group[(first+k)%group.size()]
 			var b:Dictionary=s.sites[cell]
 			if b.ready and b.kind in Book.HOMES:continue
-			var target:int=(wanted(cell) if ordering(b) or Book.RECIPES.get(b.kind,{}).has("any") else needs(b)).get(good,0)
+			var target:int=(wanted(cell) if ordering(b) or Book.RECIPES.get(b.kind,{}).has("any") or Research.instead(s,b.kind) else needs(b)).get(good,0)
 			if target<=0 or target<=input_count(cell,good)+incoming(cell,good):continue
 			var source:=source_for(cell,good)
 			if source<0:continue
@@ -431,7 +449,10 @@ func wanted(cell:int) -> Dictionary:
 	if b.kind in Geology.MINES and Geology.left(s,cell)<=Book.RECIPES[b.kind].units:return batch(cell)
 	var any:bool=Book.RECIPES[b.kind].has("any")
 	var room:={}
-	for good in Book.RECIPES[b.kind].needs:room[good]=LARDER if any else maxi(SHELF,2*target[good])
+	for good in Book.RECIPES[b.kind].needs if any else target:room[good]=LARDER if any else maxi(SHELF,2*target[good])
+	# Two goods that do the same share the room of one.
+	var swap:=Research.instead(s,b.kind)
+	for good in swap:room[good]=SHELF/2
 	return room
 
 # RttR noBuildingSite::calcDistributionPoints: what was ordered first is
@@ -955,10 +976,14 @@ func work(cell: int) -> void:
 	if recipe.has("tool") and not b.has("making"):
 		ToolOrders.start(s,cell)
 		if not b.has("making"):return
+	if b.progress<=0. and Research.INSTEAD.has(b.kind):
+		# The picture of the last batch stays until this one begins.
+		if needs(b)==recipe.needs:b.erase("instead")
+		else:b.instead=true
 	b.progress += STEP * pace(cell)
 	var made:int=b.get("turned",0)
 	if b.progress + 0.0001 >= work_seconds(b):
-		consume(b, serving(b) if recipe.has("any") else recipe.needs)
+		consume(b, needs(b))
 		if b.kind in Geology.MINES:Geology.extract(self,cell)
 		b.erase("turned")
 		if b.has("making"):
@@ -986,7 +1011,10 @@ func work(cell: int) -> void:
 func advance() -> void:
 	s.tick += 1
 	Climate.advance(self)
-	if s.has("research"):Research.advance(self)
+	if s.has("research"):
+		Research.advance(self)
+		if Research.has(s,"reserve"):Wildlife.tend(self)
+		if Research.has(s,"season"):Fishery.refill(self)
 	if s.has("burns"):Fire.advance(self)
 	if not s.has("home"):
 		Woodland.grow(s)

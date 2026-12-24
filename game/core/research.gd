@@ -19,19 +19,29 @@ const COLUMNS:=6
 const BRANCH:=5
 # In the order in which the campaign opens them. Whatever a discovery needs
 # stands before it, in its own subject or an earlier one.
-const SHARED:=[["salvage","roadbed","saddles","switchbacks","hypocaust"],[],[],[],[]]
-const PEOPLES:=[["concrete","crane","walls","tortoise","paving"],[],[],[],[]]
+const SHARED:=[["salvage","roadbed","saddles","switchbacks","hypocaust"],["nursery","reserve","season","canal","clinker"],[],[],[]]
+const PEOPLES:=[["concrete","crane","walls","tortoise","paving"],[],["turf","settlers","shields","furs","stockfish"],[],[]]
 const PAGES:={
 	"salvage":{"name":"Salvage","with":"board","deed":"Pulling down a building gives back half its planks and stone."},
 	"roadbed":{"name":"Roadbed","after":["salvage"],"with":"stone","deed":"Roads get wider and paved at 60% use instead of 80%."},
 	"saddles":{"name":"Pack saddles","after":["roadbed"],"with":"harness","deed":"A donkey carries two loads instead of one."},
 	"switchbacks":{"name":"Switchbacks","after":["roadbed"],"with":"stone","deed":"Slopes slow carriers only half as much."},
 	"hypocaust":{"name":"Hypocaust","after":["salvage"],"with":"glass","deed":"A bathhouse reaches 12 points far instead of nine."},
+	"nursery":{"name":"Tree nursery","with":"water","deed":"Foresters plant up to eight points away instead of six."},
+	"reserve":{"name":"Game reserve","after":["nursery"],"with":"grain","deed":"Twice as many young animals grow up inside your border."},
+	"season":{"name":"Closed season","after":["nursery"],"with":"fish","deed":"Fishing grounds near your fisheries slowly fill up again."},
+	"canal":{"name":"Canal boats","after":["season"],"with":"board","deed":"A waterway can be nine links long instead of five."},
+	"clinker":{"name":"Clinker hull","after":["canal"],"with":"fittings","deed":"Ships sail a quarter faster."},
 	"concrete":{"name":"Concrete","with":"stone","deed":"Large and special buildings need a third less stone."},
 	"crane":{"name":"Tread crane","after":["concrete"],"with":"oil","deed":"Buildings go up a quarter faster."},
 	"walls":{"name":"Camp walls","after":["concrete"],"with":"board","deed":"Every garrison has room for one more soldier."},
 	"tortoise":{"name":"Tortoise","after":["walls"],"with":"buckler","deed":"The first blow that would hit a soldier in a duel glances off his shield."},
-	"paving":{"name":"Ordered roads","with":"stone","deed":"A road can be paved for stone, without waiting for traffic."}
+	"paving":{"name":"Ordered roads","with":"stone","deed":"A road can be paved for stone, without waiting for traffic."},
+	"turf":{"name":"Turf walls","with":"board","deed":"Guardhouses and watchtowers need no stone."},
+	"furs":{"name":"Furs","with":"hide","deed":"The cold does not slow anybody who works outdoors."},
+	"stockfish":{"name":"Stockfish","after":["furs"],"with":"fish","deed":"The smokehouse takes fish as well as meat."},
+	"settlers":{"name":"Settlers’ ships","after":["turf"],"with":"cloth","deed":"A new colony starts with twice the goods."},
+	"shields":{"name":"Shield wall","after":["turf"],"with":"buckler","deed":"Two soldiers instead of one come to help against each attacker."}
 }
 const PARCHMENT:="leather"
 const MINUTE:=int(60*Calendar.HZ/Calendar.REAL_SECONDS)
@@ -43,6 +53,13 @@ const USE:=.6
 const REACH:=12
 const CRANE:=1.25
 const GOODS:=["board","stone"]
+const SPREAD:={"forester":["nursery",2]}
+const FERRY:=9
+const HULL:=1.25
+const TURF:=["post","fort"]
+# Whatever stands in for another good in a workshop: [the discovery, the
+# good of the recipe, the other one].
+const INSTEAD:={"pantry":["stockfish","meat","fish"]}
 
 static func on(s:Dictionary) -> bool:
 	return s.has("research")
@@ -249,14 +266,26 @@ static func quarters(s:Dictionary,kind:String) -> int:
 
 # What a building costs this town now.
 static func price(s:Dictionary,kind:String) -> Dictionary:
-	return lean(kind) if has(s,"concrete") else Book.COST[kind]
+	for id in CHEAPER:
+		if has(s,id):return lean(kind,id)
+	return Book.COST[kind]
 
-static func lean(kind:String) -> Dictionary:
+const CHEAPER:=["concrete","turf"]
+static func lean(kind:String,id:String) -> Dictionary:
 	var cost:Dictionary=Book.COST[kind]
-	if not cost.has("stone") or Plans.size_of(kind)<Plans.Size.LARGE:return cost
 	var less:=cost.duplicate()
-	less.stone-=roundi(cost.stone/3.)
+	match id:
+		"concrete" when cost.has("stone") and Plans.size_of(kind)>=Plans.Size.LARGE:less.stone-=roundi(cost.stone/3.)
+		"turf" when kind in TURF:less.erase("stone")
 	return less
+
+# How much further a trade walks to its work.
+static func spread(s:Dictionary,kind:String) -> int:
+	return SPREAD[kind][1] if SPREAD.has(kind) and has(s,SPREAD[kind][0]) else 0
+
+# [the good of the recipe, what may stand in for it], or nothing.
+static func instead(s:Dictionary,kind:String) -> Array:
+	return INSTEAD[kind].slice(1) if INSTEAD.has(kind) and has(s,INSTEAD[kind][0]) else []
 
 # Half of what the building had cost, rounded down for each good.
 static func salvage(s:Dictionary,b:Dictionary) -> Dictionary:
@@ -271,7 +300,7 @@ static func salvage(s:Dictionary,b:Dictionary) -> Dictionary:
 
 static func valid(s:Dictionary) -> bool:
 	for b in s.sites.values():
-		if b.has("price") and (not has(s,"concrete") or b.price!=lean(b.kind) or b.price==Book.COST[b.kind]):return false
+		if b.has("price") and (b.price==Book.COST[b.kind] or not CHEAPER.any(func(id):return has(s,id) and b.price==lean(b.kind,id))):return false
 	if not on(s):return s.sites.values().all(func(b):return b.kind!=KIND)
 	var r=s.research
 	if not r is Dictionary or Options.pick(s.get("options",{}),"research") or not r.get("made") is Array:return false

@@ -73,10 +73,16 @@ func school(rival) -> void:
 	assert(not Planner.due(town) and Research.KIND not in Planner.lacking(town,4))
 	s.tick=Planner.SCHOOL[2]*Research.MINUTE
 	assert(Planner.due(town) and Planner.lacking(town,4)[0]==Research.KIND)
-	assert(Planner.aim(town)=="salvage")
 	s.culture=0
 	assert(Planner.aim(town)=="concrete")
+	# Furs before the winter, and nothing for ships that nobody builds here.
 	s.culture=2
+	assert(Planner.aim(town)==("furs" if town.Climate.coming(s)==town.Climate.Air.COLD else "turf"))
+	s.research.made=["turf","shields","furs"]
+	assert(Planner.aim(town)=="salvage")
+	s.research.made=[]
+	s.culture=1
+	assert(Planner.aim(town)=="salvage")
 	for id in ["salvage","roadbed","switchbacks"]:s.research.made.append(id)
 	# Glass and harness are missing alike. Whoever supplies the last workshop
 	# comes first, and one that stands already is no reason to stop looking.

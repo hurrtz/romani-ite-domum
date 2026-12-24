@@ -53,7 +53,7 @@ func tree() -> void:
 				assert(id not in seen and Book.GOODS.has(page["with"]) and page["with"]!=Research.PARCHMENT and page.deed.ends_with("."))
 				seen.append(id)
 		assert(seen.size()==Research.size(culture))
-	assert(Research.size(0)==10 and Research.size(1)==5)
+	assert(Research.size(0)==15 and Research.size(1)==10 and Research.size(2)==15)
 	var s:Dictionary=town().s
 	var minutes:=0
 	var loads:=0
@@ -69,9 +69,9 @@ func opening() -> void:
 	assert(Research.choices(s)==[] and not Research.offered(s,"salvage"))
 	s=town([],0,[2,0,0,0,0,0]).s
 	assert(Research.choices(s)==["salvage"] and Research.offered(s,"roadbed") and not Research.offered(s,"saddles"))
-	assert(Research.counted([2,0,0,0,0,5],0)==7 and Research.counted([2,5,5,5,5,5],1)==2)
-	assert(Research.choices(town().s)==["salvage","concrete","paving"] and Research.choices(town([],2).s)==["salvage"])
-	assert(Research.unlock(s) and Research.choices(s)==["salvage","concrete","paving"] and not Research.unlock(s))
+	assert(Research.counted([2,0,0,0,0,5],0)==7 and Research.counted([2,5,5,5,5,5],1)==7)
+	assert(Research.choices(town().s)==["salvage","nursery","concrete","paving"] and Research.choices(town([],2).s)==["salvage","nursery","turf","furs"])
+	assert(Research.unlock(s) and Research.choices(s)==["salvage","nursery","concrete","paving"] and not Research.unlock(s))
 	# For nobody: no academy, for the opponents neither.
 	for off in [0,1]:
 		var sim:=Town.new()
@@ -270,7 +270,7 @@ func saddles() -> void:
 	assert(most==[2,3],str(most))
 
 func building() -> void:
-	assert(Research.lean("citadel").stone==Book.COST.citadel.stone-roundi(Book.COST.citadel.stone/3.) and Research.lean("mill")==Book.COST.mill)
+	assert(Research.lean("citadel","concrete").stone==Book.COST.citadel.stone-roundi(Book.COST.citadel.stone/3.) and Research.lean("mill","concrete")==Book.COST.mill)
 	var spans:=[]
 	for made in [[],["concrete","crane"]]:
 		var sim=town(made)
@@ -282,7 +282,7 @@ func building() -> void:
 				break
 		assert(sim.build(cell,"farm")=="")
 		var b:Dictionary=s.sites[cell]
-		assert(Book.cost(b)==(Research.lean("farm") if made else Book.COST.farm) and sim.needs(b)==Book.cost(b) and valid(s))
+		assert(Book.cost(b)==(Research.lean("farm","concrete") if made else Book.COST.farm) and sim.needs(b)==Book.cost(b) and valid(s))
 		assert(Shift.until(sim,func():return not sim.Blueprint.grading(b) and sim.missing(cell).is_empty() and sim.Assignments.ready(b),9000))
 		var from:int=s.tick
 		assert(Shift.until(sim,func():return b.ready,3000))

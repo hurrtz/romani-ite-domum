@@ -81,7 +81,7 @@ func _init() -> void:
 	assert(Shift.until(sim,func():return b.output==4,2400))
 	assert(sim.s.stumps.is_empty() and sim.s.regrowth.size()>=4)
 	for plot in sim.s.regrowth:
-		assert(sim.s.land[plot]=="tree" and G.hops(hut,plot)<=Trees.RADIUS)
+		assert(sim.s.land[plot]=="tree" and G.hops(hut,plot)<=sim.Trails.REACH.forester)
 	var record:=envelope(sim.s)
 	assert(disk.valid(record))
 	record.state.regrowth[G.HOME]=0

@@ -140,6 +140,15 @@ static func sprout(s:Dictionary,cell:int) -> void:
 	var key:=hash(Vector3i(s.seed,G.seed_key(cell),s.tick))
 	if posmod(key,SPAWNING)==0 and Terrain.meadow(s,cell):s.dens[cell]=s.tick+ticks(6000+posmod(key>>8,2000))
 
+# Where the young are left in peace, time runs twice as fast for them: the
+# next animal comes out of every tree inside the border after half as long.
+const PEACE:=10
+static func tend(town) -> void:
+	var s:Dictionary=town.s
+	if s.tick%PEACE:return
+	for den in s.get("dens",{}):
+		if s.dens[den]>s.tick and town.territory.has(den):s.dens[den]-=PEACE
+
 static func forget(s:Dictionary,cell:int) -> void:
 	if s.has("dens"):s.dens.erase(cell)
 

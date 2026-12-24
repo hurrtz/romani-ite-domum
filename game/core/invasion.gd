@@ -7,6 +7,7 @@ extends RefCounted
 # them. The founding Hall is the town: once an enemy soldier is inside, all
 # of it burns (owner, 2026-12-24).
 const Party=preload("expedition.gd")
+const Research=preload("research.gd")
 const Skirmish=preload("skirmish.gd")
 const Clash=Skirmish.Clash
 const Mettle=Skirmish.Mettle
@@ -292,7 +293,7 @@ static func willing(town,cell:int,attackers:int) -> Dictionary:
 		var one:=G.hops(a,cell)
 		var two:=G.hops(b,cell)
 		return one<two if one!=two else a<b)
-	var left:int=attackers*Watch.Command.setting(s,"aid")/Watch.Command.SCALE.aid
+	var left:int=attackers*(2 if Research.has(s,"shields") else 1)*Watch.Command.setting(s,"aid")/Watch.Command.SCALE.aid
 	var result:={}
 	for post in posts:
 		var ready:=Party.muster(s,post)

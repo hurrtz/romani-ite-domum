@@ -1,6 +1,7 @@
 extends RefCounted
 
 const G=preload("grid.gd")
+const Research=preload("research.gd")
 const WATER:="channel"
 
 # Only the flags are on land. A point off the land has six water triangles.
@@ -55,10 +56,14 @@ static func can_launch(town,n:int) -> bool:
 # GameWorldBase::GetMaxRoadLength for water roads).
 const MAX_LINKS := 5
 
+# With canal boats it may be longer (research.gd).
+static func longest(s:Dictionary) -> int:
+	return Research.FERRY if Research.has(s,"canal") else MAX_LINKS
+
 static func warning(town,path:Array,finish:=true) -> String:
 	var s:Dictionary=town.s
 	if not path or not s.markers.has(path.front()) or not landing(town,path.front()):return "Start at an owned shore flag"
-	if path.size()-1>MAX_LINKS:return "A ferry spans at most five links"
+	if path.size()-1>longest(s):return "A ferry spans at most %s links"%["nine" if longest(s)==Research.FERRY else "five"]
 	if finish:
 		if path.size()<3:return "Add at least two links"
 		if not landing(town,path.back()):return "End at a clear shore flag site"

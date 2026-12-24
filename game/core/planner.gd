@@ -25,8 +25,9 @@ const CROWD:=4
 # Real minutes after which an Easy, a Medium and a Hard opponent think of an
 # academy. The scholar begins some minutes later, an Easy one the latest.
 const SCHOOL:=[27,20,10]
-# Nobody lays roads to order here, so that is not worth a study.
-const IDLE:=["paving"]
+# Nobody lays roads to order here, sails, rows or smokes meat, so that is
+# not worth a study.
+const IDLE:=["paving","canal","clinker","settlers","stockfish"]
 
 const WOOD:=["lodge","forester","saw"]
 const STOCK:=16
@@ -73,7 +74,7 @@ static func lacking(town,posts:int) -> Array:
 	var rank:={}
 	for kind in list:rank[kind]=100.*maxi(0,have[kind]+1-FIRST.get(kind,1))/want[kind]+ORDER.find(kind)*.1-(1000. if poor and kind in WOOD else 0.)
 	# With the winter or the heat a season away nothing but wood is dearer.
-	if exposed(town).size()>=COLD and town.count(Climate.KIND,false)*CROWD<town.s.sites.values().filter(func(b):return Climate.workplace(b,Climate.coming(town.s))).size():
+	if exposed(town).size()>=COLD and town.count(Climate.KIND,false)*CROWD<town.s.sites.values().filter(func(b):return Climate.workplace(town.s,b,Climate.coming(town.s))).size():
 		list.append(Climate.KIND)
 		rank[Climate.KIND]=-500.
 	if due(town):
@@ -90,7 +91,7 @@ static func exposed(town) -> Array:
 	if not need:return []
 	var s:Dictionary=town.s
 	var area:=Climate.around(s,s.sites.keys().filter(func(n):return s.sites[n].kind==Climate.KIND and not s.sites[n].closing))
-	return s.sites.keys().filter(func(n):return not area.has(n) and Climate.workplace(s.sites[n],need))
+	return s.sites.keys().filter(func(n):return not area.has(n) and Climate.workplace(s,s.sites[n],need))
 
 # ---- What to find out next -----------------------------------------------
 
@@ -104,6 +105,7 @@ static func due(town) -> bool:
 static func aim(town) -> String:
 	var s:Dictionary=town.s
 	var list:=[]
+	if Climate.coming(s)==Climate.Air.COLD:list.append("furs")
 	if Climate.coming(s) and town.count(Climate.KIND):list.append("hypocaust")
 	list.append_array(Research.column(s.culture,Research.OWN))
 	for c in Research.OWN:list.append_array(Research.column(s.culture,c))

@@ -4,7 +4,6 @@ const Waytimes=preload("waytimes.gd")
 const G = preload("grid.gd")
 const Trails = preload("trails.gd")
 const Wildlife = preload("wildlife.gd")
-const RADIUS:int = Trails.REACH.forester
 
 enum Phase { LEAVE, DIG, PLANT, WATER, HOME }
 const LABELS := ["Walking to the plot","Preparing the soil","Planting a sapling","Watering the roots","Returning to the nursery"]
@@ -17,7 +16,7 @@ const WATER := 20/60.
 static func paths(s: Dictionary, cell: int) -> Dictionary:
 	var area:=Trails.reach(s,cell,Trails.OUT)
 	var result:={}
-	for ring in Trails.rings(cell,RADIUS):
+	for ring in Trails.rings(cell,Trails.span(s,"forester")):
 		for n in ring:
 			if area.depth.has(n):result[n]=Trails.route(area,n)
 	return result
@@ -143,7 +142,7 @@ static func valid(s: Dictionary) -> bool:
 			return false
 		if job.trail.size()<3 or job.trail.front()!=cell or job.trail[1]!=cell+b.facing or job.trail.back()!=job.tree or claims.has(job.tree):
 			return false
-		if job.trail.size()-1>Trails.OUT or G.hops(cell,job.tree)>RADIUS:return false
+		if job.trail.size()-1>Trails.OUT or G.hops(cell,job.tree)>Trails.span(s,"forester"):return false
 		for i in range(1,job.trail.size()):
 			if not s.land.has(job.trail[i]) or job.trail[i]-job.trail[i-1] not in G.STEPS:
 				return false

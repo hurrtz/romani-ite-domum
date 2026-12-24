@@ -71,7 +71,7 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 		Pen.Frames.small(on,base+Craft.hold(kind,sim.s.culture,Lens.side(b.facing))*Craft.axis(kind,sim.s.culture,Lens.side(b.facing)))
 		if kind=="market":Merchants.hitch(on,base,b)
 		if Craft.dining(sim.s,b):held=1.
-		Craft.draw(on,kind,base,ratio,Lens.side(b.facing),held,Craft.banquet(sim.s,b))
+		Craft.draw(on,kind,base,ratio,Lens.side(b.facing),held,Craft.second(sim.s,b))
 		if kind=="market":Merchants.shelves(on,base,b,maxf(ratio,held))
 		if kind=="stall" and ratio>0 and b.sale.good:
 			var aside:Vector2=Craft.pivot(kind,0,Lens.side(b.facing))-Craft.pivot(kind,0)

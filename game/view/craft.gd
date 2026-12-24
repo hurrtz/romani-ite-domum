@@ -49,6 +49,9 @@ const HELD := {
 }
 const BANQUET=preload("../art/banquets_atlas.gd")
 const SERVED=preload("../art/held_banquets_atlas.gd")
+# Houses that make the same thing in two ways, and how the second one looks at
+# work and at rest.
+const SECOND:={"inn":[BANQUET,SERVED],"pantry":[preload("../art/stockfish_atlas.gd"),preload("../art/held_stockfish_atlas.gd")]}
 const Frames = preload("frames.gd")
 
 # Guests finish the actual meal on the table. Switching the menu only
@@ -60,6 +63,9 @@ static func banquet(s:Dictionary,b:Dictionary) -> bool:
 	if b.kind!="inn":return false
 	return s.get("banquet_served",false) if dining(s,b) else b.get("banquet",false)
 
+static func second(s:Dictionary,b:Dictionary) -> bool:
+	return banquet(s,b) if b.kind=="inn" else b.has("instead") and SECOND.has(b.kind)
+
 # Donkeys and cattle move at eight pictures a real second, like the
 # working yards.
 static func graze(kind:String,nation:int,cell:int,seconds:float) -> int:
@@ -67,10 +73,10 @@ static func graze(kind:String,nation:int,cell:int,seconds:float) -> int:
 	var count:int=herd.PER_BANK
 	return (nation%herd.TEXTURES.size())*count+posmod(floori(seconds*(6. if kind=="apiary" else 25.))+cell*7,count)
 
-static func draw(on: Node2D, kind: String, base: Vector2, phase: float, side:int, held:=0., banquet_menu:=false) -> void:
+static func draw(on: Node2D, kind: String, base: Vector2, phase: float, side:int, held:=0., other:=false) -> void:
 	var nation:int=on.model.s.culture
 	var index:=source(kind,nation,phase)
-	var sheet=BANQUET if banquet_menu else YARDS[kind]
+	var sheet=SECOND[kind][0] if other else YARDS[kind]
 	var site:Dictionary=on.model.s.sites[on.staff.cell] if kind=="barracks" else {}
 	if kind=="barracks":sheet=training(site)
 	var flip:=axis(kind,nation,side).x<0
@@ -79,7 +85,7 @@ static func draw(on: Node2D, kind: String, base: Vector2, phase: float, side:int
 			if sheet.CAST[role][index%sheet.PER_BANK]==null:continue
 			on.staff.place(role,base+station(kind,nation,side,role,index%sheet.PER_BANK,site))
 	elif held>0. and kind in HELD:
-		sheet=SERVED if banquet_menu else HELD[kind]
+		sheet=SECOND[kind][1] if other else HELD[kind]
 		index=source(kind,nation%sheet.TEXTURES.size(),held)
 	elif kind in ANIMALS:
 		sheet=ANIMALS[kind]

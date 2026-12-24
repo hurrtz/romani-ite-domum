@@ -56,7 +56,7 @@ func run() -> void:
 			var n:int=action.phase
 			if aim==Vector2.ZERO:
 				aim=action.root
-				assert(sim.s.land[action.tree]=="" and G.hops(hut,action.tree)<=Trees.RADIUS)
+				assert(sim.s.land[action.tree]=="" and G.hops(hut,action.tree)<=sim.Trails.REACH.forester)
 			assert(aim==action.root)
 			if snapshots.has(n) or action.fraction<(.59 if n==2 else .41):
 				continue

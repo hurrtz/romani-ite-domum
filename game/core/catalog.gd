@@ -131,7 +131,7 @@ const DESCRIPTIONS := {
 	"hall": "Main store. Carriers collect surplus goods here.",
 	"lodge": "Fells trees for logs and clears land for buildings.",
 	"hunter":"Hunts deer and hares for meat and hides within nineteen points.",
-	"forester":"Plants saplings on free meadow within six points.",
+	"forester":"Plants saplings on free meadow nearby.",
 	"quarry": "Cuts stone from a nearby granite outcrop.",
 	"saw": "Saws each log into two planks.",
 	"house": "Small home for 4 residents. Supper speeds up carriers.",

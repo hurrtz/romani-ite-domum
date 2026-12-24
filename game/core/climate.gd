@@ -122,7 +122,7 @@ static func stoke(town,cell:int,b:Dictionary) -> void:
 static func hardship(town,cell:int) -> String:
 	var b:Dictionary=town.s.sites[cell]
 	if not town.air or b.closing or b.kind==KIND and b.ready:return ""
-	if b.ready and not workplace(b,town.air):return ""
+	if b.ready and not workplace(town.s,b,town.air):return ""
 	if comfort(town,cell,b.kind if b.ready else "")==1.:return ""
 	return ("Too cold: " if town.air==Air.COLD else "Too hot: ")+WORDS[severity(town.s)]
 
@@ -171,17 +171,23 @@ static func around(s:Dictionary,centres:Array) -> Dictionary:
 	return area
 
 static func comfort(town,cell:int,kind:="") -> float:
-	if not town.air or town.cosy.has(cell) or town.air==Air.COLD and kind in FIRES:return 1.
+	if not town.air or town.cosy.has(cell) or town.air==Air.COLD and (kind in FIRES or clad(town.s,kind)):return 1.
 	return PACE[severity(town.s)]
 
+# Whoever is out of doors all day: on the roads, on building sites and in
+# the trades of the woods, the fields and the shore. Furs keep them warm.
+const OUTDOORS:=["","lodge","forester","quarry","farm","pier","hunter"]
+static func clad(s:Dictionary,kind:String) -> bool:
+	return kind in OUTDOORS and Research.has(s,"furs")
+
 # Everybody who works at a fixed place and could be out in the cold.
-static func workplace(b:Dictionary,need:Air) -> bool:
-	return b.ready and not b.closing and (b.kind in Shares.Book.RECIPES or b.kind in TRADING) and not (need==Air.COLD and b.kind in FIRES)
+static func workplace(s:Dictionary,b:Dictionary,need:Air) -> bool:
+	return not (need==Air.COLD and clad(s,b.kind)) and b.ready and not b.closing and (b.kind in Shares.Book.RECIPES or b.kind in TRADING) and not (need==Air.COLD and b.kind in FIRES)
 
 # → [workplaces, those without a bathhouse near them].
 static func survey(town,need:Air) -> Array:
 	var area:=around(town.s,hearths(town.s,false))
-	var all:Array=town.s.sites.keys().filter(func(cell):return workplace(town.s.sites[cell],need))
+	var all:Array=town.s.sites.keys().filter(func(cell):return workplace(town.s,town.s.sites[cell],need))
 	return [all,all.filter(func(cell):return not area.has(cell))]
 
 static func advance(town) -> void:

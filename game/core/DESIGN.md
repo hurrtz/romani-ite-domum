@@ -145,7 +145,7 @@ The [workshop town](../tests/workshop_town_test.gd) allows 52,000 steps for its 
 
 **Decision · 2026-12-24.** [planner.gd](planner.gd) also chooses what a rival studies, from the state alone: `aim` names the next study, `workshops` the makers still missing for its goods, suppliers first. It goes down the whole chain even where a link stands already. Before that a glassworks without a sand pit stood idle for good. `army.gd` sets trades that work the coast only where they reach it. [steward.gd](steward.gd) lets the makers of rare goods rest at 12 in store, because a saddler left alone turned all the leather of a town into harness.
 
-**Measured · 2026-12-24.** Rivals left in peace for two and a half to three hours, on the same island with and without research. A Hard one has its academy after 14 minutes and the first discovery after 23, a Medium one after 24 and 30, an Easy one after 30 to 54 and 36 to 64. Those with five discoveries know all of them after 102 to 143 minutes. Soldiers after two and a half hours without and with: Jade Rivers, Hard 65 and 85; Saffron League, Medium 64 and 72; Aurelia, Hard 75 and 70, on another island 73 and 70. So the time and the stone for the academy cost about what they bring back.
+**Measured · 2026-12-24.** Rivals left in peace for two and a half to three hours, on the same island with and without research. A Hard one has its academy after 14 minutes and the first discovery after 23, a Medium one after 24 and 30, an Easy one after 30 to 54 and 36 to 64. Those with five discoveries know all of them after 102 to 143 minutes. Soldiers after two and a half hours without and with: Jade Rivers, Hard 65 and 85; Saffron League, Medium 64 and 72; Aurelia, Hard 75 and 70, on another island 73 and 70. So the time and the stone for the academy cost about what they bring back. The same holds for the Fjord Clans on Hard with the second pair of columns: 65 soldiers and 89 houses without, 68 and 92 with it, on another island 77 and 93, 77 and 95.
 
 The [wildlife](wildlife.gd) belongs to the island (`Frontier.SHARED`), and the first town moves it. An animal that is gone keeps its place in the list until the end of the tick, because the hunters of all towns point at places in that list.
 
@@ -307,6 +307,8 @@ Run the [ordinary village programme](../tests/full_town.gd) through unification,
 ## Research
 
 **Decision · 2026-12-24.** `s.research` holds the discoveries `made`, in order. It is missing where nobody studies, and then nothing else in the simulation changes. `open` counts the options per column and is missing where all of them are; `study`, `begun` (share and paid loads of each study started) and `told` (how much of its subject a chapter has announced) come and go. [research.gd](research.gd) is the only place that knows the tree. Every effect is read where its rule is worked out, with `Research.has(s,id)`, and keeps no state of its own, with two exceptions: a building site stores its `price` when concrete made it cheaper, so that a site begun before keeps what it was promised, and a duel counts the `cover` of the shields.
+
+A workshop that may take one good for another ([INSTEAD](research.gd)) decides when a batch begins and keeps `instead` on the site until the next one, for the rules and for the picture.
 
 A paver is a [patrol](patrol.gd) like the geologist. `laid` counts half links along `line`, so a save in the middle of a stretch goes on where it was. The links of which only half is laid are worked out from there (`halves`) and drawn, but count as earth until they are finished.
 

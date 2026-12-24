@@ -20,7 +20,7 @@
  "sheets": {
   "bucklers": "shieldmaker", "blades": "swordsmith", "ringmail": "armourer", "lasts": "cordwainer", "staves": "bowyer", "handles": "toolwright",
   "minting": "mint", "washing": "pan", "toolkits": "smith", "ironbars": "foundry", "ironmine": "mine", "coalmine": "coalpit", "goldmine": "goldpit", "granitemine": "granitepit", "charcoal": "kiln",
-  "serving": "inn", "banquets": "inn", "checking": "market", "kippering": "pantry", "nectar": "apiary", "training": "stable",
+  "serving": "inn", "banquets": "inn", "checking": "market", "kippering": "pantry", "stockfish": "pantry", "nectar": "apiary", "training": "stable",
   "husbandry": "ranch", "spinning": "loom", "grinding": "mill", "drawing": "well", "baking": "oven",
   "bazaar": "stall", "expeditions": "quartermaster", "weighing": "factor", "sifting": "sandpit",
   "gathering": "olive", "oilpress": "oil", "butchery": "butcher", "saddles": "saddler", "molten": "glassworks", "fittings": "fitter",

@@ -49,7 +49,7 @@ func run() -> void:
 	assert(offers(".open/options"))
 	await press(".open/research")
 	var page=tree()
-	assert(page.columns()==[0,5] and page.title()=="Research" and page.usual()=="salvage")
+	assert(page.columns()==[0,1,5] and page.title()=="Research" and page.usual()=="salvage")
 	assert(page.heading(0,Research.column(0,0))=="0 of 5 discovered" and page.heading(5,Research.column(0,5))=="Opens with a gate")
 	assert([page.state("salvage"),page.state("roadbed"),page.state("saddles"),page.state("concrete")]==[page.State.OPEN,page.State.WAITS,page.State.SHUT,page.State.SHUT])
 	assert(page.outlook(page.State.OPEN)=="Nobody studies yet. Build an academy.")
@@ -91,11 +91,11 @@ func shelf() -> void:
 	game.hud.front.open(game)
 	await press("open/new")
 	var page=game.hud.find("new").page
-	assert(page.studies(0)=="Research: 2 of 10" and page.studies(1)=="Research: 2 of 5")
+	assert(page.studies(0)=="Research: 2 of 15" and page.studies(1)=="Research: 2 of 10")
 	page.act([".advance","research","1"])
 	assert(page.studies(0)=="No research")
 	page.act([".usual"])
-	assert(page.studies(0)=="Research: 2 of 10")
+	assert(page.studies(0)=="Research: 2 of 15")
 
 func cheat() -> void:
 	var before:Array=game.treasury.opened.duplicate()
@@ -105,7 +105,7 @@ func cheat() -> void:
 	assert(not game.playtest_key(key))
 	game.winter=true
 	assert(game.playtest_key(key) and not game.sim.s.research.has("open"))
-	assert(game.sim.Research.choices(game.sim.s)==["salvage","concrete","paving"])
+	assert(game.sim.Research.choices(game.sim.s)==["salvage","nursery","concrete","paving"])
 	assert(game.playtest_key(key))
 	game.treasury.collect(game.sim.s)
 	assert(game.treasury.opened==before)
@@ -154,7 +154,7 @@ func letter() -> void:
 	game.set_speed(0)
 	assert(game.treasury.opened==[1,0,0,0,0] and game.hud.has("letter"))
 	await press("open/research")
-	assert(tree().columns()==[0,5] and tree().state("salvage")==tree().State.OPEN and tree().state("roadbed")==tree().State.SHUT)
+	assert(tree().columns()==[0,1,5] and tree().state("salvage")==tree().State.OPEN and tree().state("roadbed")==tree().State.SHUT)
 	# A wish fulfilled opens the next one and is written down within a second.
 	var s:Dictionary=game.sim.s
 	s.chapter=2

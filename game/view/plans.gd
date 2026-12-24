@@ -232,7 +232,7 @@ func warmth(sim,cell:int) -> void:
 		for i in G.FAN.size():
 			if not area.has(n+G.FAN[i]):draw_polyline(edge(n,i),Color("ffc978d8"),2.4,true)
 		var b:Dictionary=sim.s.sites.get(n,{})
-		if b and n!=cell and sim.Climate.workplace(b,sim.Climate.coming(sim.s)):outline(n,Color("ffd994"),2.,true)
+		if b and n!=cell and sim.Climate.workplace(sim.s,b,sim.Climate.coming(sim.s)):outline(n,Color("ffd994"),2.,true)
 
 # The flags at both ends of a way, drawn where none stands yet.
 func flags(sim,way:Array) -> void:

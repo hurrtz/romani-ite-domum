@@ -179,7 +179,7 @@ The [catalog](catalog.gd) owns recipes, barter terms, quantities and durations. 
 | Cattle farm and butcher | One grain and one water raise a head of cattle. The butcher makes a cut of meat and a hide from it. The butcher needs a cleaver. |
 | Stables | Grain and water raise a donkey, as in Settlers II. When a reinforced section needs one, take a free mule from the Hall. A mule assigned to a section leaves trade stock. |
 | Hunter’s hut | Pick a random unclaimed animal within nineteen points, reachable in fifty. Stalk it, shoot from four points away, walk to the kill and gut it. Any animal gives one cut of meat, as in Settlers II, and one hide. Deliver them at the hut, where a carrier collects them for households, the tannery or the Hall. The animal is gone. |
-| Apiary | Work near trees. Honey and ale at the inn give workshops 20% faster production for 45 seconds. Honey, bread and fish make provisions at the smokehouse. |
+| Apiary | Work near trees. Honey and ale at the inn give workshops 20% faster production for 45 seconds. |
 | Kiln and mines | The kiln burns logs into coal. Iron, coal, gold, granite and copper each have a mine, which needs its ore within two points of its mountain site. **Decision · 2026-12-22** (owner: as close to Settlers II as possible). One trade, the miner, works the four mines of Settlers II with a pick. Copper is ours and keeps its own miner. The kiln and the gold wash stay beside the mines as a second way to coal and gold. **Decision · 2026-12-22.** As in Settlers II, every mine takes fish, meat or bread, keeps up to two of each and eats one of whatever it holds most of. The foundry combines ore and coal into iron, which the toolsmith pairs with planks. |
 | Gold wash | Work near rock with fish and water. The mint strikes one coin from one gold and one coal. Coins promote guards. |
 | Pottery | Cut blocks of clay in a pit on any meadow. The potter fires them with charcoal. |
@@ -326,7 +326,7 @@ They help and decide nothing: none makes soldiers stronger or a trade produce mo
 
 ## Research
 
-**Decision · 2026-12-24** (owner). Each people has a [tree](research.gd) of discoveries in columns of five. Five subjects are shared by all, one for each chapter, and a sixth column belongs to one people alone. The first subject and the branch of Aurelia are in the game; the others follow, one people at a time.
+**Decision · 2026-12-24** (owner). Each people has a [tree](research.gd) of discoveries in columns of five. Five subjects are shared by all, one for each chapter, and a sixth column belongs to one people alone. The first two subjects and the branches of Aurelia and the Fjord Clans are in the game; the others follow, one people at a time.
 
 | | Roads and building (everybody) | Aurelia’s own |
 | --- | --- | --- |
@@ -336,6 +336,14 @@ They help and decide nothing: none makes soldiers stronger or a trade produce mo
 | 4 | Switchbacks: slopes slow carriers only half as much | Tortoise: the first blow that would hit a soldier in a duel glances off his shield |
 | 5 | Hypocaust: a bathhouse reaches 12 points far instead of nine | Ordered roads: a road can be paved for stone, without waiting for traffic |
 
+| | Woods and sea (everybody) | The Fjord Clans’ own |
+| --- | --- | --- |
+| 1 | Tree nursery: foresters plant up to eight points away instead of six | Turf walls: guardhouses and watchtowers need no stone |
+| 2 | Game reserve: twice as many young animals grow up inside the border | Settlers’ ships: a new colony starts with twice the goods |
+| 3 | Closed season: fishing grounds near a fishery slowly fill up again | Shield wall: two soldiers instead of one come to help against each attacker |
+| 4 | Canal boats: a waterway can be nine links long instead of five | Furs: the cold does not slow anybody who works outdoors |
+| 5 | Clinker hull: ships sail a quarter faster | Stockfish: the smokehouse takes fish as well as meat |
+
 - A town has one **academy** with one scholar and studies one thing at a time. The scholar needs no tool.
 - The first discovery takes 6 minutes at normal speed and 3 loads, every further one 2 minutes and one load more, whichever it is. Half of the loads, rounded up, are leather for parchment; the others are named by the discovery. Ten take two and a half hours, all thirty of a finished tree would take 17.
 - Each load lasts two minutes. Without the next one the scholar waits. Turning to something else loses nothing. A discovery stays when the academy goes.
@@ -344,9 +352,17 @@ They help and decide nothing: none makes soldiers stronger or a trade produce mo
 
 **Decision · 2026-12-24.** A road is paved to order by somebody with a spade from the nearest warehouse. They bring one stone for every two links that have none, lay it half a link at a time while the road stays in use, and go home. What is not needed goes back into the store. A road that is pulled up under their hands sends them home too.
 
-**Decision · 2026-12-24.** Opponents think of an academy after about 10, 20 and 27 minutes on Hard, Medium and Easy and begin to study some minutes later. They choose the wider bathhouse first when a winter is coming and they have one, then the branch of their people, then the rest, and leave for last what needs a workshop they lack. Then they build that workshop and everybody who supplies it. They never study ordered roads, because they do not order any.
+**Decision · 2026-12-24.** Opponents think of an academy after about 10, 20 and 27 minutes on Hard, Medium and Easy and begin to study some minutes later. They choose the wider bathhouse first when a winter is coming and they have one, then the branch of their people, then the rest, and leave for last what needs a workshop they lack. Then they build that workshop and everybody who supplies it. They never study what they do not use: ordered roads, ferries, ships and the smokehouse.
 
-The [effects check](research_test.gd) sets every discovery beside the same island without it.
+**Decision · 2026-12-24.** How the second pair works in detail:
+
+- The **reserve** lets time run twice as fast for the young animals of every tree inside the border. The [limit of the island](wildlife.gd) stays.
+- In the **closed season** one fish comes back every half hour to every point within reach of a fishery that was fished. A hut can catch about 25 in that time. A usual place on the shore has 11 to 15 such points and goes on at half its pace, where it would otherwise be empty after an hour.
+- **Furs** keep carriers, builders, woodcutters, foresters, stonecutters, farmers, fishers and hunters warm, on their own ground and on the roads. Workshops still need a bathhouse, and the heat stays as it is.
+- **Settlers’ ships** wait for twice the cargo. What the harbour does not need for itself is the first store of the colony. A ship already loaded sails with what she has.
+- With **stockfish** the smokehouse keeps three of each and uses what it has more of. A batch stays with what it began with, and a cod turns on the spit instead of the joint.
+
+The effects checks for the [first](research_test.gd) and the [second pair](woods_test.gd) set every discovery beside the same island without it.
 
 ## The island fair
 

@@ -36,7 +36,7 @@ static func way(ship:Dictionary,at:float) -> Vector2:
 static func pose(town,ship:Dictionary,alpha:float) -> Dictionary:
 	if ship.path.size()<2:
 		return {"pos":berth(town,ship),"axis":Vector2(1,.5),"sail":0.}
-	var at:=minf(ship.path.size()-1.,ship.position+alpha/Ships.EDGE_TICKS)
+	var at:=minf(ship.path.size()-1.,ship.position+alpha*Ships.knots(town.s))
 	# Look a little ahead and behind so that the bow comes round at a bend
 	# and does not flick between two edges of the lattice.
 	var axis:=way(ship,at+1.5)-way(ship,at-1.5)

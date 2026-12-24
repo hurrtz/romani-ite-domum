@@ -10,6 +10,7 @@ const CAPACITY:=40
 # A point takes 20 game frames; loading and unloading 200, a stop of an
 # exploring ship 300; it turns for home after 100 points (noShip.cpp:35-42).
 const EDGE_TICKS:=20./6.
+const Research:=preload("research.gd")
 const LOAD_TICKS:=33
 const LOOK_TICKS:=50
 const FAR:=100
@@ -304,7 +305,7 @@ static func advance(town) -> void:
 		match ship.phase:
 			"called","sailing":
 				var last:int=ship.at
-				ship.position=minf(ship.path.size()-1.,ship.position+1./EDGE_TICKS)
+				ship.position=minf(ship.path.size()-1.,ship.position+knots(s))
 				ship.at=ship.path[floori(ship.position+.0001)]
 				if ship.at!=last:
 					ship.travelled+=1
@@ -322,6 +323,10 @@ static func advance(town) -> void:
 			"lost":
 				if s.tick%ports().ORDER_TICKS==0:turn_home(town,ship)
 	if moved:town.update_sight()
+
+# Edges in one tick.
+static func knots(s:Dictionary) -> float:
+	return (Research.HULL if Research.has(s,"clinker") else 1.)/EDGE_TICKS
 
 static func arrive(town,ship:Dictionary) -> void:
 	var s:Dictionary=town.s
@@ -407,7 +412,7 @@ static func valid(s:Dictionary,assigned:Dictionary,guards:Dictionary) -> bool:
 		if ship.phase in ["ready"] and ship.task!="colony" or ship.phase=="look" and ship.task!="explore":return false
 		if ship.task in ["colony","explore"]:
 			var crew=ship.get("cargo",{}).get("people")
-			if not crew is Array or ship.cargo.guards or ship.cargo.goods!=ports().cargo_of(ship.task):return false
+			if not crew is Array or ship.cargo.guards or ship.cargo.goods not in [ports().cargo_of(s,ship.task),ports().cargo_of({},ship.task)]:return false
 			if not ports().crew_valid(s,crew,ports().crew_of(ship.task),-1,assigned):return false
 		elif not ports().load_valid(s,ship.get("cargo"),-1,assigned,guards):return false
 		if ship.task=="" and ports().size(ship.cargo):return false

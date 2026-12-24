@@ -137,7 +137,7 @@ func status(cell: int) -> String:
 		"forester":
 			if b.has("tending"):
 				return Forester.LABELS[Forester.phase(b.tending,b.progress)]
-			if Forester.choose(self,cell).is_empty():return "No free meadow within six points"
+			if Forester.choose(self,cell).is_empty():return "No free meadow within reach"
 			return "Resting before the next trip" if b.get("rest_until",0)>s.tick else "Ready to plant"
 		"farm":
 			if b.has("farming"):

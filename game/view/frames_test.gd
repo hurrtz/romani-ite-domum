@@ -152,10 +152,11 @@ func _init() -> void:
 	assert(Frames.origin(Large,1)==Vector2(4094,6))
 	assert(Frames.bounds(Large,1)==Rect2(42,18,258,267))
 	var inn=preload("craft.gd")
-	for menu in [inn.BANQUET,inn.SERVED]:
-		assert(menu.PER_BANK==inn.YARDS.inn.PER_BANK)
-		check_sheet(menu,Vector2(128,72),Vector2(64,53))
-	assert(inn.BANQUET.CAST==inn.YARDS.inn.CAST)
+	for kind in inn.SECOND:
+		for sheet in inn.SECOND[kind]:
+			assert(sheet.PER_BANK==inn.YARDS[kind].PER_BANK)
+			check_sheet(sheet,Vector2(128,72),Vector2(64,53))
+		assert(inn.SECOND[kind][0].CAST==inn.YARDS[kind].CAST)
 	for herd in preload("craft.gd").ANIMALS.values():
 		check_sheet(herd,Vector2(128,72),Vector2(64,53))
 	# Some work reaches higher than the common picture: the windlass of the

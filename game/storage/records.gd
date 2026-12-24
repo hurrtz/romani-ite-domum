@@ -7,6 +7,7 @@ const G = preload("../core/grid.gd")
 const Sea=preload("../core/waterways.gd")
 const Book = preload("../core/catalog.gd")
 const Warehouses=preload("../core/warehouses.gd")
+const Research=preload("../core/research.gd")
 
 # All save versions use these base fields. Read them before graph
 # construction, landmark placement or any processing that assumes a type.
@@ -59,6 +60,8 @@ static func site(s: Dictionary, cell: int, b: Variant) -> bool:
 			if not food is String or (food!="" and not food in Book.SUPPER):
 				return false
 	if b.has("banquet") and (b.kind!="inn" or not b.ready or not b.banquet is bool):
+		return false
+	if b.has("instead") and (not is_same(b.instead,true) or not b.ready or not Research.INSTEAD.has(b.kind) or not Research.has(s,Research.INSTEAD[b.kind][0])):
 		return false
 	if b.kind=="hall" and (not b.ready or b.closing):
 		return false

@@ -218,7 +218,7 @@ func prepare_art() -> void:
 			var seats=Workshop.Porches.PEOPLE
 			Pen.Frames.texture(seats,culture*seats.PER_BANK)
 		if Workshop.Craft.YARDS.has(kind):
-			var sheet=Workshop.Craft.BANQUET if Workshop.Craft.banquet(model.s,site) else Workshop.Craft.YARDS[kind]
+			var sheet=Workshop.Craft.SECOND[kind][0] if Workshop.Craft.second(model.s,site) else Workshop.Craft.YARDS[kind]
 			if kind=="barracks":sheet=Workshop.Craft.training(site)
 			Pen.Frames.texture(sheet,Workshop.Craft.source(kind,culture,0))
 		if not site.ready:

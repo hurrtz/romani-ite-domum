@@ -8,6 +8,8 @@ import {wrap,bound,noise,smooth,keys,walking,person,shade_,rod,billet,flames,ste
 // the fire, turns the joint on its crank, bastes it, cuts from the roast onto
 // a board and wraps three parcels of bread and meat. The spit stays on its
 // forks all the time, nobody carries it about by one end any more.
+// Those who know stockfish do the same with a cod (fish).
+let fish=false
 const COUNT=256,FIRE=2,TURN=36,ROUND=28,BASTE=TURN+ROUND*2,AGAIN=BASTE+32,SLICE=AGAIN+ROUND+6,CUT=14
 const LAY=SLICE+CUT*2,WRAP=LAY+24,FOLD=10,LIFT=WRAP+FOLD*3
 const spit=-26,axis=-19,CRANK=[-6,axis],JUG=[9,-11]
@@ -39,6 +41,7 @@ const meat=[[0x7d2430,0xb5352f,0xd9574a,0xff9c80],[0x4a1c14,0x8a3a1b,0xb9582a,0x
 const spin=f=>tau*((clamp((f-TURN)/(BASTE-TURN))*2)+clamp((f-AGAIN)/ROUND))
 const done=f=>keys(f,[TURN,0],[TURN+ROUND-2,.45],[BASTE,.45],[AGAIN+ROUND,1])
 function roast(s,f){
+  if(fish)return cod(s,f)
   const turn=spin(f),brown=done(f),less=clamp((f-SLICE)/(CUT*2))
   const crank=[CRANK[0]+sin(turn),CRANK[1]+4*cos(turn)]
   rod(s,[spit-20,axis],[CRANK[0],axis],2,[0x3b3840,0x57525c,0x77717a,0xb9b4b0,0xe8e4da])
@@ -66,6 +69,58 @@ function roast(s,f){
   rod(s,crank,[crank[0]+3.5,crank[1]],3)
   return crank
 }
+// A cod is deeper than it is wide. Turning, it shows its flank, its belly,
+// the other flank and its back, and gets narrower in between.
+const skin=[[0x4d5c55,0x82927c,0xb6bfa3,0xecefdd],[0x7c4418,0xc27c2a,0xe9b04e,0xffe6a6]]
+const flesh=[0x7a4a2a,0xf0d2a0,0xfff4dc]
+const deep=u=>keys(u,[-28,3],[-25,6],[-18,9.6],[-8,11],[3,9],[11,5],[15,3])
+function cod(s,f){
+  const turn=spin(f),brown=done(f),cut=f<SLICE+8?99:f<SLICE+CUT+8?12:7
+  const crank=[CRANK[0]+sin(turn),CRANK[1]+4*cos(turn)]
+  rod(s,[spit-20,axis],[CRANK[0],axis],2,[0x3b3840,0x57525c,0x77717a,0xb9b4b0,0xe8e4da])
+  s.fine(()=>{
+    const X=2*spit+2,Y=2*axis,up=cos(turn),near=-sin(turn)
+    const tone=(u,k,lit)=>skin[.5+.3*sin(u*.45+2*k)+.2*sin(2*k-u*.21)<brown*1.05?1:0][Math.max(0,Math.min(3,lit))]
+    // Fins stand off the back and the belly, whichever way that points now.
+    const fin=(from,till,high,side)=>{
+      for(let u=from;u<=till&&u<cut;u++){
+        const q=(u-from)/(till-from),h=high*Math.sin(Math.PI*Math.min(1,.25+q*.75)),a=deep(u)-1,b=a+h
+        for(let r=a;r<=b;r+=.5)s.dot(X+u,round(Y-side*r*up),r>b-1?0x3a2a22:tone(u,1,(u&1)+1))
+      }
+    }
+    const fins=front=>{
+      if(near>0===front){fin(-15,-7,6,1);fin(-4,4,5,1);fin(7,12,3.5,1)}
+      if(near<0===front){fin(-3,4,4,-1);fin(6,12,3,-1)}
+    }
+    fins(false)
+    if(cut>20)for(let u=13;u<=22;u++){
+      const h=Math.max(1.4,(2.6+(u-13)*.75)*Math.abs(up)),notch=u>19?(u-19)*1.6*Math.abs(up):0
+      for(let v=-round(h);v<=round(h);v++)if(Math.abs(v)>=notch)s.dot(X+u,Y+v,Math.abs(v)===round(h)||u===22||notch&&Math.abs(v)<notch+1?0x3a2a22:tone(u,v,(u+v&1)+(v<0?1:0)))
+    }
+    for(let u=-28;u<=15&&u<=cut;u++){
+      const r=Math.hypot(deep(u)*up,deep(u)*.62*sin(turn)),h=round(r)
+      for(let v=-h;v<=h;v++){
+        // 0 is one flank, half a turn the other; a quarter less is the back.
+        const a=wrap(Math.asin(bound(v/r,-1,1))+turn+tau/4,tau),k=a<tau/2?a:tau-a
+        const edge=Math.abs(v)===h||u===-28,shade=v<-r*.5?1:v>r*.55?-1:0,spot=noise(u>>1,round(k*4)+(a>tau/2?9:0))
+        let color=tone(u,a,shade+(k<.9?0:k<2.1?1:2)-(spot<.24&&k<2.1?1:0))
+        if(Math.abs(k-1.42)<.13&&u>-18)color=tone(u,a,3)
+        if(u===-18||u===-17&&k>1)color=tone(u,a,0)
+        if(u<-24&&Math.abs(k-1.95)<.2)color=0x3a2a22
+        if(Math.abs(u+22)<1.2&&Math.abs(k-1.12)<.34)color=u===-22&&k<1.15?0xfff6de:0x1d1618
+        if(Math.abs(u+10)<1||Math.abs(u-5)<1)color=shade>0?0xfff4e4:0xb99a78
+        s.dot(X+u,Y+v,edge?0x3a2a22:u>=cut-1?(v*v+2<r*r*.5?flesh[2]:flesh[1]):color)
+      }
+    }
+    fins(true)
+  })
+  rod(s,CRANK,crank,2,[0x3b3840,0x57525c,0x77717a,0xb9b4b0,0xe8e4da])
+  rod(s,crank,[crank[0]+3.5,crank[1]],3)
+  return crank
+}
+// Outline, body and shine of a slice, and what shows of it on the bread.
+const slice=()=>fish?[flesh[0],flesh[1],flesh[2]]:[0x3f1717,0xd9674a,0xffc766]
+const filling=()=>fish?[0xf0d2a0,0xfff4dc,0xb9772c]:[0xc0562c,0xf0a060,0x8f3a22]
 function sizzle(s,f){
   // Fat drips into the embers and flares up.
   const k=heat(f)*smooth((f-TURN)/20)
@@ -79,7 +134,7 @@ const logs=(s,n)=>{if(n)shade_(s,woodpile[0],9,9,2);for(let i=0;i<n;i++)billet(s
 // Bread on a square of linen, meat on top, corners over it, tied with cord.
 function ration(s,x,y,filled,fold){
   at(s,0,0,()=>s.fine(()=>{
-    const X=round(2*x),Y=round(2*y),c=[0xb9915e,0xe2c391,0xf6e2ba,0xfff6de]
+    const X=round(2*x),Y=round(2*y),c=[0xb9915e,0xe2c391,0xf6e2ba,0xfff6de],layer=filling()
     for(let j=0;j<4;j++)for(let i=-7-j;i<=7+(3-j);i++)s.dot(X+i,Y-3+j,j===3||i===-7-j||i===10-j?0x5a3a22:c[2])
     const w=6,high=8
     for(let i=-w;i<=w;i++)for(let j=0;j<=high;j++){
@@ -87,7 +142,7 @@ function ration(s,x,y,filled,fold){
       if(j>top)continue
       const cover=fold>=1||(i+w)/(2*w)<fold*.9||i>w-fold*3
       const edge=Math.abs(i)===w||j===top||j===0
-      let color=edge?0x3f2217:j>5&&filled?(i%3?0xc0562c:0xf0a060):j>3&&filled?0x8f3a22:tint(0xe08a3c,i<-1?22:i>3?-26:0)
+      let color=edge?0x3f2217:j>5&&filled?(i%3?layer[0]:layer[1]):j>3&&filled?layer[2]:tint(0xe08a3c,i<-1?22:i>3?-26:0)
       if(!filled&&j>5)color=edge?0x3f2217:0xf6cf86
       if(cover&&fold>0)color=edge?0x5a3a22:c[i<-3?3:i<3?2:1]
       s.dot(X+i,Y-1-j,color)
@@ -158,7 +213,7 @@ function baste(s,n,f){
 function slices(s,[x,y],count){
   s.fine(()=>{
     plank(s,woods(s.joinery??0),2*x-9,2*y,2*x+9,2*y,3,3)
-    for(let i=0;i<count;i++){const u=round(2*x-4+i*6),v=round(2*y-2-i);s.ellipse(u,v,5,2,0x3f1717);s.ellipse(u,v,4,1,0xd9674a);s.line(u-3,v-1,u+2,v-1,0xffc766)}
+    for(let i=0;i<count;i++){const u=round(2*x-4+i*6),v=round(2*y-2-i);const c=slice();s.ellipse(u,v,5,2,c[0]);s.ellipse(u,v,4,1,c[1]);s.line(u-3,v-1,u+2,v-1,c[2])}
   })
 }
 function blade(s,[x,y],angle){
@@ -174,14 +229,14 @@ function carve(s,n,f){
     slices(s,[-14,-9],count)
     blade(s,hand,Math.PI-.12)
   })
-  if(c>=6&&c<9)s.fine(()=>{const y=mix(-28,-20,(c-6)/3);s.ellipse(2*face-2,y,2,5,0x3f1717);s.ellipse(2*face-2,y,1,4,0xe98a72)})
+  if(c>=6&&c<9)s.fine(()=>{const y=mix(-28,-20,(c-6)/3);s.ellipse(2*face-2,y,2,5,slice()[0]);s.ellipse(2*face-2,y,1,4,fish?flesh[1]:0xe98a72)})
 }
 function serve(s,n,f){
   if(f<WRAP){
     // Over to the bench, the slices slide onto the bread.
     const u=f-LAY,x=keys(u,[0,-2],[9,9,'even'],[12,9],[19,13,'even'],[24,PLACE-GAP-11,'even']),turn=u>2,at_=keys(u,[0,[-14,-9]],[4,[6,-16]],[9,[17,-19]],[19,[25,-19]],[24,[14.5,-16]]),left=keys(u,[10,2],[18,0])
     person(s,n,21,f,[x,mix(7,5,clamp(u/9))],{near:[at_[0]+(turn?-3.5:5),at_[1]+1],far:[at_[0]+(turn?1:1),at_[1]+.6],left:!turn,step:walking(u,[0,9],[13,24]),lean:1.5+keys(u,[8,0],[12,1.5]),nod:1.5,grips:2},()=>slices(s,at_,Math.ceil(left)))
-    if(u>8&&u<20)s.fine(()=>{const q=wrap(u-8,4)/4,i=Math.floor((u-8)/4),y=mix(-36,-31,q*q);s.ellipse(2*(PLACE+(i-1)*GAP),y,5,2,0x3f1717);s.ellipse(2*(PLACE+(i-1)*GAP),y,4,1,0xd9674a)})
+    if(u>8&&u<20)s.fine(()=>{const q=wrap(u-8,4)/4,i=Math.floor((u-8)/4),y=mix(-36,-31,q*q);s.ellipse(2*(PLACE+(i-1)*GAP),y,5,2,slice()[0]);s.ellipse(2*(PLACE+(i-1)*GAP),y,4,1,slice()[1])})
     return
   }
   if(f<LIFT){
@@ -202,3 +257,5 @@ function still(s,f){
   roast(s,f)
 }
 sheet('kippering',COUNT,smoke,still)
+fish=true
+sheet('stockfish',COUNT,smoke,still)

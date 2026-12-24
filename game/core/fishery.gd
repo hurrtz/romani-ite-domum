@@ -62,6 +62,19 @@ static func emptied(town,n:int) -> void:
 		if b.ready and before and G.hops(cell,n)<=Trails.REACH.pier+1 and not reachable(town,cell):
 			town.notice("Land",cell,"No more fish in range of this hut.")
 
+# With a closed season one fish comes back every half hour to each point
+# near a fishery that has been fished.
+const REFILL:=6000
+static func refill(town) -> void:
+	var s:Dictionary=town.s
+	if s.tick%REFILL:return
+	var huts:Array=s.sites.keys().filter(func(cell):return s.sites[cell].kind=="pier" and s.sites[cell].ready)
+	for n in s.get("fish",{}).keys():
+		if not huts.any(func(cell):return G.hops(cell,n)<=Trails.REACH.pier+1):continue
+		s.fish[n]+=1
+		if s.fish[n]>=SHOAL:s.fish.erase(n)
+	for cell in huts:town.footpaths.erase([cell,"pier"])
+
 # A coast point within reach, for the shipyard (nofShipWright.cpp:27,57)
 # and for workshops that use the shore.
 static var _shores:={}
