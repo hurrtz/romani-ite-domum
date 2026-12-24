@@ -459,7 +459,7 @@ static func visit(s: Dictionary, m: Dictionary, e: Dictionary) -> void:
 		if m.elapsed >= stay(m,e):
 			m.result = m.choice
 			if m.choice=="caravan":
-				m.pack = Exchange.packs(e,true)
+				m.pack = Exchange.packs(e,true,s)
 			next(m,"back")
 		return
 	if m.elapsed % ROUND_TICKS != 0:
@@ -473,7 +473,7 @@ static func report(m: Dictionary, e: Dictionary, town) -> String:
 	if e.id==Cairn.ID:return "Dug up and brought home: %s. It is in the treasury now."%Artifacts.NAMES[Artifacts.find(town.s.campaign.port)].to_lower()
 	var name: String = Atlas.NAMES[e.id]
 	match m.result:
-		"caravan": return "%s traded with you: %s."%[name,Book.label(Exchange.deal(e).bring).to_lower()]
+		"caravan": return "%s traded with you: %s."%[name,Book.label(Exchange.brings(town.s,e)).to_lower()]
 		"medal": return "Games at %s won by 3 to %d. A medal for each of the team." % [name,m.rounds.size()-3]
 		"rematch": return "Games at %s lost by %d to 3." % [name,score(m)]
 		"offer": return "%s has joined you and sends a soldier." % name
@@ -632,7 +632,7 @@ static func valid(s: Dictionary) -> bool:
 	if m.has("yard")!=(m.choice=="battle") or m.has("yard") and (not m.yard is int or not s.land.has(m.yard) or G.hops(m.yard,m.cell)>4):return false
 	if m.has("fallen")!=(m.has("fight") or m.choice=="battle" and m.stage=="back") or not m.get("fallen",0) is int or m.get("fallen",0)<0:return false
 	if m.choice=="caravan" and m.stage!="packing":
-		if not m.get("pack") is Dictionary or m.pack!=Exchange.packs(e,m.stage=="back"):
+		if not m.get("pack") is Dictionary or m.pack not in [Exchange.packs(e,m.stage=="back"),Exchange.packs(e,m.stage=="back",s)]:
 			return false
 	elif m.has("pack"):
 		return false

@@ -12,6 +12,7 @@ const Plans:=preload("blueprints.gd")
 const G:=preload("grid.gd")
 
 const KIND:="academy"
+const MINES:=["mine","coalpit","granitepit","goldpit"]
 # One subject for each chapter, then the people's own branch.
 const SUBJECTS:=["Roads and building","Woods and sea","Mountain and fire","Fields and water","The watch"]
 const OWN:=5
@@ -19,8 +20,9 @@ const COLUMNS:=6
 const BRANCH:=5
 # In the order in which the campaign opens them. Whatever a discovery needs
 # stands before it, in its own subject or an earlier one.
-const SHARED:=[["salvage","roadbed","saddles","switchbacks","hypocaust"],["nursery","reserve","season","canal","clinker"],[],[],[]]
-const PEOPLES:=[["concrete","crane","walls","tortoise","paving"],[],["turf","settlers","shields","furs","stockfish"],[],[]]
+const SHARED:=[["salvage","roadbed","saddles","switchbacks","hypocaust"],["nursery","reserve","season","canal","clinker"],
+	["marks","rations","galleries","kilns","bellows"],[],[]]
+const PEOPLES:=[["concrete","crane","walls","tortoise","paving"],["brick","sluices","manuscripts","quilted","caravan"],["turf","settlers","shields","furs","stockfish"],[],[]]
 const PAGES:={
 	"salvage":{"name":"Salvage","with":"board","deed":"Pulling down a building gives back half its planks and stone."},
 	"roadbed":{"name":"Roadbed","after":["salvage"],"with":"stone","deed":"Roads get wider and paved at 60% use instead of 80%."},
@@ -32,11 +34,21 @@ const PAGES:={
 	"season":{"name":"Closed season","after":["nursery"],"with":"fish","deed":"Fishing grounds near your fisheries slowly fill up again."},
 	"canal":{"name":"Canal boats","after":["season"],"with":"board","deed":"A waterway can be nine links long instead of five."},
 	"clinker":{"name":"Clinker hull","after":["canal"],"with":"fittings","deed":"Ships sail a quarter faster."},
+	"marks":{"name":"Survey marks","with":"board","deed":"A geologist’s signs stay for good."},
+	"rations":{"name":"Miners’ rations","after":["marks"],"with":"bread","deed":"One meal lasts a miner for two loads."},
+	"galleries":{"name":"Deep galleries","after":["rations"],"with":"log","deed":"A mine that is worked out goes on at a quarter of its pace."},
+	"kilns":{"name":"Tight kilns","after":["nursery"],"with":"clay","deed":"A charcoal kiln gets four loads of coal from a log instead of three."},
+	"bellows":{"name":"Bellows","after":["kilns"],"with":"hide","deed":"A foundry smelts two loads of ore with one load of coal."},
 	"concrete":{"name":"Concrete","with":"stone","deed":"Large and special buildings need a third less stone."},
 	"crane":{"name":"Tread crane","after":["concrete"],"with":"oil","deed":"Buildings go up a quarter faster."},
 	"walls":{"name":"Camp walls","after":["concrete"],"with":"board","deed":"Every garrison has room for one more soldier."},
 	"tortoise":{"name":"Tortoise","after":["walls"],"with":"buckler","deed":"The first blow that would hit a soldier in a duel glances off his shield."},
 	"paving":{"name":"Ordered roads","with":"stone","deed":"A road can be paved for stone, without waiting for traffic."},
+	"brick":{"name":"Mud brick","with":"clay","deed":"Small and medium buildings need one plank less."},
+	"sluices":{"name":"Sluices","after":["brick"],"with":"log","deed":"The gold wash works without food."},
+	"manuscripts":{"name":"House of manuscripts","after":["brick"],"with":"board","deed":"Every further discovery takes a quarter less time."},
+	"quilted":{"name":"Quilted armour","with":"cloth","deed":"A recruit can wear cloth instead of mail."},
+	"caravan":{"name":"Caravanserai","with":"harness","deed":"Trade with a village brings one more of each good."},
 	"turf":{"name":"Turf walls","with":"board","deed":"Guardhouses and watchtowers need no stone."},
 	"furs":{"name":"Furs","with":"hide","deed":"The cold does not slow anybody who works outdoors."},
 	"stockfish":{"name":"Stockfish","after":["furs"],"with":"fish","deed":"The smokehouse takes fish as well as meat."},
@@ -59,7 +71,14 @@ const HULL:=1.25
 const TURF:=["post","fort"]
 # Whatever stands in for another good in a workshop: [the discovery, the
 # good of the recipe, the other one].
-const INSTEAD:={"pantry":["stockfish","meat","fish"]}
+const INSTEAD:={"pantry":["stockfish","meat","fish"],"barracks":["quilted","mail","cloth"]}
+# What a workshop needs only for every second batch, and what it does not
+# need any more. Miners eat whatever there is.
+const SPARED:={"mine":["rations",""],"coalpit":["rations",""],"goldpit":["rations",""],"granitepit":["rations",""],"foundry":["bellows","coal"]}
+const WITHOUT:={"pan":["sluices","fish"]}
+# One piece more: [the discovery, in every how many batches].
+const MORE:={"kiln":["kilns",1]}
+const LEARNED:=.75
 
 static func on(s:Dictionary) -> bool:
 	return s.has("research")
@@ -136,7 +155,7 @@ static func choices(s:Dictionary) -> Array:
 # The first discovery on an island takes six minutes and three loads, each
 # further one two minutes and one load more.
 static func ticks(s:Dictionary) -> int:
-	return (6+2*s.research.made.size())*MINUTE
+	return roundi((6+2*s.research.made.size())*MINUTE*(LEARNED if has(s,"manuscripts") else 1.))
 
 static func loads(s:Dictionary) -> int:
 	return 3+s.research.made.size()
@@ -270,12 +289,15 @@ static func price(s:Dictionary,kind:String) -> Dictionary:
 		if has(s,id):return lean(kind,id)
 	return Book.COST[kind]
 
-const CHEAPER:=["concrete","turf"]
+const CHEAPER:=["concrete","brick","turf"]
 static func lean(kind:String,id:String) -> Dictionary:
 	var cost:Dictionary=Book.COST[kind]
 	var less:=cost.duplicate()
 	match id:
 		"concrete" when cost.has("stone") and Plans.size_of(kind)>=Plans.Size.LARGE:less.stone-=roundi(cost.stone/3.)
+		"brick" when cost.has("board") and kind not in MINES and Plans.size_of(kind)<Plans.Size.LARGE:
+			less.board-=1
+			if not less.board:less.erase("board")
 		"turf" when kind in TURF:less.erase("stone")
 	return less
 
@@ -286,6 +308,30 @@ static func spread(s:Dictionary,kind:String) -> int:
 # [the good of the recipe, what may stand in for it], or nothing.
 static func instead(s:Dictionary,kind:String) -> Array:
 	return INSTEAD[kind].slice(1) if INSTEAD.has(kind) and has(s,INSTEAD[kind][0]) else []
+
+# What a batch takes when nothing is spared or swapped.
+static func recipe(s:Dictionary,kind:String) -> Dictionary:
+	var goods:Dictionary=Book.RECIPES[kind].needs
+	if not WITHOUT.has(kind) or not has(s,WITHOUT[kind][0]):return goods
+	goods=goods.duplicate()
+	goods.erase(WITHOUT[kind][1])
+	return goods
+
+# After a batch with everything comes one that goes without.
+static func alternate(s:Dictionary,b:Dictionary) -> void:
+	if b.erase("spared") or not SPARED.has(b.kind) or not has(s,SPARED[b.kind][0]):return
+	b.spared=true
+
+# What a batch brings. The count of the workshop tells whose turn it is, so
+# nothing else has to be remembered.
+static func yields(s:Dictionary,b:Dictionary,goods:Dictionary) -> Dictionary:
+	if not MORE.has(b.kind) or not has(s,MORE[b.kind][0]):return goods
+	var every:int=MORE[b.kind][1]
+	var units:int=Book.RECIPES[b.kind].units
+	if every>1 and b.output%(every*units+1)!=(every-1)*units:return goods
+	var more:=goods.duplicate()
+	more[Book.RECIPES[b.kind].out]+=1
+	return more
 
 # Half of what the building had cost, rounded down for each good.
 static func salvage(s:Dictionary,b:Dictionary) -> Dictionary:
@@ -298,8 +344,14 @@ static func salvage(s:Dictionary,b:Dictionary) -> Dictionary:
 
 # ---- Saved islands -------------------------------------------------------
 
+static func site(s:Dictionary,b:Dictionary) -> bool:
+	if b.has("instead") and (not is_same(b.instead,true) or not b.ready or not INSTEAD.has(b.kind) or not has(s,INSTEAD[b.kind][0])):return false
+	if b.has("spared") and (not is_same(b.spared,true) or not b.ready or not SPARED.has(b.kind) or not has(s,SPARED[b.kind][0])):return false
+	return not b.has("deep") or is_same(b.deep,true) and b.ready and b.kind in MINES and has(s,"galleries")
+
 static func valid(s:Dictionary) -> bool:
 	for b in s.sites.values():
+		if not site(s,b):return false
 		if b.has("price") and (b.price==Book.COST[b.kind] or not CHEAPER.any(func(id):return has(s,id) and b.price==lean(b.kind,id))):return false
 	if not on(s):return s.sites.values().all(func(b):return b.kind!=KIND)
 	var r=s.research

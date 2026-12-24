@@ -198,7 +198,7 @@ static func hidden(kind:String,nation:int) -> bool:
 
 # `phase` is the share of the batch done so far.
 static func waiting(kind:String,role:int,place:int,s:Dictionary,cell:int,phase:=0.,turn:=0) -> Vector2:
-	return stand(kind,role,place,s,cell,Batches.sheet(kind,phase),turn)
+	return stand(kind,role,place,s,cell,Batches.sheet(kind,phase,Batches.long(s.sites.get(cell,{}))),turn)
 
 # The same for a point of the drawing itself.
 static func stand(kind:String,role:int,place:int,s:Dictionary,cell:int,phase:=0.,turn:=0) -> Vector2:

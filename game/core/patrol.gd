@@ -195,14 +195,15 @@ static func motion(s:Dictionary,trip:Dictionary,partial:float) -> Vector2:
 
 static func signs(s:Dictionary) -> Dictionary:
 	var standing:={}
+	var stays:=Research.has(s,"marks")
 	for cell in s.get("signs",{}):
-		if s.signs[cell].until>s.tick:standing[cell]=s.signs[cell]
+		if (stays or s.signs[cell].until>s.tick) and not s.markers.has(cell) and not G.occupied(s,cell):standing[cell]=s.signs[cell]
 	return standing
 
 # RttR nofGeologist::isNodeGood: walkable, no sign, flag or tree on it.
 static func good(s:Dictionary,cell:int) -> bool:
 	if not s.land.has(cell) or s.land[cell]!="" or s.markers.has(cell) or G.occupied(s,cell):return false
-	if s.get("signs",{}).has(cell) and s.signs[cell].until>s.tick:return false
+	if s.get("signs",{}).has(cell) and (Research.has(s,"marks") or s.signs[cell].until>s.tick):return false
 	return Ground.passable(s,cell)
 
 # Breadth-first walk off the roads, at most `limit` edges.
@@ -306,8 +307,9 @@ static func place(town,flag:int,trip:Dictionary) -> void:
 	var s:Dictionary=town.s
 	var cell:int=trip.target
 	if not s.has("signs"):s.signs={}
-	for n in s.signs.keys():
-		if s.signs[n].until<=s.tick:s.signs.erase(n)
+	if not Research.has(s,"marks"):
+		for n in s.signs.keys():
+			if s.signs[n].until<=s.tick:s.signs.erase(n)
 	var ore:=Lands.ore(s,cell)
 	var units:=Lands.units(s,cell) if ore else 0
 	s.signs[cell]={"ore":ore,"units":units,"until":s.tick+SIGN_TICKS}

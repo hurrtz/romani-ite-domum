@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Atlas = preload("landmarks.gd")
+const Research = preload("research.gd")
 
 # Each partner cycles through three commissions. The animal is on
 # loan to the caravan and always comes home with the return shipment.
@@ -36,9 +37,17 @@ static func deal(e: Dictionary) -> Dictionary:
 	var offers: Array = DEALS[e.id-Atlas.CULTURE]
 	return offers[e.get("trades",0)%offers.size()]
 
-static func packs(e: Dictionary, home: bool) -> Dictionary:
-	var offer := deal(e)
-	var goods: Dictionary = (offer.bring if home else offer.send).duplicate()
+# What the village gives. Whoever runs a caravanserai gets one more of each.
+static func brings(s:Dictionary,e:Dictionary) -> Dictionary:
+	return more(deal(e).bring) if Research.has(s,"caravan") else deal(e).bring
+
+static func more(goods:Dictionary) -> Dictionary:
+	var result:=goods.duplicate()
+	for good in result:result[good]+=1
+	return result
+
+static func packs(e: Dictionary, home: bool, s:={}) -> Dictionary:
+	var goods: Dictionary = (brings(s,e) if home else deal(e).send).duplicate()
 	goods.mule = goods.get("mule",0)+1
 	return goods
 

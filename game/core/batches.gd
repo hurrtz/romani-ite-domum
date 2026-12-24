@@ -51,8 +51,14 @@ static func units(kind:String) -> int:
 	return n
 
 # The recipe's time counts everything until the last good is at the flag.
-static func seconds(kind:String) -> float:
-	return Book.RECIPES[kind].seconds-ERRAND*units(kind)
+static func seconds(kind:String,long:=1.) -> float:
+	return Book.RECIPES[kind].seconds*long-ERRAND*units(kind)
+
+# In a mine that is worked out a load takes four times as long (research.gd):
+# the miners swing their picks as fast as ever, only more often.
+const DEEP:=4.
+static func long(b:Dictionary) -> float:
+	return DEEP if b.has("deep") else 1.
 
 # The share of the working time at which a piece is finished.
 static func mark(kind:String,index:int) -> float:
@@ -105,9 +111,9 @@ const LOOPS:={
 
 # One piece as a list of runs [length in pictures, first point, last point].
 static var known:={}
-static func runs(kind:String,made:int) -> Array:
+static func runs(kind:String,made:int,long:=1.) -> Array:
 	var from:=opening(kind,made)
-	var key:=[kind,from]
+	var key:=[kind,from,long]
 	if known.has(key):return known[key]
 	var last:float=DONE.get(kind,1.)
 	var list:=[]
@@ -120,7 +126,7 @@ static func runs(kind:String,made:int) -> Array:
 			var b:float=(loop[1]-.5)*one
 			if a>=from-.001 and b<=last+.001:loops.append([a,b,0])
 		var share:=mark(kind,made)-(mark(kind,made-1) if made else 0.)
-		var left:=share*seconds(kind)*Calendar.REAL_SECONDS*RATE-(last-from)/one
+		var left:=share*seconds(kind,long)*Calendar.REAL_SECONDS*RATE-(last-from)/one
 		# Every stretch gets the same time, in whole rounds.
 		while loops:
 			var next:Array=loops[0]
@@ -150,12 +156,12 @@ static func piece(kind:String,ratio:float) -> Vector2:
 	return Vector2(i,clampf((ratio-from)/(mark(kind,i)-from),0.,1.))
 
 # The working time of a batch as a point in the drawing.
-static func sheet(kind:String,ratio:float) -> float:
+static func sheet(kind:String,ratio:float,long:=1.) -> float:
 	if ratio<=0.:return 0.
 	if not DONE.has(kind):return ratio
 	if ratio>=1.:return DONE[kind]
 	var now:=piece(kind,ratio)
-	var list:=runs(kind,int(now.x))
+	var list:=runs(kind,int(now.x),long)
 	var left:=now.y*length(list)
 	for run in list:
 		if left<=run[0] and run[0]>0.:return lerpf(run[1],run[2],left/run[0])
@@ -164,13 +170,13 @@ static func sheet(kind:String,ratio:float) -> float:
 
 # Every stretch of the drawing that was shown between two moments, for the
 # sounds that belong to it.
-static func shown(kind:String,before:float,now:float) -> Array:
+static func shown(kind:String,before:float,now:float,long:=1.) -> Array:
 	if not DONE.has(kind):return [Vector2(before,now)]
 	var result:=[]
 	var a:=piece(kind,clampf(before,0.,1.))
 	var b:=piece(kind,clampf(now,0.,1.))
 	for i in range(int(a.x),int(b.x)+1):
-		var list:=runs(kind,i)
+		var list:=runs(kind,i,long)
 		var whole:=length(list)
 		var from:=a.y*whole if i==int(a.x) else 0.
 		var to:=b.y*whole if i==int(b.x) else whole

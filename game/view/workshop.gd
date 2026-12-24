@@ -34,7 +34,7 @@ static func resting(sim,cell:int,b:Dictionary) -> float:
 	if b.get("errand",{}).get("good",""):left-=1
 	if left>0 and Batches.DONE.has(b.kind) and Batches.pieces(b.kind)==1:return Batches.DONE[b.kind]
 	if b.has("turned") and away(sim,b):return Batches.opening(b.kind,b.turned)+.004
-	return Batches.sheet(b.kind,b.progress/sim.work_seconds(b))
+	return Batches.sheet(b.kind,b.progress/sim.work_seconds(b),Batches.long(b))
 
 static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 	var sim = on.model
@@ -60,7 +60,7 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 	var t:=time_at(on,cell,b)
 	var working:=t>0.
 	var kind: String = b.kind
-	var ratio := Batches.sheet(kind,clampf(t/sim.work_seconds(b),0.0,1.0))
+	var ratio := Batches.sheet(kind,clampf(t/sim.work_seconds(b),0.0,1.0),Batches.long(b))
 	if not working and not b.closing and b.get("present",0):
 		Colleagues.open(on,b,base,Craft.job(kind,0))
 	if not ROLE.has(kind):

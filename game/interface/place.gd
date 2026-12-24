@@ -66,7 +66,7 @@ func offers() -> Array:
 		list.append(["Send gifts",".send/offer",Party.gifts(sim.s,e()),{},near])
 		list.append(["Attack","open/attack/%d"%cell,{},{},Party.army(sim,cell).limit>0])
 	else:
-		list.append(["Trade",".send/caravan",Exchange.packs(e(),false),Exchange.deal(e()).bring,near])
+		list.append(["Trade",".send/caravan",Exchange.packs(e(),false),Exchange.brings(sim.s,e()),near])
 		var crew:=team()
 		list.append(["Games",".send/games",Party.cost(e().id,"games",maxi(1,crew.size())),{},near and crew.size()>0])
 	return list

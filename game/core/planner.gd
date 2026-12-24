@@ -25,9 +25,10 @@ const CROWD:=4
 # Real minutes after which an Easy, a Medium and a Hard opponent think of an
 # academy. The scholar begins some minutes later, an Easy one the latest.
 const SCHOOL:=[27,20,10]
-# Nobody lays roads to order here, sails, rows or smokes meat, so that is
+# Nobody lays roads to order here, sails, rows, smokes meat, washes gold or
+# trades with the villages, and empty mines make way for new ones, so that is
 # not worth a study.
-const IDLE:=["paving","canal","clinker","settlers","stockfish"]
+const IDLE:=["paving","canal","clinker","settlers","stockfish","marks","galleries","sluices","caravan"]
 
 const WOOD:=["lodge","forester","saw"]
 const STOCK:=16

@@ -326,7 +326,7 @@ They help and decide nothing: none makes soldiers stronger or a trade produce mo
 
 ## Research
 
-**Decision · 2026-12-24** (owner). Each people has a [tree](research.gd) of discoveries in columns of five. Five subjects are shared by all, one for each chapter, and a sixth column belongs to one people alone. The first two subjects and the branches of Aurelia and the Fjord Clans are in the game; the others follow, one people at a time.
+**Decision · 2026-12-24** (owner). Each people has a [tree](research.gd) of discoveries in columns of five. Five subjects are shared by all, one for each chapter, and a sixth column belongs to one people alone. The first three subjects and the branches of Aurelia, the Fjord Clans and the Saffron League are in the game; the others follow, one people at a time.
 
 | | Roads and building (everybody) | Aurelia’s own |
 | --- | --- | --- |
@@ -344,6 +344,14 @@ They help and decide nothing: none makes soldiers stronger or a trade produce mo
 | 4 | Canal boats: a waterway can be nine links long instead of five | Furs: the cold does not slow anybody who works outdoors |
 | 5 | Clinker hull: ships sail a quarter faster | Stockfish: the smokehouse takes fish as well as meat |
 
+| | Mountain and fire (everybody) | The Saffron League’s own |
+| --- | --- | --- |
+| 1 | Survey marks: a geologist’s signs stay for good instead of seven minutes | Mud brick: small and medium buildings need one plank less |
+| 2 | Miners’ rations: one meal lasts for two loads | Sluices: the gold wash works without food |
+| 3 | Deep galleries: a mine that is worked out goes on at a quarter of its pace | House of manuscripts: every further discovery takes a quarter less time |
+| 4 | Tight kilns: four loads of coal from a log instead of three | Quilted armour: a recruit can wear cloth instead of mail |
+| 5 | Bellows: two loads of ore with one load of coal | Caravanserai: trade with a village brings one more of each good |
+
 - A town has one **academy** with one scholar and studies one thing at a time. The scholar needs no tool.
 - The first discovery takes 6 minutes at normal speed and 3 loads, every further one 2 minutes and one load more, whichever it is. Half of the loads, rounded up, are leather for parchment; the others are named by the discovery. Ten take two and a half hours, all thirty of a finished tree would take 17.
 - Each load lasts two minutes. Without the next one the scholar waits. Turning to something else loses nothing. A discovery stays when the academy goes.
@@ -352,7 +360,7 @@ They help and decide nothing: none makes soldiers stronger or a trade produce mo
 
 **Decision · 2026-12-24.** A road is paved to order by somebody with a spade from the nearest warehouse. They bring one stone for every two links that have none, lay it half a link at a time while the road stays in use, and go home. What is not needed goes back into the store. A road that is pulled up under their hands sends them home too.
 
-**Decision · 2026-12-24.** Opponents think of an academy after about 10, 20 and 27 minutes on Hard, Medium and Easy and begin to study some minutes later. They choose the wider bathhouse first when a winter is coming and they have one, then the branch of their people, then the rest, and leave for last what needs a workshop they lack. Then they build that workshop and everybody who supplies it. They never study what they do not use: ordered roads, ferries, ships and the smokehouse.
+**Decision · 2026-12-24.** Opponents think of an academy after about 10, 20 and 27 minutes on Hard, Medium and Easy and begin to study some minutes later. They choose the wider bathhouse first when a winter is coming and they have one, then the branch of their people, then the rest, and leave for last what needs a workshop they lack. Then they build that workshop and everybody who supplies it. They never study what they do not use: ordered roads, ferries, ships, the smokehouse, the gold wash and trade with villages. They pull down an empty mine and dig elsewhere, so they do not go deeper either.
 
 **Decision · 2026-12-24.** How the second pair works in detail:
 
@@ -362,7 +370,15 @@ They help and decide nothing: none makes soldiers stronger or a trade produce mo
 - **Settlers’ ships** wait for twice the cargo. What the harbour does not need for itself is the first store of the colony. A ship already loaded sails with what she has.
 - With **stockfish** the smokehouse keeps three of each and uses what it has more of. A batch stays with what it began with, and a cod turns on the spit instead of the joint.
 
-The effects checks for the [first](research_test.gd) and the [second pair](woods_test.gd) set every discovery beside the same island without it.
+**Decision · 2026-12-24.** How the third pair works in detail:
+
+- With **rations** and **bellows** every second batch does without the meal or the coal. The workshop goes on ordering both.
+- In **deep galleries** a load takes four times as long. The miners strike as fast as ever, only more often, and eat one meal for it.
+- A **sign that stays** shows what was there when the geologist dug. It goes where a building or a flag is put.
+- **Mud brick** leaves out the mines, which need planks for their shafts.
+- With **quilted armour** the barracks take mail as long as there is any, and cloth where only that can be had.
+
+The effects checks for the [first](research_test.gd), the [second](woods_test.gd) and the [third pair](mountain_test.gd) set every discovery beside the same island without it.
 
 ## The island fair
 

@@ -195,7 +195,7 @@ func needs(b: Dictionary) -> Dictionary:
 		return Book.COMMISSIONS[b.order].cargo if b.order>=0 else {}
 	if b.kind == "barracks":
 		# Settlers II: gear and an idle helper are the only limits.
-		return Book.outfit(b)
+		return mixture(b)
 	if b.kind in Book.GARRISONS and s.mission:
 		for post in Garrison.origins(s.mission):
 			if is_same(s.sites[post],b):return Expedition.supplies(s,post)
@@ -217,17 +217,31 @@ func needs(b: Dictionary) -> Dictionary:
 		return Book.STAGES[b.stage].needs if on_skylark(b) else BOAT_COST
 	if b.kind in Geology.MINES and Geology.spent(s,b):return {}
 	if Book.RECIPES.has(b.kind):
-		return serving(b) if Book.RECIPES[b.kind].has("any") else mixture(b)
+		if not Book.RECIPES[b.kind].has("any"):return mixture(b)
+		return {} if b.has("spared") else serving(b)
 	return {}
 
 # What a batch takes. A good that may stand in for another one goes in when
 # the workshop holds more of it (research.gd). Once begun, it stays with that.
 func mixture(b:Dictionary) -> Dictionary:
-	var usual:Dictionary=Book.RECIPES[b.kind].needs
+	var usual:Dictionary=Book.outfit(b) if b.kind=="barracks" else Research.recipe(s,b.kind)
+	if b.has("spared"):
+		usual=usual.duplicate()
+		usual.erase(Research.SPARED[b.kind][1])
 	var swap:=Research.instead(s,b.kind)
 	if not swap:return usual
 	var other:bool=b.has("instead") if b.progress>0. else b.stock.get(swap[1],0)>b.stock.get(swap[0],0)
 	return swapped(usual,swap) if other else usual
+
+# What was decided for the last batch, and its picture, stay until this one
+# begins.
+func take_up(cell:int,b:Dictionary) -> void:
+	if b.progress>0.:return
+	var swap:=Research.instead(s,b.kind)
+	if swap and needs(b).has(swap[1]):b.instead=true
+	else:b.erase("instead")
+	if b.kind in Geology.MINES and not Geology.left(s,cell):b.deep=true
+	else:b.erase("deep")
 
 static func swapped(goods:Dictionary,swap:Array) -> Dictionary:
 	var other:=goods.duplicate()
@@ -381,7 +395,7 @@ func return_spares() -> void:
 	# Return prizes and cancelled ingredients as ordinary section traffic.
 	for cell in s.sites:
 		var b: Dictionary = s.sites[cell]
-		if not b.has("beds") and b.kind not in ["inn","factor","stall","barracks","wharf","market","yard"] and not (b.kind in Geology.MINES and not Geology.left(s,cell)):
+		if not b.has("beds") and b.kind not in ["inn","factor","stall","barracks","wharf","market","yard"] and not (b.kind in Geology.MINES and Geology.idle(s,cell)):
 			continue
 		if not b.ready or b.closing or b.has("captor") or b.stock.is_empty() or not connected(cell):
 			continue
@@ -445,11 +459,13 @@ func wanted(cell:int) -> Dictionary:
 	# Boards for the next boats or the next steps of a ship.
 	if ordering(b):return ordering(b).wanted(self,cell)
 	if b.kind=="yard" and b.ready and not b.has("skiff_for") and not on_skylark(b):return {"board":SHELF}
-	if not b.ready or not target or not Book.RECIPES.has(b.kind):return target
+	if b.ready and b.kind=="barracks" and Research.instead(s,b.kind):return batch(cell)
+	if not b.ready or not Book.RECIPES.has(b.kind) or not target and not b.has("spared"):return target
 	if b.kind in Geology.MINES and Geology.left(s,cell)<=Book.RECIPES[b.kind].units:return batch(cell)
 	var any:bool=Book.RECIPES[b.kind].has("any")
 	var room:={}
-	for good in Book.RECIPES[b.kind].needs if any else target:room[good]=LARDER if any else maxi(SHELF,2*target[good])
+	var usual:=Research.recipe(s,b.kind)
+	for good in usual:room[good]=LARDER if any else maxi(SHELF,2*usual[good])
 	# Two goods that do the same share the room of one.
 	var swap:=Research.instead(s,b.kind)
 	for good in swap:room[good]=SHELF/2
@@ -614,7 +630,7 @@ func work_seconds(site: Dictionary) -> float:
 	if site.kind == "yard":
 		return Book.STAGES[site.stage].seconds if on_skylark(site) else BOAT_SECONDS
 	if not Book.RECIPES.has(site.kind):return 1.
-	return Batches.seconds(site.kind) if not Doorstep.outdoors(site.kind) else float(Book.RECIPES[site.kind].seconds)
+	return Batches.seconds(site.kind,Batches.long(site)) if not Doorstep.outdoors(site.kind) else float(Book.RECIPES[site.kind].seconds)
 
 # Returns are real stock at the receiving workshop. Ordinary carriers
 # collect them below the priority of pending work and construction.
@@ -636,7 +652,7 @@ func producing(cell: int) -> bool:
 	var b: Dictionary = s.sites[cell]
 	if not b.ready or b.paused or not Assignments.ready(b) or not Book.RECIPES.has(b.kind) or not connected(cell):
 		return false
-	if b.kind in Geology.MINES and not Geology.left(s,cell):return false
+	if b.kind in Geology.MINES and Geology.idle(s,cell):return false
 	if b.kind=="quarry" and Granite.path(self,cell).is_empty():return false
 	if Book.SHORE_WORK.has(b.kind) and not Fishery.shore(s,front(cell),Book.SHORE_WORK[b.kind]):return false
 	if Book.NEAR_WORK.has(b.kind) and not near_ground(cell,Book.NEAR_WORK[b.kind]):return false
@@ -858,9 +874,10 @@ func work(cell: int) -> void:
 	if b.kind == "barracks":
 		if not missing(cell).is_empty():
 			return
+		take_up(cell,b)
 		b.progress += STEP*ease
 		if b.progress + 0.0001 >= work_seconds(b):
-			consume(b,Book.outfit(b))
+			consume(b,needs(b))
 			b.progress = 0.0
 			b.output += 1
 			var hub:=Warehouses.lodge(self,cell,Warehouses.SOLDIER)
@@ -976,15 +993,13 @@ func work(cell: int) -> void:
 	if recipe.has("tool") and not b.has("making"):
 		ToolOrders.start(s,cell)
 		if not b.has("making"):return
-	if b.progress<=0. and Research.INSTEAD.has(b.kind):
-		# The picture of the last batch stays until this one begins.
-		if needs(b)==recipe.needs:b.erase("instead")
-		else:b.instead=true
+	take_up(cell,b)
 	b.progress += STEP * pace(cell)
 	var made:int=b.get("turned",0)
 	if b.progress + 0.0001 >= work_seconds(b):
 		consume(b, needs(b))
-		if b.kind in Geology.MINES:Geology.extract(self,cell)
+		Research.alternate(s,b)
+		if b.kind in Geology.MINES and not b.has("deep"):Geology.extract(self,cell)
 		b.erase("turned")
 		if b.has("making"):
 			b.stock[Trades.Equipment.cargo(b.making)]=1
@@ -992,7 +1007,7 @@ func work(cell: int) -> void:
 			b.erase("making")
 			Annals.count(s,"tools")
 		else:
-			deposit(b,Artifacts.struck(s,Batches.goods(b.kind,made)))
+			deposit(b,Research.yields(s,b,Artifacts.struck(s,Batches.goods(b.kind,made))))
 		if b.has("light_hull"):b.light_hull=true
 		if b.kind == "lodge":
 			Woodland.finish(self,b)

@@ -14,7 +14,7 @@ func place(sim,cell:int,person:Dictionary,ratio:float) -> Vector2:
 	var site:Dictionary=sim.s.sites[cell]
 	var role:=Errands.role(site.kind,person.seat,Errands.Workers.SHOP)
 	# The point of the drawing that belongs to this share of the work.
-	ratio=Craft.Batches.sheet(site.kind,ratio)
+	ratio=Craft.Batches.sheet(site.kind,ratio,Craft.Batches.long(site))
 	if Craft.hidden(site.kind,sim.s.culture):return G.pos(cell)+Errands.Doors.entry(sim.s,cell)
 	var index:=maxi(1,Craft.source(site.kind,0,ratio))
 	if site.kind=="barracks" and role==Drill.ROLE and index>=Drill.Sheet.LEAVING:

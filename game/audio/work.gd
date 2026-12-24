@@ -269,7 +269,7 @@ static func work(town, cell: int, old: float) -> String:
 	var span: float = town.work_seconds(b)
 	var full:float=Batches.Book.RECIPES[b.kind].seconds if Batches.DONE.has(b.kind) else span
 	var events:Array=Archery.CUES if b.kind=="barracks" and b.get("weapon")=="longbow" else SOUNDS[b.kind]
-	for part in Batches.shown(b.kind,old/span,reached/span):
+	for part in Batches.shown(b.kind,old/span,reached/span,Batches.long(b)):
 		for cue in events:
 			var repeat: float = cue[2] if cue.size()>2 else 0.0
 			if cue.size()>3 and part.y>cue[3]:
@@ -335,7 +335,7 @@ static func source_point(town, cell: int, id: String) -> Vector2:
 		return Lens.pos(cell)+(Places.pivot(b.kind,n,Lens.side(b.facing))+SPOTS[b.kind][id]*Places.Way.FOLK_SIZE)*Places.axis(b.kind,n,Lens.side(b.facing))
 	if b.ready and b.kind in Anchors.BENCHES:
 		var bench:Dictionary=Anchors.BENCHES[b.kind]
-		var u:=Batches.sheet(b.kind,b.progress/town.work_seconds(b))
+		var u:=Batches.sheet(b.kind,b.progress/town.work_seconds(b),Batches.long(b))
 		var side:=Vector2(1 if absi(Lens.side(b.facing))==1 else -1,1)
 		var tool:Vector2=bench.get("coins" if id=="page" and b.kind in ["stall","market","factor"] else id,Vector2.ZERO)
 		if b.kind=="apiary" and id=="honey" and u>.65:

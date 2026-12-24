@@ -82,7 +82,7 @@ func status(cell: int) -> String:
 	if not connected(cell):
 		return "Needs a road to the hall"
 	if b.ready and b.kind in Book.CIVIC:return "Its workshops run 25% faster"
-	if b.ready and b.kind in Geology.MINES and not Geology.left(s,cell):return "Seam depleted"
+	if b.ready and b.kind in Geology.MINES and Geology.idle(s,cell):return "Seam depleted"
 	var staffing := Assignments.status(b)
 	if staffing:
 		return staffing
@@ -177,7 +177,7 @@ func status(cell: int) -> String:
 		if b.get("rest_until",0)>s.tick:return "Resting before the next trip"
 		if Woodland.choose(s,cell).is_empty():
 			return "Waiting for reachable trees"
-	return "Working"
+	return "Digging in the deep galleries" if b.has("deep") else "Working"
 
 func barter(good:String) -> String:
 	var terms:=Book.offer(good)

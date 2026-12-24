@@ -19,7 +19,7 @@ static func reason(town, cell:int, b:Dictionary, working:bool) -> int:
 	if working or b.has("errand") and not town.Doorstep.waiting(b):return Use.WORK
 	if b.paused:return Use.PAUSED
 	if not town.connected(cell):return Use.ROAD
-	if b.kind in town.Geology.MINES and not town.Geology.left(town.s,cell):return Use.FIELD
+	if b.kind in town.Geology.MINES and town.Geology.idle(town.s,cell):return Use.FIELD
 	if town.rack_full(cell)!="":return Use.FULL
 	if not town.missing(cell).is_empty():return Use.GOODS
 	if b.kind in ["lodge","quarry","hunter"] and not b.has("crew") and not b.has("vacancy"):return Use.FIELD

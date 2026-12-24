@@ -2,8 +2,9 @@ extends RefCounted
 
 const G=preload("grid.gd")
 const Terrain=preload("terrain.gd")
-const MINES:=["mine","coalpit","granitepit","goldpit"]
 const Book=preload("catalog.gd")
+const Research=preload("research.gd")
+const MINES:=Research.MINES
 const LABEL:={"mine":"Iron ore","coalpit":"Coal","goldpit":"Gold","granitepit":"Granite"}
 # Ground resources per point as in Settlers II (RttR gameTypes/Resource.h):
 # a kind and 0-15 units, packed into one byte of s.deposits. Code 0 is
@@ -97,7 +98,12 @@ static func left(s:Dictionary,cell:int,kind:="") -> int:
 		if ore(s,n)==kind:total+=units(s,n)
 	return total
 
+# Nothing left to dig, and nobody who knows how to go deeper.
+static func idle(s:Dictionary,cell:int) -> bool:
+	return not Research.has(s,"galleries") and left(s,cell)==0
+
 static func spent(s:Dictionary,b:Dictionary) -> bool:
+	if Research.has(s,"galleries"):return false
 	# The recipe interface knows the site record but not its grid address.
 	for n in s.sites:
 		if is_same(s.sites[n],b):return left(s,n)==0
@@ -117,7 +123,7 @@ static func extract(town,cell:int) -> void:
 				s.deposits[n]-=1
 				break
 	if not left(s,cell):
-		town.notice("Land",cell,LABEL[kind]+" worked out. The mine finds nothing more.")
+		town.notice("Land",cell,LABEL[kind]+(" worked out. The miners dig deeper, at a quarter of their pace." if Research.has(s,"galleries") else " worked out. The mine finds nothing more."))
 		town.revision+=1
 
 static func valid(s:Dictionary) -> bool:
