@@ -395,6 +395,18 @@ Every glazed window on the new pictures is measured. A pane may carry its own li
 
 **Decision · 2026-12-23** (owner). Two shared work scenes follow the people. The [beekeeper](bees.mjs) of the Romans and the Saffron League opens tubes of clay that lie on a bench; the others keep a straw basket. The [inn](taproom.mjs) has a bare table everywhere. Romans, the Saffron League and the Jade Rivers pour from a clay jar in a cradle, the Fjord Clans and the Torc Kindred from a cask with a tap.
 
+## Bathhouses
+
+**Decision · 2026-12-24** (owner). Each people has a [bathhouse](guilds/manifest.json) of its own, painted with PixelLab in the medium size class.
+
+- **Aurelia:** a small balneum. The round hot room has a brick dome with an opening at the top, as in the Stabian Baths at Pompeii, and the furnace mouth is in its wall.
+- **Saffron League:** mud brick and lime plaster with a small dome over the hot room, a straw awning over the furnace, and water in clay jars. No bath of this form is known for certain from the region, so this one is a plausible guess.
+- **Fjord Clans:** a log house under turf with a smoke hole, an oven of piled stones and a wooden tub, after the farm baths of Iceland.
+- **Jade Rivers:** a timber hall, open at the front, with a stone pool inside and a cauldron on a brick furnace beside it. Public baths of this kind are recorded from later centuries, not from the Han.
+- **Torc Kindred:** a round stone chamber under turf with a carved stone front around the furnace, after the baths of the Iron Age hill towns in the north-west of Iberia, and a thatched house before it.
+
+The pictures were painted with the fire burning. [bathfire.mjs](bathfire.mjs) takes it out of the cold building and makes a loop of eight frames of it. `ember` in the [measurements](measures.json) outlines the mouth, `yard` the keeper's way.
+
 ## Villages of the other peoples
 
 **Decision · 2026-12-22.** Each of the five peoples has a [village](village/manifest.json) of its own: a main house with two small ones around an open yard, a well, jars or a drying rack, and the flagpole on the ridge of the main house. They replace one drawing with changed colours, which put the Torc Kindred into Roman houses. The yard stays clear in front of the door, because the villagers walk out through it with their goods.

@@ -3,6 +3,7 @@ import {furnish} from './appendix.mjs'
 import {lattice,blind} from './posticum.mjs'
 import {readFileSync,existsSync} from 'node:fs'
 import {shores,kin,cultures} from './identity.mjs'
+import {hot,soot} from './bathfire.mjs'
 
 // Measurements taken again on a redrawn picture: its door, windows, lamps,
 // roofs, chimney and yard props, by source file. They replace the values
@@ -218,7 +219,9 @@ export function elevation(s,id,n,turf,window,smoke,file,home){
       if(flame&&light>92)s.exposed=3
     }
     if(Math.abs(dx)>=s.pivot[0]*.5||dx>=(s.w-s.pivot[0])*.5||dy<=-s.pivot[1]*.5||dy>=(s.h-s.pivot[1])*.5)throw Error('Clipped '+file+' at '+[dx,dy])
-    s.speck(dx,dy,scene.readUIntBE(i,3),opacity)
+    // The fire of a bathhouse goes out: draw the mouth cold and lay the
+    // flames over it while it is heated (bathfire.mjs).
+    s.speck(dx,dy,hot(home,x,y,r,g,b)?soot(r,g,b):scene.readUIntBE(i,3),opacity)
   }
   s.exposed=false
   furnish(s,home,local)

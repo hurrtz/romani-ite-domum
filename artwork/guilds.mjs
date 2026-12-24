@@ -200,6 +200,12 @@ const markets=[
   }
 ]
 
+// The bathhouse of each people (2026-12-24): a round hot room after the
+// Stabian Baths, a mud-brick wash house, a Norse steam bath, a timber
+// bath hall with a pool and a stone sweat bath after the Castro hillforts. All of
+// their points are in measures.json.
+const baths=Array.from({length:4},()=>({}))
+
 export function guilds(s,n,turf,window,smoke,pennant){
   const place=street(s,n,turf,window,smoke,pennant,'guilds')
   place(21,'brew',[244,256],52,breweries)
@@ -210,4 +216,5 @@ export function guilds(s,n,turf,window,smoke,pennant){
   place(32,'pantry',[224,236],46,smokehouses)
   place(33,'inn',[252,256],56,inns)
   place(34,'market',[252,240],56,markets)
+  place(51,'bath',[216,216],50,baths)
 }

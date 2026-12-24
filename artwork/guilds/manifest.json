@@ -647,6 +647,51 @@
       "height": 232,
       "date": "2026-12-23",
       "method": "The earlier picture; what did not belong to the people and the time was repaired by hand"
+    },
+    {
+      "piece": "bath-aur",
+      "image": "5092a235-bfee-4b8c-b2f7-5f4998c7e1d4",
+      "seed": 97103,
+      "width": 216,
+      "height": 216,
+      "date": "2026-12-24",
+      "method": "PixelLab Pro, new design, with the brewery and the inn of the same people as style and view reference"
+    },
+    {
+      "piece": "bath-saffron",
+      "image": "527d3b89-8ba1-408d-9bdd-954babacc7a3",
+      "seed": 97214,
+      "width": 216,
+      "height": 216,
+      "date": "2026-12-24",
+      "method": "PixelLab Pro, new design, with the brewery and the inn of the same people as style and view reference"
+    },
+    {
+      "piece": "bath-fjord",
+      "image": "776916df-ed17-4af7-9537-a1ae02fa6ff8",
+      "seed": 97221,
+      "width": 240,
+      "height": 240,
+      "date": "2026-12-24",
+      "method": "PixelLab Pro, new design, with the brewery and the inn of the same people as style and view reference"
+    },
+    {
+      "piece": "bath-jade",
+      "image": "bd4b9f01-eefe-4a95-a120-bf972227c875",
+      "seed": 97223,
+      "width": 240,
+      "height": 240,
+      "date": "2026-12-24",
+      "method": "PixelLab Pro, new design, with the brewery and the inn of the same people as style and view reference"
+    },
+    {
+      "piece": "bath-celt",
+      "image": "1c419b57-d969-470a-b672-76a97e4b10fb",
+      "seed": 97212,
+      "width": 216,
+      "height": 216,
+      "date": "2026-12-24",
+      "method": "PixelLab Pro, new design, with the brewery and the inn of the same people as style and view reference"
     }
   ]
 }
