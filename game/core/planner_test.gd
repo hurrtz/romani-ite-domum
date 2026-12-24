@@ -11,7 +11,7 @@ const TICKS:=9000
 
 func _init() -> void:
 	var town:=Town.new()
-	town.begin_free(144,"battle",0,Town.Options.STANDARD,[{"level":2,"culture":-1}])
+	town.begin_free(144,"battle",0,Town.Options.STANDARD,[{"level":2,"culture":2}])
 	wants(town.rivals[0])
 	var made:={}
 	var worst:=0
@@ -82,7 +82,8 @@ func seams(rival) -> void:
 	for i in 20:
 		if not Steward.clear(rival):break
 	assert(pits.all(func(n):return not s.sites.has(n) or s.sites[n].closing))
-	assert(Planner.tally(s).mine==0)
+	# One that is still being built counts, and stays.
+	assert(Planner.tally(s).mine==s.sites.values().filter(func(b):return b.kind=="mine" and not b.ready and not b.closing).size())
 
 # The animals belong to everybody: one that is gone stays in its place until
 # the end of the tick, so that no hunter follows another one.

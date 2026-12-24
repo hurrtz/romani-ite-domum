@@ -13,10 +13,12 @@ func _init() -> void:
 	crowded()
 	conquest()
 	holding()
+	neighbours()
+	latecomers()
 	hall()
 	surrender()
 	stones()
-	print("PASS odds, deaths, wounds, a garrison taken and held, the fallen Hall, giving up, catapults and reloads in between")
+	print("PASS odds, deaths, wounds, a garrison taken and held, help from the next one, the fallen Hall, giving up, catapults and reloads in between")
 	quit()
 
 func save_of(town) -> Dictionary:
@@ -207,6 +209,82 @@ func holding() -> void:
 	assert(enemy.s.guards.all(func(g):return not g.has("outside")))
 	assert(town.s.graves.size()==1 and town.s.graves[0].side==-1)
 	copy(town)
+
+# A second garrison of the enemy, near enough to help.
+func beside(town,enemy,there:int,number:int) -> int:
+	var second:=post(enemy,there,G.HOME,number,20)
+	town.update_borders()
+	town.advance()
+	assert(G.hops(second,there)<=War.AID)
+	return second
+
+func party(town) -> Dictionary:
+	for m in town.s.get("marches",[]):
+		if m.choice=="aid":return m
+	return {}
+
+# One soldier for each attacker comes from the garrisons around, the last
+# one stays. They fight at the gate and walk home again.
+func neighbours() -> void:
+	for step in [5,0]:
+		var both:=setup(6,2)
+		var town=both[0]
+		var enemy=both[1]
+		var there:int=both[3]
+		var second:=beside(town,enemy,there,6)
+		Watch.Command.change(enemy,"aid",step)
+		for g in town.s.guards:g.rank=0
+		var dead:=[Watch.living(town.s).size(),Watch.living(enemy.s).size()]
+		assert(War.send(town,enemy,there,4)=="")
+		var helped:=0
+		var fought:=0
+		for i in 1600:
+			town.advance()
+			var m:=party(enemy)
+			if m:
+				helped=maxi(helped,m.crew.size())
+				assert(Watch.present(enemy.s,second).size()>=2 and m.columns.has(second))
+				if m.stage=="help":
+					fought+=1
+					assert(War.defence(enemy,there).size()==Watch.present(enemy.s,there).size()+m.crew.size())
+			if i%29==0 or m.get("stage","")=="help" and m.elapsed==0 and fought==1:copy(town)
+			if not town.s.has("marches") and not enemy.s.has("marches"):break
+		assert(helped==(4 if step else 0) and (fought>0)==(step>0),"%d helped, %d ticks in the fight"%[helped,fought])
+		assert(not town.s.has("marches") and not enemy.s.has("marches"))
+		assert((town.s.guards+enemy.s.guards).all(func(g):return not g.has("outside") and not g.has("away")))
+		var fallen:int=dead[0]+dead[1]-Watch.living(town.s).size()-Watch.living(enemy.s).size()
+		assert(fallen==town.s.graves.size() and fallen>=2)
+		assert(enemy.s.guards.filter(func(g):return g.station==second).size()>=2)
+		settled(town)
+		copy(town)
+
+# The fort has fallen before they are there. They turn round where they are.
+func latecomers() -> void:
+	var both:=setup(6,1)
+	var town=both[0]
+	var enemy=both[1]
+	var there:int=both[3]
+	var second:=beside(town,enemy,there,6)
+	assert(War.send(town,enemy,there,3)=="")
+	var m:={}
+	for i in 900:
+		town.advance()
+		m=party(enemy)
+		if m and m.elapsed>Watch.G.EDGE_TICKS*1.5:break
+	assert(m.stage=="out")
+	var before:=War.Party.distance(War.Party.column(m,second),0.)
+	town.s.marches.clear()
+	town.s.erase("marches")
+	for g in town.s.guards:
+		g.erase("away")
+		g.erase("outside")
+	town.advance()
+	assert(m.stage=="back" and absf(War.Party.distance(War.Party.column(m,second),0.)-before)<=1.2)
+	copy(town)
+	for i in 200:
+		town.advance()
+		if not enemy.s.has("marches"):break
+	assert(not enemy.s.has("marches") and Watch.present(enemy.s,second).size()==6)
 
 func hall() -> void:
 	var both:=setup(6,0)

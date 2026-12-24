@@ -156,6 +156,11 @@ func settle(key:Vector3i,target:Vector2,now:float) -> Vector2:
 	if one.at==target:last.erase(key)
 	return one.at
 
+# Where somebody on the march was drawn last. A fight, or the way back,
+# begins there.
+func follow(key:Vector3i,at:Vector2,now:float,guard:Dictionary) -> void:
+	last[key]={"at":at,"tick":now,"way":Vector2.ZERO,"walked":0.,"guard":guard,"door":Vector2.INF}
+
 # Those who held the gate go in again, and so do those who took it.
 func retire(on,objects:Array,now:float,busy:Dictionary) -> void:
 	for key in last.keys():
@@ -165,7 +170,10 @@ func retire(on,objects:Array,now:float,busy:Dictionary) -> void:
 		if g.has("dead") or not g or now-one.tick>4.:
 			last.erase(key)
 			continue
-		if g.has("away") or not one.door.is_finite():continue
+		if g.has("away"):continue
+		if not one.door.is_finite():
+			last.erase(key)
+			continue
 		step(key,one.door,now)
 		if one.at==one.door:last.erase(key)
 		else:objects.append([one.at.y+2,"show",one.at,stride.bind(on,one)])

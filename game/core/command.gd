@@ -5,9 +5,9 @@ extends RefCounted
 # ingameWindows/iwMilitary.cpp, gameData/SettingTypeConv.cpp:13).
 const G=preload("grid.gd")
 const Book=preload("catalog.gd")
-const SCALE:={"strong":5,"attack":5,"inner":8,"middle":8,"border":8}
+const SCALE:={"strong":5,"attack":5,"aid":5,"inner":8,"middle":8,"border":8}
 # GamePlayer.cpp:99-110.
-const START:={"strong":3,"attack":3,"inner":0,"middle":1,"border":8}
+const START:={"strong":3,"attack":3,"aid":5,"inner":0,"middle":1,"border":8}
 const FAR:=0
 const MID:=1
 const NEAR:=2
@@ -17,12 +17,13 @@ const ZONES:=["inner","middle","border"]
 const REACH:=21
 
 static func setting(s:Dictionary,key:String) -> int:
-	return s.get("command",START)[key]
+	return s.get("command",START).get(key,START[key])
 
 static func change(town,key:String,value:int) -> String:
 	if not SCALE.has(key) or value<0 or value>SCALE[key]:return "Choose a step on the scale"
 	var s:Dictionary=town.s
 	if not s.has("command"):s.command=START.duplicate()
+	s.command.merge(START)
 	s.command[key]=value
 	if s.command==START:s.erase("command")
 	town.Garrison.regulate(town)
@@ -75,8 +76,10 @@ static func attackers(s:Dictionary,present:int,way:int) -> int:
 
 static func valid(s:Dictionary) -> bool:
 	if not s.has("command"):return true
-	if not s.command is Dictionary or s.command.size()!=SCALE.size() or s.command==START:return false
+	if not s.command is Dictionary or s.command==START or not SCALE.has_all(s.command.keys()):return false
 	for key in SCALE:
+		# Towns saved before garrisons helped each other do not have it.
+		if key=="aid" and not s.command.has(key):continue
 		var value=s.command.get(key)
 		if not value is int or value<0 or value>SCALE[key]:return false
 	return true

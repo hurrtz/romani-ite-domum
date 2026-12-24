@@ -47,7 +47,7 @@ static func fall(world,town,players:Array) -> void:
 	world.garrisoned=[]
 	Frontier.reconcile(players)
 
-# Every finished house catches fire, one after the other from the Hall on.
+# Every finished house catches fire at once.
 static func blaze(town) -> Dictionary:
 	var s:Dictionary=town.s
 	var fires:Dictionary=s.get("burns",{}).duplicate()

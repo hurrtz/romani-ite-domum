@@ -188,6 +188,10 @@ static func collect(on, objects: Array) -> void:
 			var file := column(s,m,post)
 			for i in file.crew.size():
 				var pose := member(s,file,i,on.fraction,m.crew.find(file.crew[i]))
+				var key := Vector3i(0,s.get("seat",0),file.crew[i])
+				# Between the road and the fight nobody jumps.
+				if m.stage=="back":pose.origin=on.fray.settle(key,pose.origin,on.model.s.tick+on.fraction)
+				elif pose.y!=Vector2.ZERO:on.fray.follow(key,pose.origin,on.model.s.tick+on.fraction,s.guards[file.crew[i]])
 				if pose.y==Vector2.ZERO or not on.visible_area.has_point(pose.origin):continue
 				objects.append([pose.origin.y+2,"party",pose.origin,file,pose.x,i])
 

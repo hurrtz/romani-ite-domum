@@ -3,6 +3,7 @@ extends "page.gd"
 # The military settings (RttR iwMilitary).
 const Command:=preload("../core/command.gd")
 const ROWS:=[["strong","Who goes to the border","The weak","The strong"],["attack","Who joins an attack","Nobody","Most"],
+	["aid","Who helps a garrison nearby","Nobody","One for each enemy"],
 	["inner","Garrisons inland","One guard","Full"],["middle","Garrisons near the border","One guard","Full"],["border","Garrisons at the border","One guard","Full"]]
 
 func title() -> String:

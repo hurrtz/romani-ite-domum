@@ -14,7 +14,7 @@ const Duel = Skirmish.Duel
 const ROUND_TICKS := 24
 const TITLES := {"search":"Carrier", "offer":"Envoy", "battle":"Expedition", "caravan":"Caravan", "games":"Games team"}
 const MATCHES := ["battle","games"]
-const STAGES := {"packing":"Gathering supplies", "out":"Outbound", "meet":"At the landmark", "back":"Coming home", "delivery":"Carrying the chest to the Hall"}
+const STAGES := {"packing":"Gathering supplies", "out":"Outbound", "meet":"At the landmark", "enter":"Moving in", "help":"Helping a neighbour", "back":"Coming home", "delivery":"Carrying the chest to the Hall"}
 
 # A funded party is committed. Allow its guards to come down from the
 # towers and reach the gate. Older expeditions are already on the path.

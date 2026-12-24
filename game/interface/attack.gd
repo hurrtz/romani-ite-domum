@@ -37,7 +37,15 @@ func muster() -> Array:
 	return ids
 
 func odds(crew:Array) -> float:
-	return Invasion.chance(sim,crew,enemy(),cell) if enemy() else Party.chance(sim.s,crew,cell)
+	return Invasion.chance(sim,crew,enemy(),cell,helpers(crew.size())) if enemy() else Party.chance(sim.s,crew,cell)
+
+# Who would come to help from the garrisons we can see.
+func helpers(attackers:int) -> Array:
+	var ready:=Invasion.willing(enemy(),cell,attackers)
+	var ids:=[]
+	for post in ready:
+		if sim.sees(post):ids.append_array(ready[post])
+	return ids
 
 func size(on) -> Vector2:
 	var high:=172.+(90. if enemy() else 0.)
@@ -52,11 +60,13 @@ func draw(on) -> void:
 	var y:=0.
 	if enemy():
 		var b:Dictionary=enemy().s.sites[cell]
-		var inside:=Invasion.defence(enemy(),cell).size()
+		var inside:=Watch.present(enemy().s,cell).size()
+		var near:=helpers(number).size()
 		on.field(area(0,0,WIDTH,82))
 		on.thumb(b.kind,b.get("origin",enemy().s.culture),at(60,42))
 		on.write("Founding Hall" if b.kind=="hall" else Book.NAMES[b.kind],at(122,0).x,at(0,36).y,16,on.INK,on.heavy)
-		on.write("%d inside"%inside if inside else "Nobody inside",at(122,0).x,at(0,58).y,15,on.DIM)
+		on.write("%d inside"%inside if inside else "Nobody inside",at(122,0).x,at(0,56).y,15,on.DIM)
+		if near:on.write("%d would help"%near,at(122,0).x,at(0,74).y,15,on.DIM)
 		y=90.
 	if not ids:
 		on.lines(trouble(),at(0,0).x,at(0,y+14).y,WIDTH,16,on.INK,0.,on.C)
@@ -74,7 +84,7 @@ static func verdict(chance:float) -> String:
 	var tenths:=roundi(chance*10.)
 	if tenths<=0:return "They would hardly win."
 	if tenths>=10:return "They will almost surely win."
-	return "They win %d times in 10."%tenths
+	return "They win %s in 10."%("once" if tenths==1 else "%d times"%tenths)
 
 func act(words:Array) -> void:
 	match words[0]:

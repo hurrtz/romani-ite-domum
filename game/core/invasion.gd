@@ -14,15 +14,21 @@ const Watch=Party.Watch
 const Ground=preload("terrain.gd")
 const Frontier=preload("frontier.gd")
 const Downfall=preload("downfall.gd")
-# How long a rival arms before the first attack, and between two of them.
-# RttR rests 2500, 750 and 100 game frames (ai/aijh/AIPlayerJH.cpp:176-191).
-const DELAY:=[2400,1600,950]
-const WAVE:=3
+# How long a rival leaves the others alone at first: 45, 30 and 18 minutes
+# at normal speed. RttR has no such rule, but here the Halls lie so close
+# together that the first watchtower is within reach of the enemy.
+const DELAY:=[9000,6000,3600]
+# How long it rests between two attacks. RttR: 2500, 750 and 100 game frames
+# (ai/aijh/AIPlayerJH.cpp:176-191).
 const REST:=[417,125,17]
+# A Hall is attacked once this part of its defenders' number can march.
+const WAVE:=3
 # From the last spot of the fight to the door.
 const ENTER:=9
 # Whoever comes to a gate where others already fight waits this far away.
 const BEHIND:=3.
+# From how far garrisons help each other (nofAttacker.cpp:533).
+const AID:=14
 
 static func name_of(s:Dictionary) -> String:
 	return Frontier.Peoples.NAMES[s.culture]+" "+str(s.get("seat",0)) if s.has("seat") else "Your town"
@@ -93,19 +99,23 @@ static func pool(town,enemy,cell:int) -> Dictionary:
 	if not troops.ids:troops.reason="Staff a nearby garrison and raise the attacking share in Military settings."
 	return troops
 
-# The strongest come out first.
+# Everybody who fights for a building: those inside and those who have come
+# to help. The strongest come out first.
 static func defence(enemy,cell:int) -> Array:
 	var guards:Array=enemy.s.guards
 	var ids:=Watch.present(enemy.s,cell).map(func(g):return g.id)
+	for m in enemy.s.get("marches",[]):
+		if m.choice=="aid" and m.cell==cell and m.stage=="help":ids.append_array(m.crew.filter(func(id):return not guards[id].has("dead")))
 	ids.sort_custom(func(a,b):
 		var one:=Clash.health(guards[a])
 		var two:=Clash.health(guards[b])
 		return one>two if one!=two else a<b)
 	return ids
 
-# How likely these soldiers take that building from those inside now.
-static func chance(town,crew:Array,enemy,cell:int) -> float:
-	return Clash.chance(Clash.force(town.s,crew),Clash.force(enemy.s,defence(enemy,cell)))
+# How likely these soldiers take that building from those inside now, and
+# from those who come to help. Rivals count only those inside, as in RttR.
+static func chance(town,crew:Array,enemy,cell:int,helpers:=[]) -> float:
+	return Clash.chance(Clash.force(town.s,crew),Clash.force(enemy.s,defence(enemy,cell)+helpers))
 
 static func send(town,enemy,cell:int,count:int,weak:=false) -> String:
 	var troops:=pool(town,enemy,cell)
@@ -150,7 +160,14 @@ static func raid(town,players:Array) -> void:
 		send(town,offer[2],offer[1],troops.ids.size())
 		return
 
-static func turn_back(m:Dictionary) -> void:
+# Whoever is still on the way turns round where they are.
+static func turn_back(town,m:Dictionary) -> void:
+	if m.stage=="out":
+		for post in m.columns:
+			var column:Dictionary=m.columns[post]
+			var walked:=Party.distance(Party.column(m,post),0.)
+			column.route=column.route.slice(0,maxi(2,ceili(walked)+1))
+			column.grades=Party.Waytimes.profile(town.s,column.route)
 	m.stage="back"
 	m.elapsed=0
 	m.erase("fight")
@@ -173,6 +190,7 @@ static func tick(world,town,players:Array) -> void:
 
 # Which buildings have an enemy at the gate. They keep their people inside.
 static func alarm(players:Array) -> void:
+	dismiss(players)
 	var cells:={}
 	for t in players:
 		for m in t.s.get("marches",[]):
@@ -190,13 +208,19 @@ static func march(world,town,m:Dictionary,players:Array) -> void:
 		m.elapsed+=1
 		if m.elapsed>=Party.duration(m):home(town,m)
 		return
+	if m.choice=="aid":
+		assist(world,town,m,players)
+		return
 	var enemy=target(players,m.cell)
 	if enemy==null or enemy==town or not valid_target(enemy,m.cell):
 		if m.has("fight"):Skirmish.over(m.fight,[Skirmish.side(town,m.crew)],world.s.tick)
-		turn_back(m)
+		turn_back(town,m)
 		return
 	if m.stage=="out":
 		var length:=Party.duration(m)
+		if not m.has("called") and length-m.elapsed<=AID*Party.TILE_TICKS:
+			m.called=true
+			summon(enemy,m.cell,m.crew.size())
 		if m.elapsed>=length-BEHIND*Party.TILE_TICKS and assailed(players,m.cell,m):return
 		m.elapsed+=1
 		if m.elapsed<length:return
@@ -228,6 +252,85 @@ static func march(world,town,m:Dictionary,players:Array) -> void:
 		m.stage="enter"
 		m.elapsed=0
 
+# Garrisons send help to a building under attack (nofAttacker.cpp:519-570):
+# one soldier for each attacker as far as the settings allow, from the
+# nearest first. The last one stays, and founding Halls send nobody. In RttR
+# each walks up to an attacker on the way. Our fights are all at the gate,
+# so they go there. → who comes from where
+static func willing(town,cell:int,attackers:int) -> Dictionary:
+	var s:Dictionary=town.s
+	var posts:Array=s.sites.keys().filter(func(n):
+		var b:Dictionary=s.sites[n]
+		return n!=cell and b.has("beds") and b.ready and not b.closing and not b.has("captor") and G.hops(n,cell)<=AID and not Watch.fighting(s,n) and not Watch.incoming(s,n) and not Watch.invited(s,n))
+	posts.sort_custom(func(a,b):
+		var one:=G.hops(a,cell)
+		var two:=G.hops(b,cell)
+		return one<two if one!=two else a<b)
+	var left:int=attackers*Watch.Command.setting(s,"aid")/Watch.Command.SCALE.aid
+	var result:={}
+	for post in posts:
+		var ready:=Party.muster(s,post)
+		var crew:=ready.slice(0,mini(left,ready.size()-1))
+		if not crew:continue
+		result[post]=crew
+		left-=crew.size()
+	return result
+
+static func summon(town,cell:int,attackers:int) -> void:
+	var s:Dictionary=town.s
+	var ready:=willing(town,cell,attackers)
+	var flags:={}
+	for post in ready:flags.get_or_add(town.front(post),[]).append(post)
+	var ways:=paths(town,town.front(cell),flags) if flags else {}
+	var m:={"choice":"aid","cell":cell,"crew":[],"columns":{},"stage":"out","elapsed":0,"started":s.tick}
+	for post in ready:
+		if ways.get(post,[]).size()<2:continue
+		m.columns[post]={"post":post,"route":ways[post],"grades":Party.Waytimes.profile(s,ways[post]),"crew":ready[post]}
+		m.crew.append_array(ready[post])
+	if not m.crew:return
+	for id in m.crew:s.guards[id].away=true
+	if not s.has("marches"):s.marches=[]
+	s.marches.append(m)
+	town.notice("Watch",cell,"%s from the garrisons around will help the %s."%[town.Book.numbered(m.crew.size(),"soldier"),town.Book.NAMES[s.sites[cell].kind].to_lower()],"border")
+
+# The army that is at a gate, or on its way there.
+static func army_at(players:Array,town,cell:int,stages:Array) -> Dictionary:
+	for t in players:
+		if t==town:continue
+		for m in t.s.get("marches",[]):
+			if m.choice=="battle" and m.cell==cell and m.stage in stages:return m
+	return {}
+
+static func assist(world,town,m:Dictionary,players:Array) -> void:
+	if m.stage=="help":return
+	if not town.s.sites.has(m.cell) or not army_at(players,town,m.cell,["out","meet","enter"]):
+		turn_back(town,m)
+		return
+	var army:=army_at(players,town,m.cell,["meet","enter"])
+	var length:=Party.duration(m)
+	if not army and m.elapsed>=length-BEHIND*Party.TILE_TICKS:return
+	m.elapsed+=1
+	if m.elapsed<length:return
+	m.stage="help"
+	m.elapsed=0
+	for column in m.columns.values():Skirmish.gather(world,column.route[-1],army.fight,1,column.crew,column.route[-2])
+	for id in m.crew:town.s.guards[id].outside=true
+
+# After every tick: those who fell leave their party, and once the fight is
+# over the others go home.
+static func dismiss(players:Array) -> void:
+	for t in players:
+		var s:Dictionary=t.s
+		for m in s.get("marches",[]).duplicate():
+			if m.choice!="aid" or m.stage!="help":continue
+			m.crew=m.crew.filter(func(id):return not s.guards[id].has("dead"))
+			muster(m)
+			if not m.crew:s.marches.erase(m)
+			elif not army_at(players,t,m.cell,["meet","enter"]):
+				for id in m.crew:s.guards[id].erase("outside")
+				turn_back(t,m)
+		if s.has("marches") and not s.marches:s.erase("marches")
+
 # Back at their own gate, or at the place where it stood.
 static func home(town,m:Dictionary) -> void:
 	var s:Dictionary=town.s
@@ -252,7 +355,7 @@ static func stranded(town,g:Dictionary,at:int) -> void:
 
 static func take(world,town,enemy,m:Dictionary,players:Array) -> void:
 	if m.cell==G.home(enemy.s):
-		turn_back(m)
+		turn_back(town,m)
 		Downfall.fall(world,enemy,players)
 		enemy.notice("Watch",m.cell,"%s has taken your Hall. The town burns."%name_of(town.s),"lost")
 		town.notice("Watch",m.cell,"The Hall of %s has fallen, and the town burns."%name_of(enemy.s),"won" if world==town and players.size()==1 else "victory")
@@ -269,7 +372,7 @@ static func capture(town,enemy,m:Dictionary,players:Array) -> void:
 	var held:Dictionary=enemy.territory
 	var b:Dictionary=enemy.cede(cell)
 	if not b:
-		turn_back(m)
+		turn_back(town,m)
 		return
 	town.occupy(cell,b)
 	var inside:Array=m.crew.slice(0,town.Book.GARRISONS[kind].capacity)
@@ -282,7 +385,7 @@ static func capture(town,enemy,m:Dictionary,players:Array) -> void:
 	Watch.settle(Watch.roster(s,cell))
 	m.crew=m.crew.slice(inside.size())
 	muster(m)
-	if m.crew:turn_back(m)
+	if m.crew:turn_back(town,m)
 	else:s.marches.erase(m)
 	town.reindex()
 	Frontier.reconcile(players,[enemy,held])

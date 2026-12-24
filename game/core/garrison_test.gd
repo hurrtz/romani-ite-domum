@@ -80,7 +80,7 @@ func staffing() -> void:
 # (RttR nobMilitary.cpp:566-707, GamePlayer.cpp:99-110).
 func orders() -> void:
 	var Command:=Watch.Command
-	assert(Command.START=={"strong":3,"attack":3,"inner":0,"middle":1,"border":8})
+	assert(Command.START=={"strong":3,"attack":3,"aid":5,"inner":0,"middle":1,"border":8})
 	var sim:=Town.new()
 	sim.begin(144,"village")
 	assert(not sim.s.has("command") and Command.setting(sim.s,"border")==8)

@@ -101,7 +101,8 @@ static func valid(players:Array) -> bool:
 
 static func march(players:Array,t:Dictionary,m,away:Dictionary) -> bool:
 	var world:Dictionary=players.front()
-	if not m is Dictionary or m.get("choice")!="battle" or m.get("stage") not in ["out","meet","enter","back"]:return false
+	if not m is Dictionary or m.get("choice") not in ["battle","aid"] or m.get("stage") not in (["out","help","back"] if m.choice=="aid" else ["out","meet","enter","back"]):return false
+	if m.has("called") and not is_same(m.called,true):return false
 	if not m.get("started") is int or m.started<0 or m.started>world.tick or not m.get("elapsed") is int or m.elapsed<0:return false
 	if not m.get("columns") is Dictionary or not m.get("crew") is Array or not m.crew:return false
 	if not m.get("cell") is int or not world.land.has(m.cell):return false
@@ -123,9 +124,12 @@ static func march(players:Array,t:Dictionary,m,away:Dictionary) -> bool:
 			away[id]=true
 	if used.size()!=m.crew.size() or not used.has_all(m.crew):return false
 	if m.stage in ["out","back"]:return not m.has("fight") and m.elapsed<Party.duration(m)
+	if m.stage=="help":
+		return t.sites.has(m.cell) and not m.has("fight") and players.any(func(other):
+			return not is_same(other,t) and other.get("marches",[]).any(func(army):return army is Dictionary and army.get("cell")==m.cell and army.get("stage") in ["meet","enter"]))
 	for enemy in players:
 		if not enemy.sites.has(m.cell):continue
 		var a:={"guards":t.guards,"crew":m.crew}
-		var b:={"guards":enemy.guards,"crew":Party.Watch.present(enemy,m.cell).map(func(g):return g.id)}
+		var b:={"guards":enemy.guards,"crew":Invasion.defence({"s":enemy},m.cell)}
 		return not is_same(enemy,t) and Skirmish.valid(m.get("fight"),a,b,Skirmish.room(enemy.sites[m.cell].kind),world.tick)
 	return false
