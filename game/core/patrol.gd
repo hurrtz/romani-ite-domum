@@ -343,8 +343,10 @@ static func valid(s:Dictionary,assigned:Dictionary) -> bool:
 		if not trip.get("pos") is float or not is_finite(trip.pos) or trip.pos<0 or trip.pos>trip.trail.size()-1:return false
 		var path:Array=trip.trail
 		if path.is_empty() or path.size()>G.COUNT or not trip.get("person") is int:return false
+		# Somebody cut off from the flag goes home straight across a
+		# building, see home().
 		for i in path.size():
-			if not path[i] is int or not s.land.has(path[i]) or (G.occupied(s,path[i]) and path[i]!=flag):return false
+			if not path[i] is int or not s.land.has(path[i]):return false
 			if i and path[i]-path[i-1] not in G.STEPS:return false
 		if trip.job=="survey":
 			if not survey_valid(s,flag,trip):return false

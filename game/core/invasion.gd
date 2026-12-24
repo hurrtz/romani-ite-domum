@@ -172,6 +172,11 @@ static func turn_back(town,m:Dictionary) -> void:
 	m.elapsed=0
 	m.erase("fight")
 
+# Nothing is left to attack.
+static func give_up(town,m:Dictionary) -> void:
+	if m.has("fight"):Skirmish.over(m.fight,[Skirmish.side(town,m.crew)],town.s.tick)
+	turn_back(town,m)
+
 # Who is left walks on in the columns they came with.
 static func muster(m:Dictionary) -> void:
 	for post in m.columns.keys():
@@ -189,7 +194,11 @@ static func tick(world,town,players:Array) -> void:
 	if s.has("marches") and not s.marches:s.erase("marches")
 
 # Which buildings have an enemy at the gate. They keep their people inside.
+# When a town falls, whoever fights at another of its gates goes home.
 static func alarm(players:Array) -> void:
+	for t in players:
+		for m in t.s.get("marches",[]):
+			if m.has("fight") and target(players,m.cell)==null:give_up(t,m)
 	dismiss(players)
 	var cells:={}
 	for t in players:
@@ -213,8 +222,7 @@ static func march(world,town,m:Dictionary,players:Array) -> void:
 		return
 	var enemy=target(players,m.cell)
 	if enemy==null or enemy==town or not valid_target(enemy,m.cell):
-		if m.has("fight"):Skirmish.over(m.fight,[Skirmish.side(town,m.crew)],world.s.tick)
-		turn_back(town,m)
+		give_up(town,m)
 		return
 	if m.stage=="out":
 		var length:=Party.duration(m)

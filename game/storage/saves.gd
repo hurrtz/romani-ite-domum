@@ -139,10 +139,21 @@ func checkpoint() -> Error:
 	return write_record("previous",current)
 
 func write_record(slot: String, envelope: Dictionary) -> Error:
-	if not valid(envelope):
+	var record := prepare(envelope)
+	if record.is_empty():
 		return ERR_INVALID_DATA
-	if envelope.state.get("mode")=="battle":envelope=Battle.pack(envelope)
-	return write_checked(path(slot),envelope,read_file)
+	return write_checked(path(slot),record,read_file)
+
+# What goes to disk, or nothing if nobody could load it again. A running
+# battle also knows what the others have built, which is not saved. Check
+# the record the way it will be read, never the running game.
+func prepare(envelope: Dictionary) -> Dictionary:
+	var state = envelope.get("state")
+	if not state is Dictionary or state.get("mode")!="battle":
+		return envelope if valid(envelope) else {}
+	var record := Battle.pack(envelope)
+	var reading := Battle.pack(envelope)
+	return record if Battle.unpack(reading.state) and valid(reading) else {}
 
 func summaries() -> Dictionary:
 	var summary := {}

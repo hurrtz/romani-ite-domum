@@ -113,6 +113,7 @@ func update_borders(force:=false) -> void:
 func surrender() -> String:
 	if not rivals or s.has("lost"):return "There is nobody to give up to"
 	Downfall.fall(self,self,[self]+rivals)
+	Invasion.alarm([self]+rivals)
 	notice("Town",G.home(s),"You have given up. The town burns.","lost")
 	return ""
 

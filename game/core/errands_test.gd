@@ -66,6 +66,14 @@ func exercise(kind:String,good:String,culture:int) -> void:
 		if p.phase=="idle":break
 		Crews.move(other)
 	assert(p.phase=="idle" and not p.has("stride") and valid(other.s),str([kind,p]))
+	# The same if the building is torn down: a game can be saved at any time.
+	other=Sim.new()
+	other.restore(bytes_to_var(saved))
+	other.raze(cell)
+	for i in 60:
+		assert(valid(other.s),str([kind,i,other.s.people.get(worker)]))
+		if not other.s.people[worker].has("stride"):break
+		other.advance()
 	# Loaded again, the walk ends at the same moment and in the same state.
 	var next:=Sim.new()
 	next.restore(bytes_to_var(saved))

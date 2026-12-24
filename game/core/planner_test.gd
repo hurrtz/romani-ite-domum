@@ -36,7 +36,9 @@ func _init() -> void:
 	quit()
 
 func copy(town):
-	var data:Dictionary=bytes_to_var(var_to_bytes(Disk.Battle.pack({"version":Disk.VERSION,"state":town.s,"center":Vector2.ZERO,"zoom":1.0})))
+	var record:Dictionary=Disk.new().prepare({"version":Disk.VERSION,"state":town.s,"center":Vector2.ZERO,"zoom":1.0})
+	assert(record,"Cannot save at %d"%town.s.tick)
+	var data:Dictionary=bytes_to_var(var_to_bytes(record))
 	assert(Disk.Battle.unpack(data.state) and Disk.new().valid(data),"Invalid battle at %d"%town.s.tick)
 	var restored:=Town.new()
 	restored.restore(data.state)

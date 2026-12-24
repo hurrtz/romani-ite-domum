@@ -72,6 +72,9 @@ static func shorten(p:Dictionary) -> void:
 		if not p.detour:p.erase("detour")
 	p.path=p.path.slice(1)
 	p.position-=1.
+	# So does the rest of a walk that began in the yard.
+	p.erase("outing")
+	p.erase("stride")
 
 static func valid(p:Dictionary,edges:Dictionary) -> bool:
 	if not p.has("detour"):return true

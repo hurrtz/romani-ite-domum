@@ -16,6 +16,7 @@ func _init() -> void:
 	neighbours()
 	latecomers()
 	hall()
+	orphans()
 	surrender()
 	stones()
 	print("PASS odds, deaths, wounds, a garrison taken and held, help from the next one, the fallen Hall, giving up, catapults and reloads in between")
@@ -25,7 +26,9 @@ func save_of(town) -> Dictionary:
 	return {"version":Disk.VERSION,"state":town.s,"center":Vector2.ZERO,"zoom":1.0}
 
 func copy(town):
-	var data:Dictionary=bytes_to_var(var_to_bytes(Disk.Battle.pack(save_of(town))))
+	var record:Dictionary=Disk.new().prepare(save_of(town))
+	assert(record,"Cannot save at %d"%town.s.tick)
+	var data:Dictionary=bytes_to_var(var_to_bytes(record))
 	assert(Disk.Battle.unpack(data.state) and Disk.new().valid(data),"Invalid battle at %d"%town.s.tick)
 	var restored:=Town.new()
 	restored.restore(data.state)
@@ -312,6 +315,30 @@ func hall() -> void:
 	for i in 800:town.advance()
 	assert(not town.s.has("burns") and not town.s.has("strays"))
 	copy(town)
+
+# Whoever fights at one gate goes home when the whole town falls elsewhere,
+# and at once: a game may be saved between any two ticks.
+func orphans() -> void:
+	for ours in [true,false]:
+		var both:=setup(6,6)
+		var town=both[0]
+		var enemy=both[1]
+		var from=town if ours else enemy
+		assert(War.send(from,enemy if ours else town,both[3 if ours else 2],3)=="")
+		while from.s.marches[0].stage!="meet":town.advance()
+		for i in 5:town.advance()
+		assert(from.s.guards.any(func(g):return g.has("outside")))
+		if ours:
+			var players:Array=[town]+town.rivals
+			Town.Downfall.fall(town,enemy,players)
+			War.alarm(players)
+		else:assert(town.surrender()=="")
+		assert(from.s.marches[0].stage=="back" and not from.s.guards.any(func(g):return g.has("outside")))
+		town=copy(town)
+		for i in 400:town.advance()
+		from=town if ours else town.rivals[0]
+		assert(not from.s.has("marches") and not from.s.guards.any(func(g):return g.has("away")))
+		copy(town)
 
 func surrender() -> void:
 	var both:=setup(4,3)

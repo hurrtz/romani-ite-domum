@@ -75,13 +75,14 @@ static func plan(s:Dictionary,hut:int,index:int,approach:Array) -> Dictionary:
 	return {}
 
 # A random animal within nineteen edges that the hunter can reach in a
-# walk of fifty (nofHunter.cpp:140-205).
+# walk of fifty (nofHunter.cpp:140-205). An animal caught on the plot of a
+# building moves on first; nobody hunts it through the house.
 static func choose(s: Dictionary, hut:int) -> Dictionary:
 	var area:=Trails.reach(s,hut,Trails.HUNT)
 	var options:=[]
 	for index in s.wildlife.size():
 		var a: Dictionary = s.wildlife[index]
-		if huntable(a) and G.hops(hut,a.cell)<=RADIUS and area.depth.has(a.cell):options.append(index)
+		if huntable(a) and G.hops(hut,a.cell)<=RADIUS and area.depth.has(a.cell) and Trails.passable(s,a.cell):options.append(index)
 	while options:
 		var pick:int=options.pop_at(Trails.random(s,G.seed_key(hut),options.size()))
 		var job:=plan(s,hut,pick,Trails.route(area,s.wildlife[pick].cell))
