@@ -49,9 +49,9 @@ static func window(kind: String) -> Vector2:
 # This schedule is shared by the crew, the stock piles and the sound
 # of the winch. It never removes goods from the settlement. A cancelled
 # construction order can still return all its materials until completion.
-static func batches(kind: String) -> Array:
+static func batches(kind: String, price := {}) -> Array:
 	var result := []
-	var cost: Dictionary = Book.COST[kind]
+	var cost: Dictionary = price if price else Book.COST[kind]
 	var slots := {}
 	var count := 0
 	for good in ORDER:
@@ -83,8 +83,8 @@ static func batches(kind: String) -> Array:
 static func course(stage: float, count: int, lift: Vector2) -> float:
 	return clampf((stage-lift.x)/(lift.y-lift.x)*count,0,count)
 
-static func place(kind: String, stage: float, stock: Dictionary) -> Dictionary:
-	var loads := batches(kind)
+static func place(kind: String, stage: float, stock: Dictionary, price := {}) -> Dictionary:
+	var loads := batches(kind,price)
 	var lift := window(kind)
 	var progress := course(stage,loads.size(),lift)
 	var done := floori(progress)

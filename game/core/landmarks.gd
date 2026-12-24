@@ -187,7 +187,7 @@ static func suggest(town, cell: int) -> Dictionary:
 		if b.has("captor") or not b.has("beds") or b.closing:
 			continue
 		var distance := G.hops(cell,site)
-		for size in range(1,town.Book.GARRISONS[b.kind].capacity+1):
+		for size in range(1,town.Research.quarters(town.s,b.kind)+1):
 			if distance <= Watch.radius(b.kind,size):
 				return {"placed":true,"cell":site,"staff":size,"kind":b.kind}
 	var rest := pending(town,cell)
@@ -204,7 +204,7 @@ static func suggest(town, cell: int) -> Dictionary:
 		var plan := {}
 		for site in town.open_land:
 			var distance := G.hops(cell,site)
-			if distance > Watch.radius(kind,town.Book.GARRISONS[kind].capacity):
+			if distance > Watch.radius(kind,town.Research.quarters(town.s,kind)):
 				continue
 			if town.can_build(site,kind,false) != "":
 				continue

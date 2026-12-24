@@ -2,7 +2,7 @@ extends RefCounted
 
 const G=preload("grid.gd")
 const Measurements=preload("../art/sockets.gd")
-const TOWN := ["hall","lodge","saw","quarry","house","farm","mill","oven","pier","fold","loom","wharf","post","light","site","","yard",
+const TOWN := ["hall","lodge","saw","quarry","house","farm","mill","oven","pier","fold","loom","wharf","post","light","site","academy","yard",
 	"hull","rig","skylark","well","brew","ranch","tanner","stable","kiln","mine","foundry","smith",
 	"pan","mint","apiary","pantry","inn","market","barracks","fort","citadel","cache","outpost",
 	"claypit","potter","saltern","dairy","cheese","orchard","press","kitchen",

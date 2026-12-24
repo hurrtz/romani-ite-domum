@@ -40,6 +40,7 @@ Run the Node drawing scripts from the repository root. [Check art](../scripts/ch
 | `node artwork/brewing.mjs` | `brewing.png` | Four banks of 160 [yard](yard.mjs) frames. Pours rotate around the grip and a second brewer tends the fire while the paddle follows the surface. The two mugs correspond to the real batch yield. |
 | `node artwork/tanning.mjs` | `tanning.png` | Four banks of 128 [yard](yard.mjs) frames, from the rinse through tying, scraping and rolling. Each tanner carries away a roll. |
 | `node artwork/raising.mjs` | `raising.png` | Four banks of 288 [yard](yard.mjs) frames. A two-way shovel cycle, a crank operator, a mason, a roofer drawing cargo off a steady tray and a pair of [carpenters](walls.mjs). Rotate each wall about its sill. Once upright, carry and turn the whole frame on the ground plane. The last of 96 poses for each side holds the bare section in place. |
+| `node artwork/study.mjs` | `studying*.png` | One [scholar](study.mjs) for each people at the desk painted on their academy: 252 frames of writing in rounds, eight for the hand going up from the desk, 59 of thinking. The desk, the seat, the first line and the ink pot are measured as `desk` in the [measurements](measures.json); the point of the pen stays on the line it writes. |
 | `node artwork/forester.mjs` | `forester.png` | Four banks of 128 frames at 80 × 64 with pivot (40,49), sixteen across. Four diagonal walks, digging, bedding a sapling and watering its roots, then four axial walks. Match the root to (13,−2) relative to the worker. |
 | `node artwork/stoneyard.mjs` | `stoneyard.png` | Two banks of four frames at two pixels per world unit, logical 80 × 72 with pivot (40,32). The stonecutter's timber stage for either side of the hut, one dressed block and the lifting tackle. The lower bank is winter. |
 | `node artwork/materials.mjs` | `materials.png` | Eight individual pieces on a 44 × 40 stage with pivot (22,32). Reuse the transported log, window and chair designs. The stone is a walling stone of the [dressed granite](ashlar.mjs) that leaves the stonecutter's stage. Show the real stock at a building plot. |
@@ -406,6 +407,18 @@ Every glazed window on the new pictures is measured. A pane may carry its own li
 - **Torc Kindred:** a round stone chamber under turf with a carved stone front around the furnace, after the baths of the Iron Age hill towns in the north-west of Iberia, and a thatched house before it.
 
 The pictures were painted with the fire burning. [bathfire.mjs](bathfire.mjs) takes it out of the cold building and makes a loop of eight frames of it. `ember` in the [measurements](measures.json) outlines the mouth, `yard` the keeper's way.
+
+## Academies
+
+**Decision · 2026-12-24.** Each people has an [academy](guilds/manifest.json) in the medium size class, painted with PixelLab in a new design and in the style of its own brewery and inn. The desk stands where everybody can see it, so the scholar works in the open front of the house.
+
+- **Aurelia:** a round niche with half a dome and columns beside a small hall, shelves of scrolls and a sundial. Exedrae of this kind stand in the baths and gymnasia of the first and second century.
+- **Saffron League:** a flat-roofed house of mud brick with a low round tower and a straw awning, under which the scholar sits on a rug.
+- **Fjord Clans:** a log house under turf with a porch. No house for study is known from there; this one is a guess.
+- **Jade Rivers:** a raised timber hall, open on one side, with a low table and rolls of bamboo slips.
+- **Torc Kindred:** a long thatched house with a porch and a young oak in a ring of stones, because their learned people taught by heart and in groves. The scholar keeps accounts on a wax tablet.
+
+After a changed desk run `scripts/pose-carriers` and `node artwork/study.mjs`.
 
 ## Villages of the other peoples
 

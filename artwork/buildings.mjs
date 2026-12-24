@@ -13,6 +13,7 @@ import {quayside} from './market-quarter.mjs'
 import {woodtrades,forges} from './woodtrades.mjs'
 import {watch,decks,castles} from './garrison.mjs'
 import {baths} from './bathfire.mjs'
+import {desks} from './study.mjs'
 import {villagePlots} from './street.mjs'
 import {waterfront,beacons,sheaves,troughs} from './waterfront.mjs'
 import {courtyard} from './courtyard.mjs'
@@ -275,9 +276,10 @@ const ramparts=new Ramparts()
 const bodies=new Bodies()
 // The salting house and the cooperage are gone (2026-12-22), and so are the
 // sails of the mills (2026-12-23). The catapult has the first of these
-// places and the bathhouse the second (2026-12-24). The others stay empty so
-// that no building after them changes its number.
-const retired=[15,...Array.from({length:stride-firstPit-4},(_,i)=>firstPit+4+i)]
+// places and the bathhouse the second (2026-12-24). The academy stands where
+// the empty plot of the first houses was. The others stay empty so that no
+// building after them changes its number.
+const retired=[...Array.from({length:stride-firstPit-4},(_,i)=>firstPit+4+i)]
 for(let profile=0;profile<layouts.length*2;profile++){
   const culture=profile%layouts.length
   heritage=kin(culture)
@@ -309,7 +311,7 @@ for(let profile=0;profile<layouts.length*2;profile++){
   for(let id=0;id<stride;id++){
     s.frame(id)
     // The empty plot and the ship on the slip stand on no walls.
-    bodies.collect(s,id>=14&&id<20&&id!==16||retired.includes(id))
+    bodies.collect(s,id>=14&&id<20&&id!==15&&id!==16||retired.includes(id))
     let top = s.pivot[1]
     for(let y=0;y<top;y++) for(let x=0;x<s.w;x++){
       if(s.data[(s.y+y)*s.stride+(s.x+x)*4+4] > 80) { top=y;break }
@@ -356,6 +358,7 @@ writeFileSync('game/art/sockets.gd',
   ramparts.save()+aprons()+machines+
   'const DECKS := '+decks+'\n'+
   'const BATHS := '+baths+'\n'+
+  'const DESKS := '+desks+'\n'+
   'const VILLAGE := '+JSON.stringify([...villagePlots])+'\n'+
   'const BEACONS := '+beacons+'\nconst SHEAVES := '+sheaves+'\nconst TROUGHS := '+troughs+'\n'+
   'const BAKING := '+boards+'\n'+

@@ -193,6 +193,8 @@ Start the first chapter in a guided village. Begin the second with a Hall and a 
 
 **Decision · 2026-12-24** (owner). The campaign leaves something behind that lasts. Every chapter gives an artifact when its gate opens and hides another one on its island. All ten belong to the player for good and work on every island after that, in the campaign and in Free Play. Three go along at a time, so that the choice counts. See [artifacts](game/core/SPEC.md#artifacts).
 
+**Decision · 2026-12-24** (owner). A town can find something out. An academy with one scholar turns parchment, goods and time into discoveries that hold for the rest of the island. Every island starts from nothing. The campaign opens what can be studied, step by step and for good; Free Play offers the player what is open, and opponents the whole tree of their people, which they have to study like everybody else. The tree is larger than one game: nobody is meant to finish it on one island. See [research](game/core/SPEC.md#research).
+
 **Decision · 2026-12-18.** Occupation is visible at street scale. A staffed site must show the job, the preparations between batches, or the real worker out on assignment. Extend the [activity check](game/view/occupied_test.gd) when adding a role or building. Show a household's quiet hours only when someone is home.
 
 ## Fire and clearance

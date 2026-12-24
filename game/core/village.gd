@@ -43,6 +43,7 @@ var closing := {}
 
 const Fire=preload("fire.gd")
 const Climate=preload("climate.gd")
+const Research=preload("research.gd")
 const Artifacts=preload("artifacts.gd")
 const G = preload("grid.gd")
 const Book = preload("catalog.gd")
@@ -243,6 +244,7 @@ func put(cell: int, kind: String, ready: bool, district := true, facing := Entra
 	if not ready and not Blueprint.uneven(s,cell,kind,facing):
 		s.sites[cell].progress=float(Blueprint.grade(kind))
 		s.earth[cell]=Relief.flat()
+	if not ready and Research.price(s,kind)!=Book.COST[kind]:s.sites[cell].price=Research.price(s,kind)
 	if kind == "yard":
 		s.sites[cell].stage = 0
 	if kind=="stall":
@@ -255,7 +257,7 @@ func put(cell: int, kind: String, ready: bool, district := true, facing := Entra
 		s.sites[cell].meals.resize(Book.HOMES[kind])
 		s.sites[cell].meals.fill(0)
 	if kind in Book.GARRISONS:
-		Garrison.prepare(s.sites[cell])
+		Garrison.prepare(s,s.sites[cell])
 	if s.has("people"):
 		Residents.settle(s,cell)
 	if kind in Warehouses.KINDS and ready:Warehouses.register(s)
@@ -556,6 +558,7 @@ func site_issue(cell: int, kind: String, auto_road := true, facing := Entrances.
 		if Book.CIVIC[kind].shore!=s.culture:return "This landmark belongs to another community"
 		if count(kind,false):return "This landmark already has a site"
 	if kind==Climate.KIND and not Climate.on(s):return "Nobody is cold on this island"
+	if kind==Research.KIND and not Research.on(s):return "Nobody studies on this island"
 	if not s.land.has(cell):
 		return "Choose dry land"
 	if not territory.has(cell):
@@ -595,7 +598,7 @@ func site_issue(cell: int, kind: String, auto_road := true, facing := Entrances.
 	# nothing is in reach. Only the trading quay needs the shore.
 	if kind in Book.COASTAL and not Lots.seaside(s, cell):
 		return "Choose a plot beside the sea"
-	if kind in ["wharf", "light","market","inn"] and count(kind, false) > 0:
+	if kind in ["wharf", "light","market","inn",Research.KIND] and count(kind, false) > 0:
 		return "There is already one on the island"
 	if kind == "light" and s.orders < 3:
 		return "Fulfil three orders at the trading quay"

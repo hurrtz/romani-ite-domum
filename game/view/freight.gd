@@ -171,6 +171,10 @@ static func panniers(on: CanvasItem, s: Dictionary, point: Vector2, person: Dict
 		var shift:=transfer(s,person,alpha,true,animal_index) if alpha>=0 else Vector3.ZERO
 		basket(on,extra,saddle+Vector2(-SPREAD,-7),shift)
 	if load:basket(on,load,saddle+Vector2(SPREAD,-5),transfer(s,person,alpha,false,animal_index) if alpha>=0 else Vector3.ZERO)
+	# With pack saddles one more lies across the two (core/research.gd).
+	if animal_index or person.get("train",[]):return
+	var top:=Haul.outside(s,person,false,1)
+	if top:basket(on,top,saddle+Vector2(0,-12),transfer(s,person,alpha,false,1) if alpha>=0 else Vector3.ZERO)
 
 # Somebody in the dress of a trade brings a good to the flag in both arms,
 # as a carrier does. Steps 8 to 11 set it down on its place: x and y, and how

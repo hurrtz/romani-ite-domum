@@ -22,6 +22,7 @@ const Doors=preload("doors.gd")
 const Pack=preload("pack.gd")
 const Breaks=preload("breaks.gd")
 const Freight=preload("freight.gd")
+const DIGGING=preload("../art/raising_atlas.gd")
 # A crew waits in a file on the verge of its own road. Along the road
 # the file keeps one order, which is also the order of a team at work,
 # so nobody has to walk round anybody else: seat 0 stands nearest the
@@ -304,7 +305,7 @@ static func figure(p:Dictionary) -> int:
 	return Pen.PORTERS[p.id%Pen.PORTERS.size()]
 
 static func character(p:Dictionary) -> int:
-	if p.duty in ["move","voyage"]:return figure(p)
+	if p.duty in ["move","voyage"] or p.duty=="field" and p.role=="Surveyor":return figure(p)
 	if p.duty!="flag" and (p.tool or p.role in Residents.Trades.HELPERS):
 		return wears(p.kind,p.seat,team(p))
 	return Pen.PORTERS[p.id%Pen.PORTERS.size()]
@@ -375,6 +376,7 @@ static func collect(on, items: Array) -> void:
 		elif not animal and p.duty=="field" and p.phase=="ready":
 			var trip:Dictionary=s.patrols[p.site]
 			facing=Brigade.facing(Lens.from_map(Patrol.motion(s,trip,alpha+.05))-loc)
+			if trip.job=="pave" and trip.phase=="work":facing=Brigade.facing(Lens.pos(trip.line[trip.laid/2+1])-loc)
 			beat=Way.beat(trip.trail,Patrol.ahead(s,trip,alpha),false,cycle)
 		elif p.phase=="collect":
 			Doors.open_gate(on,p.get("pickup",G.home(s)),1.0)
@@ -446,9 +448,15 @@ static func draw(on, item: Array) -> void:
 	var pose:=Pen.Pose.WALK if walking else Pen.Pose.IDLE
 	if p.has("rescued") or (p.tool and not porter and walking):
 		pose=Pen.Pose.LADEN
+	# The stone out to the road, the spade home again.
+	var slab:bool=walking and p.role=="Surveyor" and p.duty=="field" and s.get("patrols",{}).get(p.site,{}).get("person")==p.id and s.patrols[p.site].phase!="back"
 	if p.duty=="field" and p.phase=="ready" and not walking and p.role=="Geologist":
 		var tap:=floori((s.tick+on.fraction)*1.2)%16
 		Quarry.scene(on,loc,-1 if dir%2 else 1,s.culture,Quarry.Fieldwork.HAMMER+tap)
+		return
+	if p.duty=="field" and p.phase=="ready" and not walking and p.role=="Surveyor":
+		var dig:=floori((Patrol.LAY_TICKS-s.patrols[p.site].delay+on.fraction)*1.6)%16
+		Pen.Frames.draw(on,DIGGING,s.culture*DIGGING.PER_BANK+dig+16*(dir%2),loc)
 		return
 	if p.duty=="field" and p.phase=="ready" and not walking:
 		pose=Pen.Pose.GREET
@@ -458,5 +466,6 @@ static func draw(on, item: Array) -> void:
 		Pen.cargo(on,s.culture,"chest",loc,Pen.Face.vector(dir),beat,model)
 	elif p.has("rescued"):
 		Pen.cargo(on,s.culture,p.rescued.front(),loc,Pen.Face.vector(dir),beat,model)
+	elif slab:Pen.cargo(on,s.culture,"stone",loc,Pen.Face.vector(dir),beat,model)
 	elif pose==Pen.Pose.LADEN:
 		Outfit.carry(on,s.culture,model,dir,beat,p.tool,loc)

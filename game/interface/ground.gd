@@ -53,7 +53,7 @@ func fill(size:int) -> void:
 		for kind in Book.GROUPS[group]:
 			if (kind in sim.Geology.MINES)!=mountain or not mountain and Plans.size_of(kind)!=size:continue
 			if kind in Book.CIVIC and Book.CIVIC[kind].shore!=sim.s.culture:continue
-			if sim.Climate.idle(sim.s,kind):continue
+			if sim.Climate.idle(sim.s,kind) or sim.Research.idle(sim.s,kind):continue
 			kinds.append(kind)
 			why[kind]=sim.can_build(cell,kind,false).trim_prefix("Only a flag fits. ")
 
@@ -72,7 +72,8 @@ func title() -> String:
 	return "Mine" if mountain and ceiling else "Building site" if ceiling else "Flag"
 
 func trip() -> Dictionary:
-	return sim.s.get("patrols",{}).get(cell,{})
+	if state!="road":return sim.s.get("patrols",{}).get(cell,{})
+	return sim.Patrol.paver(sim.s,sim.Patrol.stretch(sim,cell)) if sim.s.has("patrols") and sim.s.roads.has(cell) else {}
 
 func size(_on) -> Vector2:
 	if state=="plot" and ceiling:
@@ -94,7 +95,12 @@ func tools() -> Array:
 		if not sim.G.halls(sim.s).any(func(hall):return sim.front(hall)==cell):row.append(["unflag","unflag/"+c,"Pull the flag down"])
 	else:
 		if may_flag:row.append(["flag","flag/"+c,"Set a flag"])
-		if state=="road":row.append(["dig","cut/"+c,"Remove the road"])
+		if state=="road":
+			if trip():row.append(["door","recall/%d"%trip().line[0],"Call them home"])
+			elif sim.Research.has(sim.s,"paving") and sim.s.roads.has(cell):
+				var line:Array=sim.Patrol.stretch(sim,cell)
+				if sim.Patrol.bare(sim.s,line):row.append(["","pave/"+c,"Pave the road for %d stone"%sim.Patrol.slabs(sim.s,line)])
+			row.append(["dig","cut/"+c,"Remove the road"])
 		if colony():row.append(["horn","foundhall/"+c,"Found a Hall"])
 	return row
 
@@ -104,7 +110,14 @@ func draw(on) -> void:
 		return
 	var row:=tools()
 	var x:=roundf((box.size.x-row.size()*48+8)*.5)
-	for i in row.size():on.token(at(x+i*48,0),row[i][0],row[i][1],row[i][2])
+	for i in row.size():
+		if row[i][0]:
+			on.token(at(x+i*48,0),row[i][0],row[i][1],row[i][2])
+			continue
+		# What costs stone shows a stone.
+		var spot:=area(x+i*48,0,40,40)
+		on.raised(spot,false,on.register(spot,row[i][1],row[i][2]))
+		on.good("stone",spot.get_center())
 	if trip():on.centered(sim.Patrol.status(trip()),area(0,44,box.size.x,20),15,on.INK,on.normal)
 
 func plot(on) -> void:
@@ -129,7 +142,7 @@ func plot(on) -> void:
 		return
 	on.write(Book.NAMES[over],at(2,0).x,at(0,low+15).y,17,on.INK,on.heavy)
 	var x:=box.size.x-10
-	var cost:Dictionary=Book.COST[over]
+	var cost:Dictionary=sim.Research.price(sim.s,over)
 	for good in cost.keys():
 		on.write(str(cost[good]),at(x-32,0).x,at(0,low+15).y,15,on.INK,on.heavy,on.R,30)
 		on.good(good,at(x-42,low+10))

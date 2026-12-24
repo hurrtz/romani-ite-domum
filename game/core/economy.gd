@@ -180,10 +180,15 @@ func train_as(cell:int,weapon:String) -> String:
 		b.erase("next_weapon")
 	return ""
 
+# What a bathhouse or an academy wants depends on the town: on the weather,
+# or on what is being studied. Both answer for themselves.
+static func ordering(b: Dictionary):
+	return (Climate if b.kind==Climate.KIND else Research if b.kind==Research.KIND else null) if b.ready else null
+
 func needs(b: Dictionary) -> Dictionary:
 	if b.has("captor"):return {}
 	if not b.ready:
-		return Book.COST[b.kind]
+		return Book.cost(b)
 	if b.kind=="stall":
 		return Surplus.needs(b)
 	if b.kind=="factor":
@@ -198,7 +203,7 @@ func needs(b: Dictionary) -> Dictionary:
 		var coins:=Garrison.purse(s,b)
 		return {"coin":coins} if coins else {}
 	if b.kind=="catapult":return {"stone":Catapult.STORE}
-	if b.kind==Climate.KIND:return {}
+	if ordering(b):return {}
 	if b.kind == "wharf":
 		return order().cargo
 	if b.kind == "market":
@@ -244,7 +249,7 @@ func serving(b: Dictionary) -> Dictionary:
 # is on its way, then what a store can send, then what the island makes.
 func batch(cell: int) -> Dictionary:
 	var b: Dictionary = s.sites[cell]
-	if b.ready and b.kind==Climate.KIND:return Climate.batch(self,cell)
+	if ordering(b):return ordering(b).batch(self,cell)
 	var target := needs(b)
 	if not b.ready or not target or not Book.RECIPES.get(b.kind,{}).has("any") or amount(cell,target.keys()[0]):return target
 	for test in [func(food):return incoming(cell,food)>0,func(food):return source_for(cell,food)>=0,
@@ -314,7 +319,7 @@ func stock_report(good: String, preferred := "") -> Dictionary:
 		if site.kind == report.producer:
 			report.workshops.append(cell)
 		if not site.paused:
-			var target: int = (wanted(cell) if site.ready and site.kind==Climate.KIND else needs(site)).get(good,0)
+			var target: int = (wanted(cell) if ordering(site) else needs(site)).get(good,0)
 			stock = input_count(cell,good)
 			if target <= stock:
 				continue
@@ -401,7 +406,7 @@ func expedite(queues:Array) -> void:
 			var cell:int=group[(first+k)%group.size()]
 			var b:Dictionary=s.sites[cell]
 			if b.ready and b.kind in Book.HOMES:continue
-			var target:int=(wanted(cell) if b.kind==Climate.KIND or Book.RECIPES.get(b.kind,{}).has("any") else needs(b)).get(good,0)
+			var target:int=(wanted(cell) if ordering(b) or Book.RECIPES.get(b.kind,{}).has("any") else needs(b)).get(good,0)
 			if target<=0 or target<=input_count(cell,good)+incoming(cell,good):continue
 			var source:=source_for(cell,good)
 			if source<0:continue
@@ -420,7 +425,7 @@ func wanted(cell:int) -> Dictionary:
 	var b:Dictionary=s.sites[cell]
 	var target:=needs(b)
 	# Boards for the next boats or the next steps of a ship.
-	if b.ready and b.kind==Climate.KIND:return Climate.wanted(self,cell)
+	if ordering(b):return ordering(b).wanted(self,cell)
 	if b.kind=="yard" and b.ready and not b.has("skiff_for") and not on_skylark(b):return {"board":SHELF}
 	if not b.ready or not target or not Book.RECIPES.has(b.kind):return target
 	if b.kind in Geology.MINES and Geology.left(s,cell)<=Book.RECIPES[b.kind].units:return batch(cell)
@@ -762,6 +767,7 @@ func rate(kind: String) -> float:
 func pace(cell: int) -> float:
 	var b: Dictionary = s.sites[cell]
 	if not b.ready and Blueprint.grading(b) and Artifacts.has(s,Artifacts.GROMA):return Artifacts.HASTE*Climate.comfort(self,cell)
+	if not b.ready and not Blueprint.grading(b) and Research.has(s,"crane"):return Research.CRANE*Climate.comfort(self,cell)
 	return (rate(b.kind) if b.ready and (Book.RECIPES.has(b.kind) or b.kind=="forester") else 1.0)*Climate.comfort(self,cell,b.kind if b.ready else "")
 
 func work(cell: int) -> void:
@@ -789,11 +795,11 @@ func work(cell: int) -> void:
 			return
 		if not missing(cell).is_empty():
 			return
-		b.progress += STEP*ease
+		b.progress += STEP*pace(cell)
 		if b.progress + 0.0001 >= work_seconds(b):
 			if b.kind==Harbours.KIND:Harbours.opened(self,cell)
 			Assignments.release(self,b)
-			consume(b, Book.COST[b.kind])
+			consume(b, Book.cost(b))
 			b.ready = true
 			b.progress = 0.0
 			Residents.settle(s,cell)
@@ -812,6 +818,9 @@ func work(cell: int) -> void:
 		return
 	if b.kind==Climate.KIND:
 		Climate.stoke(self,cell,b)
+		return
+	if b.kind==Research.KIND:
+		Research.work(self,cell,b)
 		return
 	if b.kind=="hunter":
 		Hunter.work(self,cell,b)
@@ -977,6 +986,7 @@ func work(cell: int) -> void:
 func advance() -> void:
 	s.tick += 1
 	Climate.advance(self)
+	if s.has("research"):Research.advance(self)
 	if s.has("burns"):Fire.advance(self)
 	if not s.has("home"):
 		Woodland.grow(s)

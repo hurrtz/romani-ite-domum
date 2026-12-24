@@ -6,7 +6,7 @@ const Artifacts=preload("../core/artifacts.gd")
 
 class Log extends RefCounted:
 	var done:={}
-	func best(port:int) -> int:return done.get(port,0)
+	func best(port:int,culture:=-1) -> int:return done.get(port,0) if culture<=0 else 0
 
 func island(port:int,done:int,dug:int) -> Dictionary:
 	return {"campaign":{"port":port,"done":done,"gate":0,"found":done,"cairn":{"cell":1,"id":8,"found":dug,"resolved":dug,"choice":"search" if dug>=0 else "","attempts":0}}}
@@ -15,6 +15,30 @@ func damage(path:String) -> void:
 	var file:=FileAccess.open(path,FileAccess.WRITE)
 	file.store_string("incomplete")
 	file.close()
+
+# What the chapters opened for study, by subject, and the own branch of each
+# people that finished one.
+func studies(dir:String) -> void:
+	var log:=Log.new()
+	var room:=Treasury.new(dir,log)
+	assert(room.options(0)==[0,0,0,0,0,0] and not room.behind({}))
+	var s:=island(0,-1,-1)
+	s.research={"made":[],"told":2}
+	assert(room.behind(s) and room.collect(s)==OK and not room.behind(s) and room.opened==[2,0,0,0,0])
+	s.research.told=1
+	assert(room.collect(s)==OK and Treasury.new(dir,log).options(0)==[2,0,0,0,0,0])
+	log.done[0]=1200
+	assert(room.options(0)==[5,0,0,0,0,5] and room.options(3)==[5,0,0,0,0,0])
+	# Older files say nothing about it, and wrong ones are not believed.
+	for case in [[null,true],[[1,0,0,0,0],true],[[1,0,0,0],false],[[6,0,0,0,0],false],[[1.,0,0,0,0],false],["all",false]]:
+		var record:={"version":1,"known":[5],"chosen":[]}
+		if case[0]!=null:record.opened=case[0]
+		var body:=var_to_bytes(record)
+		var file:=FileAccess.open(room.file,FileAccess.WRITE)
+		file.store_buffer(room.digest(body))
+		file.store_buffer(body)
+		file.close()
+		assert(room.read_file(room.file).is_empty()!=case[1],str(case))
 
 func _init() -> void:
 	var dir:=OS.get_cache_dir().path_join("romani-treasury-%d"%Time.get_ticks_usec())
@@ -73,8 +97,9 @@ func _init() -> void:
 	assert(stuck.collect(island(2,-1,700))!=OK and stuck.pending and stuck.owned()==[0,1,7] and stuck.notice())
 	DirAccess.remove_absolute(wall)
 	assert(stuck.save()==OK and not stuck.pending and Treasury.new(wall,log).owned()==[0,1,7])
+	studies(dir+"-studies")
 	# In memory only.
 	var dream:=Treasury.new("",Journal.new())
 	assert(dream.collect(island(4,-1,700))==OK and dream.taken()==[9] and not dream.pending)
-	print("PASS finds and keepsakes, three at a time, backups, damage and a full disk")
+	print("PASS finds and keepsakes, three at a time, what is open for study, backups, damage and a full disk")
 	quit()

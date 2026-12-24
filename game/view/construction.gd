@@ -27,7 +27,7 @@ const SIGNS := {
 	"tidehall":"fish","keelhouse":"board","archive":"furniture","granaries":"grain",
 	"stonecircle":"stone","grove":"sapling",
 	"forester":"sapling","stall":"barter","factor":"scales","store":"chest","harbour":"anchor","house":"home","court":"home","terrace":"home","market":"barter","wharf":"barter","yard":"chart","light":"chart",
-	"lookout":"spyglass","catapult":"stone","bath":"water","picket":"shield","post":"shield","barracks":"shield","fort":"shield","citadel":"shield","inn":"ale"
+	"lookout":"spyglass","catapult":"stone","bath":"water","academy":"leather","picket":"shield","post":"shield","barracks":"shield","fort":"shield","citadel":"shield","inn":"ale"
 }
 
 static func scaffold(kind: String, height: int) -> int:
@@ -45,17 +45,18 @@ static func plan(town, cell: int, alpha: float) -> Dictionary:
 	var goods := []
 	var total := 0
 	var present := 0
-	for good in Book.COST[b.kind]:
-		total += Book.COST[b.kind][good]
+	var cost:=Book.cost(b)
+	for good in cost:
+		total += cost[good]
 		var count: int = town.amount(cell,good)
 		present += count
 		if count:
 			goods.append(good)
 			stock[good] = count
 	var ordered := float(present)/maxi(1,total) if total else 1.0
-	var data := {"stores":Assembly.place(b.kind,progress,stock),"progress":progress,"time":time,"goods":goods,"id":id,
+	var data := {"stores":Assembly.place(b.kind,progress,stock,cost),"progress":progress,"time":time,"goods":goods,"id":id,
 		"grading":grading,"grade":grade,"duration":town.Blueprint.assembly(b.kind),"graded":minf(1.0,time/grade) if grade else 1.0,"facing":b.facing,"workers":town.Blueprint.crew(b.kind),
-		"overall":time/town.work_seconds(b),"supplied":ordered,"kind":b.kind,"culture":Pen.style(town.s,b),"closing":b.closing}
+		"overall":time/town.work_seconds(b),"supplied":ordered,"kind":b.kind,"cost":cost,"culture":Pen.style(town.s,b),"closing":b.closing}
 	data.paused=b.paused
 	data.present=town.Assignments.count(b)
 	data.bits=b.get("present",0)

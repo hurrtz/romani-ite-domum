@@ -692,6 +692,51 @@
       "height": 216,
       "date": "2026-12-24",
       "method": "PixelLab Pro, new design, with the brewery and the inn of the same people as style and view reference"
+    },
+    {
+      "piece": "academy-aur",
+      "image": "c8f8a62b-fdb4-4657-aafd-9361e7194033",
+      "seed": 98102,
+      "width": 240,
+      "height": 240,
+      "date": "2026-12-24",
+      "method": "PixelLab Pro, new design, with the brewery and the inn of the same people as style and view reference; by hand the door was raised, the sundial moved and an ink pot added"
+    },
+    {
+      "piece": "academy-saffron",
+      "image": "b3049bed-b935-4c5b-b532-8dd9c3d1a6e9",
+      "seed": 98202,
+      "width": 240,
+      "height": 240,
+      "date": "2026-12-24",
+      "method": "PixelLab Pro, new design, with the brewery and the inn of the same people as style and view reference; by hand the middle post of the awning was taken away and an ink pot added"
+    },
+    {
+      "piece": "academy-fjord",
+      "image": "c26d8665-50d1-4089-b9dc-cbe946f16848",
+      "seed": 98302,
+      "width": 240,
+      "height": 240,
+      "date": "2026-12-24",
+      "method": "PixelLab Pro, new design, with the brewery and the inn of the same people as style and view reference; by hand the table was moved and an ink pot added"
+    },
+    {
+      "piece": "academy-jade",
+      "image": "39c55fa6-7a32-4e5e-98a4-c9a774ca0fbd",
+      "seed": 98401,
+      "width": 240,
+      "height": 240,
+      "date": "2026-12-24",
+      "method": "PixelLab Pro, new design, with the brewery and the inn of the same people as style and view reference; by hand an ink pot was added"
+    },
+    {
+      "piece": "academy-celt",
+      "image": "44f55080-43f7-56d9-a15a-b831e85c6758",
+      "seed": 98521,
+      "width": 240,
+      "height": 240,
+      "date": "2026-12-24",
+      "method": "PixelLab Pro, new design, with the brewery and the inn of the same people as style and view reference, from image 7927823e-e811-4983-926b-41808ad9f9da (seed 98502); PixelLab Pro Flash edit for a taller porch; by hand the stool was moved"
     }
   ]
 }

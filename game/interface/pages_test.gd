@@ -89,6 +89,7 @@ func general() -> void:
 	assert(Shares.setting(sim.s,row,kind)==usual)
 	game.hud.close_all()
 	# Every entry of the main menu leads to a page of its own.
+	if not sim.Research.on(sim.s):sim.Research.bring(sim)
 	for entry in preload("menu.gd").ENTRIES:
 		game.hud.open("menu")
 		await flash()
@@ -123,6 +124,7 @@ func building(kind:String,culture:int) -> bool:
 	if sim.s.culture==culture and kind!="yard" and not sim.s.ribbon:cell=plot(kind)
 	if cell<0:
 		sim.begin(144,"village",culture,{"size":2,"resources":2,"supplies":2,"seasons":true})
+		sim.Research.bring(sim)
 		sim.s.ribbon=kind=="yard"
 		cell=plot(kind)
 	if cell<0:return false

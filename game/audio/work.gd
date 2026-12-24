@@ -158,7 +158,7 @@ static func timber(b: Dictionary, old: float) -> String:
 			return "chop"
 	return ""
 
-static func builders(kind: String, old: float, progress: float) -> String:
+static func builders(kind: String, old: float, progress: float, price := {}) -> String:
 	var grade := Assembly.Plans.grade(kind)
 	if progress<=grade:
 		for strike in Relief.strikes():
@@ -168,7 +168,7 @@ static func builders(kind: String, old: float, progress: float) -> String:
 		var lift := Assembly.window(kind)
 		var stage := Assembly.Plans.built(kind,progress)
 		if stage>=lift.x and Assembly.Plans.built(kind,old)<lift.y:
-			var count := Assembly.batches(kind).size()
+			var count := Assembly.batches(kind,price).size()
 			var prev := Assembly.course(Assembly.Plans.built(kind,old),count,lift)
 			var now := Assembly.course(stage,count,lift)
 			if crossed(prev,now,Assembly.RISE,1.0):
@@ -225,7 +225,7 @@ static func work(town, cell: int, old: float) -> String:
 	if b.paused or reached<=old or not town.connected(cell):
 		return ""
 	if not b.ready:
-		return builders(b.kind,old,b.progress)
+		return builders(b.kind,old,b.progress,b.get("price",{}))
 	if b.has("harvest"):
 		return timber(b,old)
 	if b.has("hunt"):

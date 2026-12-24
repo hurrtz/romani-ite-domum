@@ -5,6 +5,7 @@ const Calendar=preload("calendar.gd")
 # 6,000 reference frames × 50 ms, sampled at the ordinary clock rate.
 const WINDOW:=int(300*Calendar.HZ/Calendar.REAL_SECONDS)
 const TARGET:=int(WINDOW*.8)
+const Research=preload("research.gd")
 const SAMPLES:=4
 
 static func valid(value:Variant) -> bool:
@@ -43,8 +44,9 @@ static func sample(town,lane:Dictionary,active:bool) -> void:
 	if active:u.busy+=1
 	if u.elapsed<WINDOW:return
 	u.prior.append(u.busy)
-	var pave:bool=u.prior.size()==SAMPLES and u.prior.reduce(func(a,b):return a+b,0)>=SAMPLES*TARGET
-	var widen:bool=u.busy>=TARGET
+	var target:=int(WINDOW*Research.USE) if Research.has(town.s,"roadbed") else TARGET
+	var pave:bool=u.prior.size()==SAMPLES and u.prior.reduce(func(a,b):return a+b,0)>=SAMPLES*target
+	var widen:bool=u.busy>=target
 	if u.prior.size()>=SAMPLES:u.prior.pop_front()
 	u.elapsed=0
 	u.busy=0

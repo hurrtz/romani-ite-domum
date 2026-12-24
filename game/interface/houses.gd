@@ -12,7 +12,7 @@ func kinds() -> Array:
 	var list:=["hall"]
 	for group in preload("ground.gd").ORDER:
 		for kind in Book.GROUPS[group]:
-			if sim.Climate.idle(sim.s,kind):continue
+			if sim.Climate.idle(sim.s,kind) or sim.Research.idle(sim.s,kind):continue
 			if kind not in Book.CIVIC or Book.CIVIC[kind].shore==sim.s.culture:list.append(kind)
 	return list
 

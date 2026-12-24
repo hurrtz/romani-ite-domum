@@ -9,9 +9,10 @@ const Colleagues = preload("colleagues.gd")
 const ROLE=Craft.ROLE
 const Batches=preload("../core/batches.gd")
 const Bathing=preload("bathing.gd")
+const Study=preload("study.gd")
 
 static func illustrated(kind: String) -> bool:
-	return ROLE.has(kind) or kind in Book.HOMES or kind in ["store","harbour","lookout","bath"]
+	return ROLE.has(kind) or kind in Book.HOMES or kind in ["store","harbour","lookout","bath","academy"]
 
 static func time_at(on,cell:int,b:Dictionary) -> float:
 	var sim=on.model
@@ -48,6 +49,9 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 	if b.kind=="catapult":return
 	if b.kind=="bath":
 		Bathing.keep(on,cell,base)
+		return
+	if b.kind=="academy":
+		Study.keep(on,cell,base)
 		return
 	if b.kind=="lookout":
 		if sim.Assignments.ready(b) and not b.closing and not b.paused and sim.connected(cell):

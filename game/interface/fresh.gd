@@ -31,6 +31,11 @@ var digits:=""
 func about(people:int) -> String:
 	return Peoples.DESCRIPTIONS[people]+("" if Mettle.alike(preview.s) else "\n"+Mettle.portrait(people))
 
+# How much of its tree the campaign has opened for this people.
+func studies(people:int) -> String:
+	if Options.pick(game.next_options,"research"):return "No research"
+	return "Research: %d of %d"%[Sim.Research.counted(game.treasury.options(people),people),Sim.Research.size(people)]
+
 func begin(_words:Array) -> void:
 	var last:Dictionary=game.hud.front.current
 	game.next_seed=144 if last.is_empty() else randi_range(0,999999)
@@ -66,7 +71,7 @@ func draw(on) -> void:
 	if advanced:
 		Advanced.draw(self,on)
 		on.button(area(0,518,150,36),"Back",".island")
-		on.button(area(160,518,190,36),"Usual settings",".usual",false,"Set all eight back",Options.changed(game.next_options)>0)
+		on.button(area(160,518,190,36),"Usual settings",".usual",false,"Set all nine back",Options.changed(game.next_options)>0)
 		onward(on)
 		return
 	if choosing:
@@ -111,9 +116,10 @@ func draw(on) -> void:
 		var card:=area(people*pitch,328,pitch-6,144)
 		var chosen:bool=people==s.culture
 		on.raised(card,chosen,on.register(card,".people/%d"%people,about(people)))
-		Pen.miniature(on,"hall",people,Rect2(card.position+Vector2(14,10),Vector2(card.size.x-28,84)))
-		on.centered(Peoples.NAMES[people],Rect2(card.position+Vector2(0,94),Vector2(card.size.x,22)),17,on.CREAM if chosen else on.INK,on.display)
-		on.centered(Peoples.HERITAGE[people].replace(" • ",", "),Rect2(card.position+Vector2(0,116),Vector2(card.size.x,20)),14,on.CREAM if chosen else on.DIM,on.normal)
+		Pen.miniature(on,"hall",people,Rect2(card.position+Vector2(14,5),Vector2(card.size.x-28,76)))
+		on.centered(Peoples.NAMES[people],Rect2(card.position+Vector2(0,81),Vector2(card.size.x,22)),17,on.CREAM if chosen else on.INK,on.display)
+		on.centered(Peoples.HERITAGE[people].replace(" • ",", "),Rect2(card.position+Vector2(0,101),Vector2(card.size.x,20)),14,on.CREAM if chosen else on.DIM,on.normal)
+		on.centered(studies(people),Rect2(card.position+Vector2(0,120),Vector2(card.size.x,20)),14,on.CREAM if chosen else on.DIM,on.normal)
 	on.planned(area(0,478,box.size.x,28))
 	if game.save_issue:on.lines(game.save_issue,at(456,0).x,at(0,518).y,304,14,on.WARN)
 	on.button(area(0,518,150,36),"Back","close/"+key)

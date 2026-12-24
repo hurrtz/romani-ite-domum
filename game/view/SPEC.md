@@ -91,6 +91,12 @@ Snow settles and thaws over the winter. Match the covering on the ground, tree c
 
 **Decision · 2026-12-22.** The [ground](land.gdshader) is painted from seven [materials](../../artwork/ground.mjs) at the pixel size of the buildings, at every zoom. Shifted copies take turns over broad patches so that no repeat shows. Grass keeps the colours of its landscape and season and takes its blades from the picture. Rock takes the colour of the landscape; its painted light carries the crags and the slope of the terrain adds broad light and shade. Snow lies on the lit ledges first, on peaks all year and everywhere in winter. Materials meet along their own forms: blades reach over sand and swamp, crags jut into the meadow, and a mountain throws a short shadow. Swamp pools glint and freeze over. Nothing grows in the surf.
 
+## Study
+
+**Decision · 2026-12-24.** The [scholar](study.gd) of an academy sits or stands at the desk on its front and writes as long as there is something to study. The pen goes into the ink before each line and follows it across the sheet. Without parchment or goods, or with nothing chosen, the hand goes up from the desk and the scholar thinks. A round of writing belongs to a quarter of a load, so a saved island goes on in the same line.
+
+**Decision · 2026-12-24.** A road [paved to order](errands.gd) grows in front of the person who lays it: the stone is carried out to the end of the paving, half a link appears when the spade work there is done, and they walk on over it. On the way home they carry the spade. With pack saddles a third good lies across the two on the donkey.
+
 ## Prospecting
 
 A valid plot for woodcutters or stonecutters previews the walking route alongside the road spur. Mark other reachable sources. Amber indicates that trees are cut, growing or reserved. The apiary and gold wash mark the resources in range without suggesting a walking route.

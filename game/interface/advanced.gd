@@ -7,8 +7,8 @@ const Options:=Sim.Options
 const Climate:=preload("../core/climate.gd")
 const Air:=Climate.Air
 
-const GROUPS:=[["Time and weather",["opening","span","severity"]],["Island",["map","mines"]],["Soldiers and opponents",["guards","fight","truce"]]]
-const NAMES:={"opening":"First season","span":"Length of a season","severity":"Cold and heat","map":"Map","mines":"Mines",
+const GROUPS:=[["Time and weather",["opening","span","severity"]],["Island",["map","mines","research"]],["Soldiers and opponents",["guards","fight","truce"]]]
+const NAMES:={"opening":"First season","span":"Length of a season","severity":"Cold and heat","map":"Map","mines":"Mines","research":"Research",
 	"guards":"Soldiers at the start","fight":"Ground and weather","truce":"First attack"}
 const HINTS:={
 	"opening":["Winter comes after summer and autumn.","The first summer has no heatwave.","Winter is next.","The town begins in the snow."],
@@ -17,6 +17,7 @@ const HINTS:={
 		"Whoever is too cold or too hot works at a quarter of the speed."],
 	"map":["Only what your people have seen is on the map.","The island is on the map. What others do there is not.","You see the whole island and everybody on it. So do your opponents."],
 	"mines":["Ore, coal, gold and granite in a mountain are used up.","A mine with food always finds something. A mountain without ore stays empty."],
+	"research":["Every town can study in an academy. You study what the campaign has opened, your opponents all of theirs.","No academies on this island."],
 	"guards":["A small watch for each town.","As in Settlers II.","Twice as many for each town."],
 	"fight":["Every people has its own ground and weather.","Ground and weather do not count, as in Settlers II."],
 	"truce":["Opponents attack as soon as they can.","Easy waits 45 minutes, Medium 30 and Hard 18.","Opponents leave everybody alone for an hour.",

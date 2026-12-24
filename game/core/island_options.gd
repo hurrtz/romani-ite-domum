@@ -37,9 +37,10 @@ const CHOICES := {
 	"mines":["Run out","Never run out"],
 	"guards":["20","46","92"],
 	"fight":["Each people differs","All fight alike"],
-	"truce":["At once","By difficulty","After 1 hour","After 2 hours","Never"]
+	"truce":["At once","By difficulty","After 1 hour","After 2 hours","Never"],
+	"research":["For everybody","For nobody"]
 }
-const USUAL := {"opening":0,"span":1,"severity":2,"map":0,"mines":0,"guards":1,"fight":0,"truce":1}
+const USUAL := {"opening":0,"span":1,"severity":2,"map":0,"mines":0,"guards":1,"fight":0,"truce":1,"research":0}
 const OTHERS := ["landscape","opponents","seasons"]
 
 # → the choice made for this island. One without seasons is only looked at.

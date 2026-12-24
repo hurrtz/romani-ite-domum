@@ -5,6 +5,10 @@ extends "snapshot.gd"
 # journal vouches for it. The buried finds are recorded here, in a file
 # beside the island saves. A new piece goes along by itself while there is
 # room. An empty location is an in-memory treasury for recordings and tests.
+# The same file knows how much of each subject the campaign has opened for
+# study (core/research.gd). A finished chapter opens all of its subject and
+# the own branch of the people who finished it; the journal vouches for that.
+const Research = preload("../core/research.gd")
 const Artifacts = preload("../core/artifacts.gd")
 const Cairn = preload("../core/cairn.gd")
 const VERSION := 1
@@ -14,12 +18,15 @@ var journal
 # Every piece that has ever come in, and the choice, in the order made.
 var known := []
 var chosen := []
+var opened := []
 var recovered := false
 var damaged := false
 var pending := false
 
 func _init(location := "", log = null) -> void:
 	journal = log
+	opened.resize(Artifacts.CHAPTERS)
+	opened.fill(0)
 	if location:
 		file = ProjectSettings.globalize_path(location).path_join("treasury.seal")
 		var data := read_file(file)
@@ -29,6 +36,7 @@ func _init(location := "", log = null) -> void:
 		if data:
 			known = data.known
 			chosen = data.chosen
+			opened = data.get("opened",opened)
 		else:
 			damaged = FileAccess.file_exists(file) or FileAccess.file_exists(file+".bak")
 	# Chapters finished before there was a treasury.
@@ -47,7 +55,23 @@ func read_file(path: String) -> Dictionary:
 				return {}
 	if record.chosen.size()>Artifacts.CARRY or record.chosen.any(func(id):return id not in record.known):
 		return {}
+	# Files from before there was an academy say nothing about it.
+	if record.has("opened"):
+		if not record.opened is Array or record.opened.size()!=Artifacts.CHAPTERS:
+			return {}
+		if record.opened.any(func(n):return not n is int or n<0 or n>Research.BRANCH):
+			return {}
 	return record
+
+# How many options are open for a town of this people, by column.
+func options(culture: int) -> Array:
+	var list := range(Artifacts.CHAPTERS).map(func(port):return Research.BRANCH if owns(port) else opened[port])
+	var own: bool = journal!=null and range(Artifacts.CHAPTERS).any(func(port):return journal.best(port,culture)>0)
+	return list+[Research.BRANCH if own else 0]
+
+# Has this chapter opened more than is written down?
+func behind(s: Dictionary) -> bool:
+	return s.has("campaign") and s.get("research",{}).get("told",0)>opened[s.campaign.port]
 
 func owns(id: int) -> bool:
 	return id in known if Artifacts.buried(id) else journal!=null and journal.best(id)>0
@@ -77,6 +101,9 @@ func collect(s: Dictionary) -> Error:
 		fresh = enter(s.campaign.port)
 	if Cairn.taken(s):
 		fresh = enter(Artifacts.find(s.campaign.port)) or fresh
+	if behind(s):
+		opened[s.campaign.port] = s.research.told
+		fresh = true
 	if fresh:
 		pending = file!=""
 	return save()
@@ -108,7 +135,7 @@ func save() -> Error:
 		if copy!=OK:
 			return copy
 		damaged = false
-	var result := write_checked(file,{"version":VERSION,"known":known,"chosen":chosen},read_file)
+	var result := write_checked(file,{"version":VERSION,"known":known,"chosen":chosen,"opened":opened},read_file)
 	if result==OK:
 		pending = false
 		recovered = false

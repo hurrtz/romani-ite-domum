@@ -196,8 +196,8 @@ func expand(wanted:String) -> bool:
 # hut when that frees a plot and everything the new building needs is in
 # store. The huts whose goods matter least by then come first.
 func make_room(wanted:String) -> void:
-	for good in Book.COST[wanted]:
-		if reserve(good)<Book.COST[wanted][good]:return
+	for good in Research.price(s,wanted):
+		if reserve(good)<Research.price(s,wanted)[good]:return
 	for b in s.sites.values():
 		if b.closing:return
 	for spare in ["forester","quarry","lodge","pier","fold","well","farm","mill","oven","saw"]:

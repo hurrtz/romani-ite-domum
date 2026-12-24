@@ -30,6 +30,8 @@ A victory opens the next island and stamps the finished one. Keep the fastest fi
 
 **Decision · 2026-12-24.** The [treasury](treasury.gd) outlives every island. A keepsake belongs to whoever has finished its chapter, so the chapter stamps vouch for it, also for chapters finished earlier. A find is written down the moment the carrier is home. Loading that island brings back a find whose record was lost. A damaged file falls back on its copy and is kept under another name before it is replaced. If it cannot be saved, say so, offer a retry and ask before quitting. The [check](treasury_test.gd) covers all of it.
 
+**Decision · 2026-12-24** (owner). The same file remembers how much of each subject the campaign has opened for [study](../core/SPEC.md#research). It is written within a second of the wish that opened it and never goes back. A finished chapter opens its whole subject and the own branch of the people who finished it, also for chapters finished before there was an academy.
+
 ## Visitors and equipment
 
 **Decision · 2026-12-17.** A fair resumes with its hosts, supplies, visiting party and travel clock intact. Keep each first benefit after a pavilion is removed. Check round trips during an event.

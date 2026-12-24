@@ -156,7 +156,7 @@ static func trip(town,cell:int,k:int) -> Dictionary:
 	var s:Dictionary=town.s
 	var homes:Array=s.sites.keys().filter(func(n):
 		var b:Dictionary=s.sites[n]
-		return n!=cell and b.ready and not b.closing and not b.get("ruined",false) and b.kind!=Climate.KIND and G.hops(n,cell)<=Climate.REACH and town.connected(n))
+		return n!=cell and b.ready and not b.closing and not b.get("ruined",false) and b.kind!=Climate.KIND and G.hops(n,cell)<=Climate.reach(s,cell) and town.connected(n))
 	if not homes:return {}
 	homes.sort()
 	var pick:=absi(hash([cell,k,s.seed]))

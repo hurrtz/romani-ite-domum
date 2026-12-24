@@ -39,9 +39,10 @@ static func plot(s:Dictionary,cell:int) -> Color:
 	var place:=PLOT if s.markers.has(cell) else 0
 	return Color(flag/255.,place/255.,0,0)
 
-static func code(s:Dictionary,key:int) -> int:
+static func code(s:Dictionary,key:int,halves:={}) -> int:
 	var bits:=LINK
 	if s.paving.has(key):bits|=FIRST|LAST
+	elif halves.has(key):bits|=FIRST if halves[key]==floori(key/float(G.COUNT)) else LAST
 	if s.fortified.has(key):bits|=KERB
 	if s.sites.has(floori(key/float(G.COUNT))):bits|=DOOR_A
 	if s.sites.has(key%G.COUNT):bits|=DOOR_B
@@ -59,7 +60,8 @@ func paint(town,known=null) -> void:
 		if s.land.has(cell):trample(cell,plot(s,cell))
 	if known:
 		for cell in known.ground:trample(cell,known.ground[cell])
-	for key in town.sections.walking:connect_plots(key,code(s,key))
+	var halves:Dictionary=town.Patrol.halves(s)
+	for key in town.sections.walking:connect_plots(key,code(s,key,halves))
 	if known:
 		for key in known.links:connect_plots(key,known.links[key])
 

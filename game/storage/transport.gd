@@ -162,7 +162,7 @@ static func valid(s: Dictionary) -> bool:
 		if p.job < 0 and (p.loaded or p.extra != -1):
 			return false
 		if not p.get("bales",[]) is Array or not p.get("train",[]) is Array:return false
-		if p.has("bales") and (p.extra<0 or p.bales.is_empty() or p.bales.size()>4 or p.bales.size()>2*p.get("train",[]).size()):return false
+		if p.has("bales") and (p.extra<0 or p.bales.is_empty() or p.get("train",[]).size()>2 or 2+p.bales.size()>Relay.baskets(s,p)):return false
 		var loaded:={}
 		for key in Relay.FlagStore.manifest(p):
 			if not key is int or loaded.has(key):return false

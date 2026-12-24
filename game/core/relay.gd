@@ -11,6 +11,7 @@ const Use=preload("road_use.gd")
 const Rerouting=preload("rerouting.gd")
 const Atlas=preload("landmarks.gd")
 const Climate=preload("climate.gd")
+const Research=preload("research.gd")
 const SPEED := G.PACE
 # Settlers II (nofCarrier::walked): whoever reaches a flag sets the good
 # down, takes the next one and turns round on the spot. The last step
@@ -309,7 +310,7 @@ static func assign(town) -> void:
 				if p.has("ordinary_next"):p.erase("ordinary_next")
 				elif q.good==s.priority_good:p.ordinary_next=true
 			p.called = s.tick
-		elif p.mule and FlagStore.manifest(p).size()<2*(1+p.get("train",[]).size()):
+		elif p.mule and FlagStore.manifest(p).size()<baskets(s,p):
 			var first: Dictionary = s.freight[p.job]
 			# An animal already partway to its pickup must not take
 			# something another crew is still putting down. Pair loads
@@ -332,6 +333,11 @@ static func assign(town) -> void:
 		if s.markers.has(dest):
 			stores.reserve(dest,key)
 			stores.book(s,dest,key,swap)
+
+# How much a donkey team carries: a basket on each side of every animal, and
+# with pack saddles one more on top of the first (research.gd).
+static func baskets(s:Dictionary,p:Dictionary) -> int:
+	return 2*(1+p.get("train",[]).size())+int(Research.has(s,"saddles"))
 
 # Wares lying at a flag that wait for this road to take them back.
 static func returning(s:Dictionary,stores,graph,cell:int,lane:int) -> Array:
@@ -425,7 +431,7 @@ static func move_hand(town, p: Dictionary, step: float) -> void:
 	# Settlers II: carriers and donkeys walk at the common pace, laden or not.
 	var pace: float = step
 	var backward: bool=not p.forward if p.loaded else index<p.position
-	var reach:=stride(pace,G.tempo(s,line,backward))
+	var reach:=stride(pace,G.tempo(s,line,backward,Research.has(s,"switchbacks")))
 	var start: float=p.position
 	if not p.loaded:
 		p.position=G.cover(line,p.position,index,reach)[0]

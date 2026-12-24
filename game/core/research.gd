@@ -1,0 +1,298 @@
+extends RefCounted
+
+# What a town can find out in its academy (owner, 2026-12-24). Every town
+# starts from nothing on every island. The campaign only opens options, and
+# for good (storage/treasury.gd); opponents have the whole tree of their
+# people open and study it like everybody. Every discovery costs more than
+# the one before, so nobody gets through all of it.
+const Calendar:=preload("calendar.gd")
+const Book:=preload("catalog.gd")
+const Options:=preload("island_options.gd")
+const Plans:=preload("blueprints.gd")
+const G:=preload("grid.gd")
+
+const KIND:="academy"
+# One subject for each chapter, then the people's own branch.
+const SUBJECTS:=["Roads and building","Woods and sea","Mountain and fire","Fields and water","The watch"]
+const OWN:=5
+const COLUMNS:=6
+const BRANCH:=5
+# In the order in which the campaign opens them. Whatever a discovery needs
+# stands before it, in its own subject or an earlier one.
+const SHARED:=[["salvage","roadbed","saddles","switchbacks","hypocaust"],[],[],[],[]]
+const PEOPLES:=[["concrete","crane","walls","tortoise","paving"],[],[],[],[]]
+const PAGES:={
+	"salvage":{"name":"Salvage","with":"board","deed":"Pulling down a building gives back half its planks and stone."},
+	"roadbed":{"name":"Roadbed","after":["salvage"],"with":"stone","deed":"Roads get wider and paved at 60% use instead of 80%."},
+	"saddles":{"name":"Pack saddles","after":["roadbed"],"with":"harness","deed":"A donkey carries two loads instead of one."},
+	"switchbacks":{"name":"Switchbacks","after":["roadbed"],"with":"stone","deed":"Slopes slow carriers only half as much."},
+	"hypocaust":{"name":"Hypocaust","after":["salvage"],"with":"glass","deed":"A bathhouse reaches 12 points far instead of nine."},
+	"concrete":{"name":"Concrete","with":"stone","deed":"Large and special buildings need a third less stone."},
+	"crane":{"name":"Tread crane","after":["concrete"],"with":"oil","deed":"Buildings go up a quarter faster."},
+	"walls":{"name":"Camp walls","after":["concrete"],"with":"board","deed":"Every garrison has room for one more soldier."},
+	"tortoise":{"name":"Tortoise","after":["walls"],"with":"buckler","deed":"The first blow that would hit a soldier in a duel glances off his shield."},
+	"paving":{"name":"Ordered roads","with":"stone","deed":"A road can be paved for stone, without waiting for traffic."}
+}
+const PARCHMENT:="leather"
+const MINUTE:=int(60*Calendar.HZ/Calendar.REAL_SECONDS)
+# The academy keeps so many loads of each kind at hand.
+const SHELF:=4
+
+# What the discoveries change.
+const USE:=.6
+const REACH:=12
+const CRANE:=1.25
+const GOODS:=["board","stone"]
+
+static func on(s:Dictionary) -> bool:
+	return s.has("research")
+
+# Nobody needs an academy on an island where nobody studies.
+static func idle(s:Dictionary,kind:String) -> bool:
+	return kind==KIND and not on(s)
+
+static func has(s:Dictionary,id:String) -> bool:
+	return s.has("research") and id in s.research.made
+
+# Before the first tick. `open` says how many options the campaign has opened
+# in each column; without it all of them are.
+static func bring(town,open:=[]) -> void:
+	var s:Dictionary=town.s
+	if Options.pick(s.get("options",{}),"research"):return
+	s.research={"made":[]}
+	if open:s.research.open=open.duplicate()
+	if s.has("campaign"):s.research.told=earned(town)
+
+# ---- The tree ------------------------------------------------------------
+
+static func column(culture:int,c:int) -> Array:
+	return PEOPLES[culture] if c==OWN else SHARED[c]
+
+static func tree(culture:int) -> Array:
+	return range(COLUMNS).map(func(c):return column(culture,c))
+
+static func size(culture:int) -> int:
+	return tree(culture).reduce(func(sum,ids):return sum+ids.size(),0)
+
+static func title(culture:int,c:int) -> String:
+	return ["Aurelia’s own","The League’s own","The Clans’ own","The Rivers’ own","The Kindred’s own"][culture] if c==OWN else SUBJECTS[c]
+
+# How many options of its subject this chapter has opened so far: one with
+# the letter, one for each wish, all of them with the gate.
+static func earned(town) -> int:
+	var s:Dictionary=town.s
+	if s.campaign.done>0:return BRANCH
+	var goals:Array=town.Lanterns.PORTS[s.campaign.port].goals
+	var wishes:int=goals.filter(func(goal):return town.Lanterns.count(s,goal[0])>=goal[1]).size()
+	return mini(1+wishes,BRANCH)
+
+static func opened(s:Dictionary,c:int) -> int:
+	if not s.research.has("open"):return BRANCH
+	var n:int=s.research.open[c]
+	if s.has("campaign"):
+		if c==s.campaign.port:n=maxi(n,s.research.told)
+		if c==OWN and s.campaign.done>0:n=BRANCH
+	return n
+
+static func counted(open:Array,culture:int) -> int:
+	return range(COLUMNS).reduce(func(sum,c):return sum+mini(open[c],column(culture,c).size()),0)
+
+static func offered(s:Dictionary,id:String) -> bool:
+	for c in COLUMNS:
+		var place:=column(s.culture,c).find(id)
+		if place>=0:return place<opened(s,c)
+	return false
+
+static func ready(s:Dictionary,id:String) -> bool:
+	return offered(s,id) and id not in s.research.made and lacking(s,id).is_empty()
+
+static func lacking(s:Dictionary,id:String) -> Array:
+	return PAGES[id].get("after",[]).filter(func(other):return other not in s.research.made)
+
+static func choices(s:Dictionary) -> Array:
+	var list:=[]
+	for ids in tree(s.culture):list.append_array(ids.filter(func(id):return ready(s,id)))
+	return list
+
+# ---- One study at a time -------------------------------------------------
+
+# The first discovery on an island takes six minutes and three loads, each
+# further one two minutes and one load more.
+static func ticks(s:Dictionary) -> int:
+	return (6+2*s.research.made.size())*MINUTE
+
+static func loads(s:Dictionary) -> int:
+	return 3+s.research.made.size()
+
+# Parchment and the good that belongs to the subject by turns.
+static func load_at(id:String,index:int) -> String:
+	return PAGES[id]["with"] if index%2 else PARCHMENT
+
+static func bill(s:Dictionary,id:String) -> Dictionary:
+	var result:={}
+	for i in loads(s):
+		var good:=load_at(id,i)
+		result[good]=result.get(good,0)+1
+	return result
+
+# What is begun is kept when the scholar turns to something else.
+static func done(s:Dictionary,id:String) -> float:
+	return s.research.get("begun",{}).get(id,{}).get("share",0.)
+
+static func paid(s:Dictionary,id:String) -> int:
+	return s.research.get("begun",{}).get(id,{}).get("paid",0)
+
+static func study(town,id:String) -> String:
+	var s:Dictionary=town.s
+	if not on(s):return "Nobody studies on this island"
+	if not id:
+		s.research.erase("study")
+		return ""
+	if not PAGES.has(id) or id not in s.research.made and not offered(s,id):return "The campaign has not opened this yet"
+	if id in s.research.made:return "This is known already"
+	if lacking(s,id):return "This needs %s first"%PAGES[lacking(s,id)[0]].name
+	s.research.study=id
+	return ""
+
+static func subject(s:Dictionary) -> String:
+	return s.research.get("study","") if on(s) else ""
+
+static func remaining(s:Dictionary) -> Dictionary:
+	var id:=subject(s)
+	var result:={}
+	if not id:return result
+	for i in range(paid(s,id),loads(s)):
+		var good:=load_at(id,i)
+		result[good]=result.get(good,0)+1
+	return result
+
+static func wanted(town,_cell:int) -> Dictionary:
+	var left:=remaining(town.s)
+	for good in left:left[good]=mini(left[good],SHELF)
+	return left
+
+# What the scholar is waiting for: nothing while there is a load in use.
+static func batch(town,cell:int) -> Dictionary:
+	var s:Dictionary=town.s
+	var id:=subject(s)
+	if not id or paid(s,id)>floori(done(s,id)*loads(s)):return {}
+	var good:=load_at(id,paid(s,id))
+	return {} if town.amount(cell,good) else {good:1}
+
+static func work(town,cell:int,b:Dictionary) -> void:
+	var s:Dictionary=town.s
+	var id:=subject(s)
+	if not id:return
+	if not s.research.has("begun"):s.research.begun={}
+	if not s.research.begun.has(id):s.research.begun[id]={"share":0.,"paid":0}
+	var now:Dictionary=s.research.begun[id]
+	if now.paid<=floori(now.share*loads(s)):
+		var good:=load_at(id,now.paid)
+		if not town.available(cell,good):
+			if not now.paid:tidy(s,id)
+			return
+		town.consume(b,{good:1})
+		now.paid+=1
+	now.share+=town.pace(cell)/ticks(s)
+	if now.share<.999999:return
+	b.output+=1
+	tidy(s,id)
+	s.research.erase("study")
+	learn(town,id)
+	town.notice("Town",cell,"%s: %s"%[PAGES[id].name,PAGES[id].deed])
+
+static func tidy(s:Dictionary,id:String) -> void:
+	s.research.begun.erase(id)
+	if not s.research.begun:s.research.erase("begun")
+
+static func learn(town,id:String) -> void:
+	var s:Dictionary=town.s
+	s.research.made.append(id)
+	# Whoever was to be full is to be full with one more.
+	if id=="walls":
+		for b in s.sites.values():
+			if b.kind in Book.GARRISONS and b.beds==Book.GARRISONS[b.kind].capacity:b.beds+=1
+	town.reindex()
+
+static func status(town,cell:int) -> String:
+	var s:Dictionary=town.s
+	var id:=subject(s)
+	if not id:return "Choose what to study" if choices(s) else "Nothing left to study"
+	if town.missing(cell):
+		return "Parchment and goods on the road" if town.missing(cell,true).is_empty() else "Needs "+Book.GOODS[town.missing(cell).keys()[0]].to_lower()
+	return "Studies %s, %d%%"%[PAGES[id].name,floori(done(s,id)*100.)]
+
+# A wish of the letter has come true, or the gate is open.
+static func advance(town) -> void:
+	var s:Dictionary=town.s
+	if not s.has("campaign") or not on(s) or s.tick%10:return
+	var now:=earned(town)
+	var before:int=s.research.told
+	if now==before:return
+	s.research.told=now
+	var c:int=s.campaign.port
+	var fresh:=column(s.culture,c).slice(maxi(before,s.research.open[c] if s.research.has("open") else BRANCH),now)
+	if s.campaign.done>0 and opened(s,OWN)>(s.research.open[OWN] if s.research.has("open") else BRANCH):fresh+=column(s.culture,OWN)
+	if not fresh:return
+	var names:=fresh.map(func(id):return PAGES[id].name)
+	town.notice("Town",G.home(s),"Open for study from now on: %s."%", ".join(names))
+
+# Everything of this people's tree, on this island only (the playtest key).
+static func unlock(s:Dictionary) -> bool:
+	return on(s) and s.research.erase("open")
+
+# ---- What they change ----------------------------------------------------
+
+# A garrison's room for soldiers.
+static func quarters(s:Dictionary,kind:String) -> int:
+	return Book.GARRISONS[kind].capacity+int(has(s,"walls"))
+
+# What a building costs this town now.
+static func price(s:Dictionary,kind:String) -> Dictionary:
+	return lean(kind) if has(s,"concrete") else Book.COST[kind]
+
+static func lean(kind:String) -> Dictionary:
+	var cost:Dictionary=Book.COST[kind]
+	if not cost.has("stone") or Plans.size_of(kind)<Plans.Size.LARGE:return cost
+	var less:=cost.duplicate()
+	less.stone-=roundi(cost.stone/3.)
+	return less
+
+# Half of what the building had cost, rounded down for each good.
+static func salvage(s:Dictionary,b:Dictionary) -> Dictionary:
+	var back:={}
+	if has(s,"salvage") and b.ready:
+		for good in GOODS:
+			var n:int=Book.cost(b).get(good,0)/2
+			if n:back[good]=n
+	return back
+
+# ---- Saved islands -------------------------------------------------------
+
+static func valid(s:Dictionary) -> bool:
+	for b in s.sites.values():
+		if b.has("price") and (not has(s,"concrete") or b.price!=lean(b.kind) or b.price==Book.COST[b.kind]):return false
+	if not on(s):return s.sites.values().all(func(b):return b.kind!=KIND)
+	var r=s.research
+	if not r is Dictionary or Options.pick(s.get("options",{}),"research") or not r.get("made") is Array:return false
+	for key in r:
+		if key not in ["made","open","study","begun","told"]:return false
+	var all:=[]
+	for ids in tree(s.culture):all.append_array(ids)
+	for i in r.made.size():
+		var id=r.made[i]
+		if not id is String or id not in all or r.made.find(id)!=i:return false
+		if PAGES[id].get("after",[]).any(func(other):return r.made.find(other)<0 or r.made.find(other)>i):return false
+	if r.has("open"):
+		if not r.open is Array or r.open.size()!=COLUMNS:return false
+		for n in r.open:
+			if not n is int or n<0 or n>BRANCH:return false
+	if r.has("told")!=s.has("campaign") or r.has("told") and (not r.told is int or r.told<0 or r.told>BRANCH):return false
+	if r.has("study") and (not r.study is String or r.study not in all or not ready(s,r.study)):return false
+	if r.has("begun"):
+		if not r.begun is Dictionary or not r.begun:return false
+		for id in r.begun:
+			var page=r.begun[id]
+			if not id is String or id not in all or id in r.made or not page is Dictionary or page.size()!=2:return false
+			if not page.get("share") is float or page.share<0. or page.share>=1. or not page.get("paid") is int or page.paid<1 or page.paid>loads(s):return false
+	return s.sites.values().filter(func(b):return b.kind==KIND and not b.closing).size()<=1

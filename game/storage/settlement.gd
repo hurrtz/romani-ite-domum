@@ -135,7 +135,7 @@ static func resident(s: Dictionary, graph, id: int, p, claims: Dictionary) -> bo
 		return p.phase in ["out","ready","back"] and (p.role in Trades.HELPERS or p.trade==p.role or (p.phase=="back" and p.trade==""))
 	if p.duty in ["field","recovery"]:
 		if p.duty=="recovery" and p.role!="Scout":return false
-		if p.role not in ["Scout","Geologist"] or p.seat!=0 or p.get("kind")!=("hunter" if p.role=="Scout" else "quarry"):return false
+		if p.role not in ["Scout","Geologist","Surveyor"] or p.seat!=0 or p.get("kind")!=("hunter" if p.role=="Scout" else "quarry"):return false
 	elif p.duty not in ["shop","build"] or not Trades.Plans.PLANS.has(p.get("kind")):
 		return false
 	var jobs:=Assignments.jobs({"kind":p.kind,"ready":p.duty=="shop"})
@@ -279,7 +279,7 @@ static func teams(s: Dictionary,legacy:=false) -> bool:
 		if shared and lane.job>=0:required=Relay.PREVIOUS_HANDS.get(s.freight[lane.job].good,1)
 		if lane.job<0:
 			if not lane.has("receipt") or lane.receipt.mule!=lane.mule: return false
-			if lane.receipt.loads.size()>2*(1+lane.get("train",[]).size()):return false
+			if lane.receipt.loads.size()>Relay.baskets(s,lane):return false
 			var delay:=Relay.RELEASE_TICKS+Relay.unloading_gap(lane.receipt)
 			if lane.wait<1 or lane.wait>delay or s.tick-lane.receipt.tick!=delay-lane.wait: return false
 			if shared: required=Relay.PREVIOUS_HANDS.get(lane.receipt.loads[0].good,1)

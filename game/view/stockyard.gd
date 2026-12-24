@@ -32,7 +32,7 @@ static func stack(on, origin: Vector2, good: String, count: int, scale: float) -
 
 static func racks(on, p: Vector2, data: Dictionary) -> void:
 	var w: int = Layout.WIDTHS[data.row]
-	var order: Dictionary = Assembly.Book.COST[data.kind]
+	var order: Dictionary = data.cost
 	var i := 0
 	for good in Assembly.ORDER:
 		if not order.has(good):

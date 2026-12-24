@@ -129,7 +129,7 @@ export class Seasonal extends Sheet {
       const conifer = species?.needle
       const foliage = !!species
       const rock = kind==='granite' || kind==='nature' && [6,7,16,17,18,19,20,21,11,22].includes(id)
-      const mast = kind==='house' && [14,15,17,18,19].includes(id)
+      const mast = kind==='house' && [14,17,18,19].includes(id)
       const withered = kind==='nature' && !foliage && !rock
       if(!foliage && !rock && !withered && (kind!=='scaffold'&&(kind!=='house'||mast)))continue
       const first=new Int16Array(this.w).fill(this.h)

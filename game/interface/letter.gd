@@ -3,6 +3,7 @@ extends "page.gd"
 # The letter that opened the chapter and what it asks for.
 const Story:=preload("../core/lanterns.gd")
 const Artifacts:=preload("../core/artifacts.gd")
+const Research:=preload("../core/research.gd")
 
 func port() -> int:
 	return game.sim.s.campaign.port
@@ -15,7 +16,11 @@ func title() -> String:
 
 func size(on) -> Vector2:
 	var c:Dictionary=Story.PORTS[port()]
-	return Vector2(432,on.height_of(c.letter,400,17,21.)+68+c.goals.size()*32+(46 if game.sim.s.campaign.has("cairn") else 0))
+	return Vector2(432,on.height_of(c.letter,400,17,21.)+68+c.goals.size()*32+(46 if game.sim.s.campaign.has("cairn") else 0)+(42 if studies() else 0))
+
+# What this chapter opens for study, here and on every island after it.
+func studies() -> bool:
+	return Research.on(game.sim.s) and Research.column(game.sim.s.culture,port()).size()>0
 
 func draw(on) -> void:
 	var c:Dictionary=Story.PORTS[port()]
@@ -25,7 +30,17 @@ func draw(on) -> void:
 	on.write(c.writer,at(16,0).x,at(0,high+36).y,15,on.DIM,on.normal,on.R,400)
 	for i in c.goals.size():
 		goal(on,area(0,high+64+i*32,432,30),c.goals[i],Story.count(game.sim.s,c.goals[i][0]))
-	if game.sim.s.campaign.has("cairn"):buried(on,area(0,high+72+c.goals.size()*32,432,36),port(),Story.Cairn.taken(game.sim.s))
+	var low:float=high+72+c.goals.size()*32
+	if game.sim.s.campaign.has("cairn"):
+		buried(on,area(0,low,432,36),port(),Story.Cairn.taken(game.sim.s))
+		low+=42
+	if not studies():return
+	var row:=area(0,low,432,36)
+	var hot:bool=on.register(row,"open/research","Every wish opens one more discovery, the gate all of them")
+	on.field(area(0,low,36,36),false,hot)
+	on.mark("tablet",row.position+Vector2(18,18),true)
+	on.write(Research.SUBJECTS[port()],at(46,0).x,at(0,low+23).y,16,on.INK if hot else on.DIM)
+	on.write("%d of %d open for study"%[mini(Research.opened(game.sim.s,port()),Research.BRANCH),Research.BRANCH],at(0,0).x,at(0,low+23).y,16,on.INK,on.heavy,on.R,426)
 
 # Where the chapter's find lies, or what it was.
 static func buried(on,row:Rect2,chapter:int,home:bool) -> void:

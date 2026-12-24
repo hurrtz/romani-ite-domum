@@ -8,6 +8,7 @@ const G:=preload("grid.gd")
 const Trails:=preload("trails.gd")
 const Terrain:=preload("terrain.gd")
 const Landmarks:=preload("landmarks.gd")
+const Research:=preload("research.gd")
 # gameData/MilitaryConsts.h:76: hits a soldier takes, by rank.
 const HEALTH:=[3,4,5,6,7]
 # MilitaryConsts.h:100, in game frames: one hit heals inside a building.
@@ -22,8 +23,9 @@ const BONES_MORE:=10000
 static func health(g:Dictionary) -> int:
 	return HEALTH[g.rank]-g.get("hurt",0)
 
+# In a tortoise everybody stands one more hit in each fight (research.gd).
 static func force(s:Dictionary,ids:Array) -> int:
-	return ids.reduce(func(sum,id):return sum+health(s.guards[id]),0)
+	return ids.reduce(func(sum,id):return sum+health(s.guards[id])+int(Research.has(s,"tortoise")),0)
 
 # → the hits either side can still take. One of them is 0.
 # In weather that suits one side better the odds are not even: ours land so

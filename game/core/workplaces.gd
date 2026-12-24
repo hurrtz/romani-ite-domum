@@ -70,7 +70,7 @@ const ROLE := {
 	"shieldmaker":8,"swordsmith":6,"armourer":10,"cordwainer":16,"bowyer":15,"toolwright":8,
 	"stall":3,"quartermaster":10,"factor":1,
 	"sandpit":6,"olive":7,"oil":9,
-	"butcher":21,"saddler":8,"catapult":10,"bath":6,
+	"butcher":21,"saddler":8,"catapult":10,"bath":6,"academy":5,
 	"glassworks":22,"fitter":22,
 	"joiner":8,
 	"saw":8, "brew":9, "tanner":8, "well":3, "ranch":7, "stable":10, "kiln":6, "mine":10, "coalpit":10, "goldpit":10, "granitepit":10,
@@ -225,6 +225,12 @@ static func furnace(s:Dictionary,cell:int,turn:=0) -> Vector2:
 	var spot:Dictionary=Way.Measurements.BATHS[walls]
 	return spot.way[spot.rest]*Way.direction(walls,"bath",G.side(b.facing,turn))
 
+# A scholar writes at the desk of the house.
+static func desk(s:Dictionary,cell:int,turn:=0) -> Vector2:
+	var b:Dictionary=s.sites[cell]
+	var walls:int=b.get("origin",s.culture)
+	return Way.Measurements.DESKS[walls]*Way.direction(walls,"academy",G.side(b.facing,turn))
+
 # Start a new batch at the opposite end of the bench only after
 # walking there. The last and first working poses define both marks.
 static func reset_path(s:Dictionary,p:Dictionary,turn:=0) -> PackedVector2Array:
@@ -245,6 +251,7 @@ static func place(s:Dictionary,p:Dictionary,alpha:=0.,turn:=0) -> Vector2:
 		var index:=seat(Trades.Plans.crew(p.kind),p.seat)
 		return post(size_of(p.kind,s.culture),index)
 	if p.kind=="bath" and s.sites.has(p.site):return furnace(s,p.site,turn)
+	if p.kind=="academy" and s.sites.has(p.site):return desk(s,p.site,turn)
 	if p.kind in Trades.JOBS or p.kind in YARDS:
 		return waiting(p.kind,job(p.kind,p.seat),p.seat,s,p.site,p.get("work_at",0.),turn)
 	return Way.entry(s,p.site,turn)

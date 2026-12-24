@@ -13,6 +13,7 @@ func _init() -> void:
 	var town:=Town.new()
 	town.begin_free(144,"battle",0,Town.Options.STANDARD,[{"level":2,"culture":2}])
 	wants(town.rivals[0])
+	school(town.rivals[0])
 	var made:={}
 	var worst:=0
 	for i in TICKS:
@@ -28,6 +29,10 @@ func _init() -> void:
 	for kind in ["lodge","saw","farm","oven","hunter","mine","foundry","armourer","swordsmith","shieldmaker","cordwainer","brew","barracks"]:
 		assert(made.get(kind,0)>0,"Nothing from the %s"%kind)
 	assert(Town.Garrison.living(town.rivals[0].s).size()>46)
+	# A worked-out mine has gone; wait for the next one.
+	for i in 3000:
+		if pits(town.rivals[0].s):break
+		town.advance()
 	for order in [streets,rest,seams]:
 		order.call(town.rivals[0])
 		town=copy(town)
@@ -57,6 +62,32 @@ func wants(rival) -> void:
 	assert(Planner.wanted(have,4,60,0).saw>Planner.wanted(have,4,0,0).saw and Planner.wanted(have,4,60,0).lodge==0)
 	assert(Planner.wanted(have,4,0,Planner.KITS*2).barracks==2 and Planner.wanted(have,4,0,0).barracks==0)
 
+# When it thinks of an academy, what it studies first, and who has to make the
+# goods for that.
+func school(rival) -> void:
+	var s:Dictionary=rival.s.duplicate(true)
+	var town:=Town.new()
+	town.s=s
+	town.reindex()
+	var Research:=Town.Research
+	assert(not Planner.due(town) and Research.KIND not in Planner.lacking(town,4))
+	s.tick=Planner.SCHOOL[2]*Research.MINUTE
+	assert(Planner.due(town) and Planner.lacking(town,4)[0]==Research.KIND)
+	assert(Planner.aim(town)=="salvage")
+	s.culture=0
+	assert(Planner.aim(town)=="concrete")
+	s.culture=2
+	for id in ["salvage","roadbed","switchbacks"]:s.research.made.append(id)
+	# Glass and harness are missing alike. Whoever supplies the last workshop
+	# comes first, and one that stands already is no reason to stop looking.
+	assert(Planner.workshops(town,"hypocaust")==["sandpit","glassworks"] or "sandpit" in Planner.workshops(town,"hypocaust"),str(Planner.workshops(town,"hypocaust")))
+	var chain:=Planner.workshops(town,"saddles")
+	assert(chain.find("fold")<chain.find("loom") and chain.find("loom")<chain.find("saddler"),str(chain))
+	town.put(s.home+3,"saddler",true)
+	assert("saddler" not in Planner.workshops(town,"saddles") and "loom" in Planner.workshops(town,"saddles"))
+	s.sites[s.home].stock.harness=1
+	assert(Planner.workshops(town,"saddles")==[] and Planner.aim(town)=="saddles")
+
 func streets(rival) -> void:
 	Steward.plant(rival)
 	for index in rival.sections.lines.size():
@@ -75,15 +106,18 @@ func rest(rival) -> void:
 	Steward.ration(rival)
 	assert(wells.all(func(b):return not b.paused))
 
+func pits(s:Dictionary) -> Array:
+	return s.sites.keys().filter(func(n):return s.sites[n].kind=="mine" and s.sites[n].ready and not s.sites[n].closing)
+
 func seams(rival) -> void:
 	var s:Dictionary=rival.s
-	var pits:Array=s.sites.keys().filter(func(n):return s.sites[n].kind=="mine" and s.sites[n].ready and not s.sites[n].closing)
-	assert(pits)
+	var old:=pits(s)
+	assert(old)
 	for n in s.deposits.size():
 		if Town.Geology.ore(s,n)=="mine":s.deposits[n]=0
 	for i in 20:
 		if not Steward.clear(rival):break
-	assert(pits.all(func(n):return not s.sites.has(n) or s.sites[n].closing))
+	assert(old.all(func(n):return not s.sites.has(n) or s.sites[n].closing))
 	# One that is still being built counts, and stays.
 	assert(Planner.tally(s).mine==s.sites.values().filter(func(b):return b.kind=="mine" and not b.ready and not b.closing).size())
 

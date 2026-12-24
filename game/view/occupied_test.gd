@@ -27,7 +27,7 @@ func catalogue() -> void:
 				assert(role in sheet.CAST and sheet.PER_BANK>8,kind)
 				assert(sheet.CAST[role].any(func(p):return p!=null),kind)
 			else:
-				assert(field or kind in Places.Berths.JOBS or kind in ["lookout","catapult","bath"],kind)
+				assert(field or kind in Places.Berths.JOBS or kind in ["lookout","catapult","bath","academy"],kind)
 			seats+=1
 	print("%d buildings and %d working positions"%[Book.NAMES.size(),seats])
 

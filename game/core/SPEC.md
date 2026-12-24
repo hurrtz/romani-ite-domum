@@ -77,7 +77,7 @@ The Hall exchanges a specified number of free goods on its shelves for one reque
 - **Decision · 2026-12-22.** Trees, granite and shrubs stand on green ground only: every triangle around their point is meadow or water ([terrain.gd](terrain.gd), `green`). A mountain has ore inside and no boulders on top. Granite the terrain takes away is made up for only where an island keeps less than three fifths of its share, at the foot of the mountain first. The Hall’s first granite always lies on meadow.
 - **Supplies** sets the stock of the Hall. Lean, Standard and Generous are independent of the island size and natural resources. In a race give each town the same settings. The [opening table](island_options.gd) specifies the quantities. **Decision · 2026-12-22.** The founding Hall opens with the wares and tools of a Settlers II headquarters: Lean, Standard and Generous follow RttR's Low, Normal and A lot starts (Standard: 24 logs, 44 boards, 68 stone, 8 bread, 4 fish, 6 meat, 16 iron ore, 16 charcoal, 12 boats, 6 ale, 6 swords, 6 shields, and 16 hammers, 6 axes, 8 sickles and further tools). Goods only this game has keep their own amounts. RttR's specialists live in the Hall with their tools (Standard: 8 woodcutters, 4 foresters, 4 sawyers, 4 stonecutters, 2 hunters, 10 iron miners, 2 tool joiners, 2 swordsmiths, 2 shield makers, 10 builders across our construction trades, 6 surveyors, 6 geologists, 2 scouts), and its 4, 8 or 16 pack donkeys. A Hall founded later opens with the same again: the opening amounts, not what the first Hall has left.
 - **Free play** starts with one Harbour Hall and its flag. It houses 52 helpers and 46 founding guards.
-- **Decision · 2026-12-24** (owner). Free play has [eight advanced settings](#advanced-settings) on a page of their own.
+- **Decision · 2026-12-24** (owner). Free play has [nine advanced settings](#advanced-settings) on a page of their own.
 - **Guided village** starts with the village supplies and the charter. **Bare shore** starts with the same headquarters wares. The first woodcutters and forester are free.
 - **Harbour race** gives both towns just a Hall on separate copies of the same island with the same supplies. The first town to complete the charter wins. Matching finish ticks result in a draw. Both economies continue after a charter win or draw. On an island filled to its shores, Gullhaven pulls down one hut to make room for its beacon and rebuilds it afterwards, as a player would.
 
@@ -99,6 +99,7 @@ The player orders recovery on victory. Gullhaven orders it five game seconds aft
 | Cold and heat | only to look at, a quarter slower, **half speed**, quarter speed |
 | Map | **explore it**, land known, all in sight |
 | Mines | **run out**, never run out |
+| Research | **for everybody**, for nobody |
 | Soldiers at the start | 20, **46**, 92 |
 | Ground and weather | **each people differs**, all fight alike |
 | First attack | at once, **by difficulty**, after one hour, after two, never |
@@ -108,6 +109,7 @@ The player orders recovery on victory. Gullhaven orders it five game seconds aft
 - **Strength** changes the pace of work and of walking. What cold and heat mean to soldiers stays the same.
 - **Land known** puts the coast and the land on the map as if seen long ago. Towns, soldiers and villages there stay unknown. RttR has this as a map already explored under the fog. **All in sight** shows everything to everybody, opponents included. Villages are found from the start; treasure still needs a scout.
 - **Mines.** A mine with food never uses up what lies in the mountain (RttR's inexhaustible mines). It still needs ore of its kind within reach.
+- **Research** for nobody: no town has an academy, and buildings, roads and soldiers stay as they are.
 - **First attack** is the time before opponents set out on an attack or build a catapult. They always help a neighbour's garrison and defend themselves. "By difficulty" is 45, 30 and 18 minutes for Easy, Medium and Hard.
 
 [Check every setting, wrong values and a reload](advanced_test.gd).
@@ -322,6 +324,30 @@ They help and decide nothing: none makes soldiers stronger or a trade produce mo
 
 **Decision · 2026-12-24.** Donkeys walk a quarter faster on an island whose treasure is the caravan ledger. Its old effect had been lost with the donkey trains.
 
+## Research
+
+**Decision · 2026-12-24** (owner). Each people has a [tree](research.gd) of discoveries in columns of five. Five subjects are shared by all, one for each chapter, and a sixth column belongs to one people alone. The first subject and the branch of Aurelia are in the game; the others follow, one people at a time.
+
+| | Roads and building (everybody) | Aurelia’s own |
+| --- | --- | --- |
+| 1 | Salvage: pulling down a building gives back half its planks and stone | Concrete: large and special buildings need a third less stone |
+| 2 | Roadbed: roads get wider and paved at 60% use instead of 80% | Tread crane: buildings go up a quarter faster |
+| 3 | Pack saddles: a donkey carries two loads instead of one | Camp walls: every garrison has room for one more soldier |
+| 4 | Switchbacks: slopes slow carriers only half as much | Tortoise: the first blow that would hit a soldier in a duel glances off his shield |
+| 5 | Hypocaust: a bathhouse reaches 12 points far instead of nine | Ordered roads: a road can be paved for stone, without waiting for traffic |
+
+- A town has one **academy** with one scholar and studies one thing at a time. The scholar needs no tool.
+- The first discovery takes 6 minutes at normal speed and 3 loads, every further one 2 minutes and one load more, whichever it is. Half of the loads, rounded up, are leather for parchment; the others are named by the discovery. Ten take two and a half hours, all thirty of a finished tree would take 17.
+- Each load lasts two minutes. Without the next one the scholar waits. Turning to something else loses nothing. A discovery stays when the academy goes.
+- Every island begins without any, for every town.
+- **What is open.** In the campaign the letter of a chapter opens the first option of its subject, every wish fulfilled one more, and the gate all of them, together with the own branch of the people played. That holds for every later island. In Free Play the player studies what is open. Opponents have their whole tree open.
+
+**Decision · 2026-12-24.** A road is paved to order by somebody with a spade from the nearest warehouse. They bring one stone for every two links that have none, lay it half a link at a time while the road stays in use, and go home. What is not needed goes back into the store. A road that is pulled up under their hands sends them home too.
+
+**Decision · 2026-12-24.** Opponents think of an academy after about 10, 20 and 27 minutes on Hard, Medium and Easy and begin to study some minutes later. They choose the wider bathhouse first when a winter is coming and they have one, then the branch of their people, then the rest, and leave for last what needs a workshop they lack. Then they build that workshop and everybody who supplies it. They never study ordered roads, because they do not order any.
+
+The [effects check](research_test.gd) sets every discovery beside the same island without it.
+
 ## The island fair
 
 **Decision · 2026-12-17.** Keep the fairs optional. Each one uses materials made in nearby trades. A town can prepare its own and its three neighbours' fairs with its starting inventory, local production and exchanges with neighbours. The original chapters and race have the same finish conditions.
@@ -345,7 +371,7 @@ Each celebration lasts 20 game seconds and brings one bar of iron to the pavilio
 
 ## Field trips and sight
 
-A connected flag can send one scout or geologist at a time. Equip an idle resident with a bow or chisel at the Hall. Return the equipment there after the trip. Follow the streets to the flag. **Decision · 2026-12-22** (owner: as close to Settlers II as possible; replaces the chosen destination). A scout picks the way alone: from the flag to one random reachable point after another, each within 16 of the flag, for 80 to 99 steps, then home (`nofScout_Free.cpp`). Recall brings the scout back at once. A geologist goes to the flag itself and places up to 15 signs at random reachable points within 15 of it, digging 100 game frames at each (Settlers II). A sign shows iron or copper and the amount, or nothing, and fades after 8,500 game frames. Signs are information only. Recall walks him back to the flag; placed signs stay.
+A connected flag can send one scout, geologist or [paver](#research) at a time. Equip an idle resident with a bow or chisel at the Hall. Return the equipment there after the trip. Follow the streets to the flag. **Decision · 2026-12-22** (owner: as close to Settlers II as possible; replaces the chosen destination). A scout picks the way alone: from the flag to one random reachable point after another, each within 16 of the flag, for 80 to 99 steps, then home (`nofScout_Free.cpp`). Recall brings the scout back at once. A geologist goes to the flag itself and places up to 15 signs at random reachable points within 15 of it, digging 100 game frames at each (Settlers II). A sign shows iron or copper and the amount, or nothing, and fades after 8,500 game frames. Signs are information only. Recall walks him back to the flag; placed signs stay.
 
 The Hall and manned garrisons see beyond their claim. **Decision · 2026-12-22.** The distances are those of Settlers II, counted in steps: three beyond the claim of a Hall, a garrison or an allied village, twenty around a lookout tower with its scout inside, three around a travelling scout. A geologist sees two. These sources can reveal encounters. Only manned border buildings extend the Hall’s claim. Both competitors keep their own knowledge. Mist takes twelve game seconds to return to previously seen ground after the last source leaves. A playtest reveal does not record discoveries.
 ## Arms and new landings

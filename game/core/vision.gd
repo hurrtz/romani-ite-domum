@@ -37,7 +37,7 @@ static func rebuild(town) -> void:
 	if Gate.found(s):circle(lit,Gate.at(s),Gate.GLOW)
 	var scouts:=Artifacts.SCOUTS if Artifacts.has(s,Artifacts.SUNSTONE) else SCOUT_REACH
 	for trip in s.get("patrols",{}).values():
-		if trip.has("at"):circle(exploring,trip.at,scouts if trip.job=="scout" else GEOLOGIST_REACH)
+		if trip.has("at") and trip.job!="pave":circle(exploring,trip.at,scouts if trip.job=="scout" else GEOLOGIST_REACH)
 	for ship in s.get("ships",[]):circle(exploring,ship.at,town.Ships.reach(ship))
 	lit.merge(exploring)
 	if not s.has("sight"):

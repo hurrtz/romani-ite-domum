@@ -31,7 +31,7 @@ static func demand(s:Dictionary) -> Dictionary:
 			if tool:needs[tool]=needs.get(tool,0)+1
 	for trip in s.get("patrols",{}).values():
 		if trip.person<0:
-			var kit:="chisel" if trip.job=="survey" else "bow"
+			var kit:String={"survey":"chisel","scout":"bow","pave":"spade"}[trip.job]
 			needs[kit]=needs.get(kit,0)+1
 	if s.mission.get("scout")==-1:needs.bow=needs.get("bow",0)+1
 	return needs

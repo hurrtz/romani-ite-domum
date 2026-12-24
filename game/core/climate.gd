@@ -8,6 +8,7 @@ const Communities:=preload("communities.gd")
 const Shares:=preload("shares.gd")
 const G:=preload("grid.gd")
 const Artifacts:=preload("artifacts.gd")
+const Research:=preload("research.gd")
 
 const Air:=Calendar.Air
 const KIND:="bath"
@@ -28,7 +29,7 @@ const AHEAD:=2
 const FIRES:=["bath","oven","pantry","kitchen","cheese","brew","inn","kiln","foundry","smith","swordsmith","armourer",
 	"glassworks","potter","fitter","mint"]
 # Places of work without a recipe.
-const TRADING:=["forester","market","wharf","factor","stall","inn","barracks","yard"]
+const TRADING:=["forester","market","wharf","factor","stall","inn","barracks","yard","academy"]
 # How hard a soldier strikes, in quarters. The winter suits the Fjord
 # Clans, the heat the Saffron League; the others bear one of the two.
 const VIGOUR:=4
@@ -132,7 +133,7 @@ static func status(town,cell:int) -> String:
 		var then:=spell(town.s)
 		while on(town.s) and not air_on(region(town.s),then):then+=1
 		return "Closed until "+("winter" if air_on(region(town.s),then)==Air.COLD else "the heat")
-	if lit(town.s,b) and town.air:return "Warms everybody within nine points" if need==Air.COLD else "Cools everybody within nine points"
+	if lit(town.s,b) and town.air:return "%s everybody within %d points"%["Warms" if need==Air.COLD else "Cools",reach(town.s,cell)]
 	if town.missing(cell):
 		if town.missing(cell,true).is_empty():return "Supplies on the road"
 		return "Needs logs or coal" if need==Air.COLD else "Needs water"
@@ -152,6 +153,10 @@ static func hearths(s:Dictionary,burning:bool) -> Array:
 	if Artifacts.has(s,Artifacts.JUNIPER) and G.hall(s,G.home(s)):list.append(G.home(s))
 	return list
 
+# A hypocaust leads the warm air further. The Hall has none.
+static func reach(s:Dictionary,cell:int) -> int:
+	return Research.REACH if Research.has(s,"hypocaust") and not G.hall(s,cell) else REACH
+
 static func refresh(town) -> void:
 	town.air=air(town.s)
 	var burning:=hearths(town.s,true) if town.air else []
@@ -162,7 +167,7 @@ static func refresh(town) -> void:
 static func around(s:Dictionary,centres:Array) -> Dictionary:
 	var area:={}
 	for cell in centres:
-		for n in G.within(cell,REACH):area[n]=true
+		for n in G.within(cell,reach(s,cell)):area[n]=true
 	return area
 
 static func comfort(town,cell:int,kind:="") -> float:

@@ -401,7 +401,7 @@ static func capture(town,enemy,m:Dictionary,players:Array) -> void:
 		turn_back(town,m)
 		return
 	town.occupy(cell,b)
-	var inside:Array=m.crew.slice(0,town.Book.GARRISONS[kind].capacity)
+	var inside:Array=m.crew.slice(0,town.Research.quarters(s,kind))
 	for id in inside:
 		var g:Dictionary=s.guards[id]
 		g.erase("stand")

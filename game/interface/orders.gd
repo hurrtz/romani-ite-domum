@@ -8,8 +8,8 @@ const Book=preload("../core/catalog.gd")
 const G=preload("../core/grid.gd")
 const Works=preload("../core/roadworks.gd")
 
-const ALL:=["build","flag","unflag","cut","path","water","trail","recall","raze_now","stop","coins",
-	"weapon","slip","skiff","expedition","standdown","course","colony","homeward","sell","unsell","merchant","service","buy","found","foundhall"]
+const ALL:=["build","flag","unflag","cut","path","water","trail","pave","recall","raze_now","stop","coins",
+	"weapon","slip","skiff","expedition","standdown","course","colony","homeward","sell","unsell","merchant","service","buy","study","found","foundhall"]
 
 static func handle(game,words:Array) -> bool:
 	if words[0] not in ALL:return false
@@ -55,6 +55,10 @@ static func run(game,words:Array,cell:int,arg:String) -> String:
 				game.hud.close_sort("ground")
 				why=s.patrols[cell].problem
 			return why
+		"pave":
+			var why:String=sim.Patrol.pave(sim,cell)
+			if not why:game.hud.close_sort("ground")
+			return why
 		"recall":sim.Patrol.recall(sim,cell)
 		"raze_now":
 			game.hud.close_sort("raze")
@@ -91,6 +95,7 @@ static func run(game,words:Array,cell:int,arg:String) -> String:
 		"merchant":return sim.commission(cell,int(arg),words.size()>3 and words[3]=="1")
 		"service":return sim.order_menu(cell,arg=="1")
 		"buy":return sim.barter(words[1])
+		"study":return sim.Research.study(sim,words[1])
 		"foundhall":
 			if not game.winter:return ""
 			game.hud.close_sort("ground")

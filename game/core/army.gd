@@ -14,6 +14,7 @@ func settle(world:Dictionary,seat:int,order:Dictionary) -> void:
 	s.level=order.level
 	s.ships=[]
 	Garrison.start(s)
+	Research.bring(self)
 	put(s.home,"hall",true,true,G.SIDE)
 	found(s.home,false)
 	# Assign a strong watch even before the first two claims meet.
@@ -57,6 +58,7 @@ func think(players:Array) -> void:
 		var line:=G.path(gate,-1,clear,goals,false,{},null,s)
 		if line and not lay_road(line):return
 	Steward.keep(self)
+	Planner.study(self)
 	var busy:=0
 	var posts:=0
 	var camps:=0
@@ -90,7 +92,8 @@ func think(players:Array) -> void:
 		if sees(fort) and not s.sites.keys().any(func(n):return s.sites[n].kind=="catapult" and G.hops(n,fort)<=Catapult.REACH) and attempt("catapult",fort):return
 
 func affordable(kind:String) -> bool:
-	return Book.COST[kind].keys().all(func(good):return reserve(good)>=Book.COST[kind][good])
+	var price:=Research.price(s,kind)
+	return price.keys().all(func(good):return reserve(good)>=price[good])
 
 # Towards the ore that is lacking, otherwise towards the enemy.
 func expand(target:int,needs:Array) -> bool:
@@ -114,7 +117,7 @@ func quarter(kind:String) -> int:
 		var centre:=s.home as int
 		var most:=0
 		for n in open:
-			var near_by:int=open.filter(func(m):return G.hops(n,m)<=Climate.REACH-2).size()
+			var near_by:int=open.filter(func(m):return G.hops(n,m)<=Climate.reach(s,n)-2).size()
 			if near_by>most:
 				most=near_by
 				centre=n
@@ -153,6 +156,7 @@ func attempt(kind:String,target:int) -> bool:
 			var resource:String=Book.RESOURCE[kind]
 			if not G.within(n,Trails.REACH[kind]).any(func(p):return territory.has(p) and s.land.get(p)==resource):continue
 		if kind=="pier" and not Fishery.reachable(self,n) or kind=="farm" and Fields.room(self,n)<4:continue
+		if Book.SHORE_WORK.has(kind) and not Fishery.shore(s,n,Book.SHORE_WORK[kind]-1):continue
 		if not build(n,kind):return true
 		if tries==0:branch=branch_point(n)
 		tries+=1

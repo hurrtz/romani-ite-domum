@@ -9,6 +9,8 @@ const G:=preload("grid.gd")
 const Trades:=preload("trades.gd")
 const ToolOrders:=preload("tool_orders.gd")
 const Climate:=preload("climate.gd")
+const Research:=preload("research.gd")
+const Book:=Research.Book
 # Of two lacking kinds the one that is missing altogether comes first, then
 # the earlier one in this list. Some are of no use alone.
 const ORDER:=["lodge","saw","forester","quarry","farm","well","hunter","pier","mill","oven","tanner","coalpit","mine","foundry","kiln","smith",
@@ -19,6 +21,12 @@ const FIRST:={"farm":3,"well":2,"saw":2}
 const COLD:=3
 # And no more than one for so many.
 const CROWD:=4
+
+# Real minutes after which an Easy, a Medium and a Hard opponent think of an
+# academy. The scholar begins some minutes later, an Easy one the latest.
+const SCHOOL:=[27,20,10]
+# Nobody lays roads to order here, so that is not worth a study.
+const IDLE:=["paving"]
 
 const WOOD:=["lodge","forester","saw"]
 const STOCK:=16
@@ -68,6 +76,11 @@ static func lacking(town,posts:int) -> Array:
 	if exposed(town).size()>=COLD and town.count(Climate.KIND,false)*CROWD<town.s.sites.values().filter(func(b):return Climate.workplace(b,Climate.coming(town.s))).size():
 		list.append(Climate.KIND)
 		rank[Climate.KIND]=-500.
+	if due(town):
+		var late:=[Research.KIND] if not town.count(Research.KIND,false) else workshops(town,Research.subject(town.s))
+		for kind in late:
+			if kind not in list:list.append(kind)
+			rank[kind]=-400. if kind==Research.KIND else 5.+late.find(kind)*.1
 	list.sort_custom(func(a,b):return rank[a]<rank[b])
 	return list
 
@@ -78,6 +91,59 @@ static func exposed(town) -> Array:
 	var s:Dictionary=town.s
 	var area:=Climate.around(s,s.sites.keys().filter(func(n):return s.sites[n].kind==Climate.KIND and not s.sites[n].closing))
 	return s.sites.keys().filter(func(n):return not area.has(n) and Climate.workplace(s.sites[n],need))
+
+# ---- What to find out next -----------------------------------------------
+
+static func due(town) -> bool:
+	var s:Dictionary=town.s
+	return Research.on(s) and s.tick>=SCHOOL[s.level]*Research.MINUTE and aim(town)!=""
+
+# What the town needs now, then the branch of its own people, then the
+# rest. Something that wants a workshop the town lacks waits until nothing
+# else is left.
+static func aim(town) -> String:
+	var s:Dictionary=town.s
+	var list:=[]
+	if Climate.coming(s) and town.count(Climate.KIND):list.append("hypocaust")
+	list.append_array(Research.column(s.culture,Research.OWN))
+	for c in Research.OWN:list.append_array(Research.column(s.culture,c))
+	var steps:=[]
+	for id in list:
+		if id in s.research.made or id in IDLE:continue
+		while Research.lacking(s,id):id=Research.lacking(s,id)[0]
+		if Research.offered(s,id):steps.append(id)
+	for id in steps:
+		if not workshops(town,id):return id
+	return steps[0] if steps else ""
+
+static func maker(good:String) -> String:
+	for kind in Book.RECIPES:
+		var trade:Dictionary=Book.RECIPES[kind]
+		if trade.get("out","")==good or trade.get("also",{}).has(good):return kind
+	return ""
+
+# The workplaces that are still missing for the goods of this study.
+static func workshops(town,id:String) -> Array:
+	var list:=[]
+	if id and not town.reserve(Research.PAGES[id]["with"]):lack(town,Research.PAGES[id]["with"],list,[])
+	return list
+
+# Whoever supplies the last workshop comes first.
+static func lack(town,good:String,list:Array,seen:Array) -> void:
+	var kind:=maker(good)
+	if not kind or kind in seen:return
+	seen.append(kind)
+	for need in Book.RECIPES[kind].needs:lack(town,need,list,seen)
+	if not town.count(kind,false):list.append(kind)
+
+# Turn to what can go on now, and stay with it.
+static func study(town) -> void:
+	var s:Dictionary=town.s
+	if not Research.on(s) or not town.count(Research.KIND):return
+	var now:=Research.subject(s)
+	if now and not workshops(town,now):return
+	var id:=aim(town)
+	if id and id!=now:Research.study(town,id)
 
 # Everybody knows where ore lies, as in RttR. → the nearest point with ore
 # of that kind on land nobody holds yet, or -1.

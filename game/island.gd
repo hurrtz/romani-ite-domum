@@ -307,6 +307,7 @@ func begin_island() -> void:
 	var town := Sim.new()
 	town.begin_free(next_seed,next_mode,next_culture,next_options,next_opponents)
 	Artifacts.bring(town,treasury.taken())
+	Sim.Research.bring(town,treasury.options(town.s.culture))
 	embark(town)
 
 func begin_chapter(port: int, people: int) -> bool:
@@ -315,8 +316,10 @@ func begin_chapter(port: int, people: int) -> bool:
 	var town := Sim.new()
 	Sim.Lanterns.start(town,port,people,treasury.owns(Artifacts.find(port)))
 	Artifacts.bring(town,treasury.taken())
+	Sim.Research.bring(town,treasury.options(town.s.culture))
 	if not embark(town):
 		return false
+	treasury.collect(town.s)
 	hud.open("letter")
 	return true
 
@@ -336,6 +339,9 @@ func step() -> bool:
 		hud.open("rival")
 		accumulator=0.0
 		return true
+	# What a chapter opens for study stays open, on every island.
+	if treasury.behind(sim.s):
+		treasury.collect(sim.s)
 	if Cairn.record(sim.s).get("resolved",-1)==sim.s.tick:
 		unearth()
 	if not sim.s.has("campaign") or sim.s.campaign.done!=sim.s.tick:
@@ -792,6 +798,7 @@ func world_click(cell: int) -> void:
 	elif watching:pass
 	elif Sim.Invasion.target(town.rivals,cell):
 		if town.sees(cell) and Sim.Invasion.valid_target(Sim.Invasion.target(town.rivals,cell),cell):hud.open("attack/%d"%cell,near)
+		elif town.sees(cell) and Sim.Invasion.target(town.rivals,cell).s.sites[cell].kind==Sim.Research.KIND:hud.open("research/%d"%cell,near)
 		else:tell("Only a Hall or a manned garrison in sight can be attacked")
 	elif s.get("burns",{}).has(cell):
 		tell(Sim.Fire.status(s,cell))
@@ -911,6 +918,10 @@ func playtest_key(event:InputEventKey) -> bool:
 		shown().uncover(reveal or sim.s.has("lost"))
 		tell("Fog lifted" if reveal else "Fog restored")
 		return true
+	if winter and code==KEY_F8:
+		if not Sim.Research.on(sim.s):tell("Nobody studies on this island")
+		else:tell("All research is open on this island" if Sim.Research.unlock(sim.s) else "All research is open already")
+		return true
 	var now:=Time.get_ticks_msec()
 	if now>expires or code!=PASSPHRASE[sequence]:sequence=0
 	if code!=PASSPHRASE[sequence]:return false
@@ -919,7 +930,7 @@ func playtest_key(event:InputEventKey) -> bool:
 	if sequence==PASSPHRASE.size():
 		winter=true
 		sequence=0
-		tell("Winter. F7 for fog, Option + 1–6 for speed")
+		tell("Winter. F7 for fog, F8 for all research, Option + 1–6 for speed")
 	return true
 
 func key(event: InputEventKey) -> void:

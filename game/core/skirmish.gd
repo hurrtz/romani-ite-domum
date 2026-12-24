@@ -26,6 +26,16 @@ static func gather(ground,flag:int,fight:Dictionary,who:int,ids:Array,from:int) 
 static func side(town,crew:Array) -> Dictionary:
 	return {"guards":town.s.guards,"crew":crew,"s":town.s,"town":town}
 
+# In a tortoise the first hit of a fight glances off everybody's shield
+# (research.gd). The fight remembers who has used that up.
+static func shield(fight:Dictionary,s:Dictionary,who:int,id:int) -> int:
+	if not Clash.Research.has(s,"tortoise"):return 0
+	var key:=Vector2i(who,id)
+	if key in fight.get("spent",[]):return 0
+	if not fight.has("spent"):fight.spent=[]
+	fight.spent.append(key)
+	return 1
+
 # How many pairs have room at once.
 static func room(kind:String) -> int:
 	return 3 if kind=="hall" else 1+Watch.Book.GARRISONS.get(kind,{}).get("capacity",0)/4
@@ -35,7 +45,9 @@ static func health(a:Dictionary,b:Dictionary,d:Dictionary) -> Vector2i:
 
 static func result(a:Dictionary,b:Dictionary,d:Dictionary) -> Vector2i:
 	var strong:=health(a,b,d)
-	return Clash.outcome(d.key,strong.x,strong.y,d.get("odds",Clash.EVEN))
+	var cover:int=d.get("cover",0)
+	var left:=Clash.outcome(d.key,strong.x+(cover&1),strong.y+(cover>>1),d.get("odds",Clash.EVEN))
+	return Vector2i(mini(left.x,strong.x),mini(left.y,strong.y))
 
 static func plan(a:Dictionary,b:Dictionary,d:Dictionary) -> Dictionary:
 	return Duel.plan(d.key,result(a,b,d).x>0)
@@ -64,6 +76,7 @@ static func step(ground,flag:int,fight:Dictionary,a:Dictionary,b:Dictionary,pair
 		var taken:Array=fight.duels.map(func(d):return d.at)
 		for key in fight.spots:
 			if key not in [Vector2i(-1,one),Vector2i(1,two)]:taken.append(fight.spots[key])
+		var cover:=shield(fight,a.s,-1,one)+2*shield(fight,b.s,1,two)
 		a.guards[one].outside=true
 		b.guards[two].outside=true
 		fight.duels.append({"a":one,"b":two,"at":Clash.spot(ground,flag,taken) if ground else Vector2.ZERO,"since":now,
@@ -71,6 +84,7 @@ static func step(ground,flag:int,fight:Dictionary,a:Dictionary,b:Dictionary,pair
 			"from":spot_of(fight,-1,one),"out":spot_of(fight,1,two)})
 		var share:=odds(ground,place,a,b,one,two,sheltered)
 		if share!=Clash.EVEN:fight.duels[-1].odds=share
+		if cover:fight.duels[-1].cover=cover
 		fight.spots.erase(Vector2i(-1,one))
 		fight.spots.erase(Vector2i(1,two))
 	if fight.duels:return 0
@@ -107,13 +121,19 @@ static func over(fight:Dictionary,sides:Array,now:int) -> void:
 			g.erase("outside")
 	fight.duels.clear()
 	fight.spots.clear()
+	fight.erase("spent")
 
 static func valid(fight,a:Dictionary,b:Dictionary,pairs:int,now:int) -> bool:
-	if not fight is Dictionary or fight.size()!=2 or not fight.get("duels") is Array or not fight.get("spots") is Dictionary:return false
+	if not fight is Dictionary or fight.size()!=2+int(fight.has("spent")) or not fight.get("duels") is Array or not fight.get("spots") is Dictionary:return false
 	if fight.duels.size()>pairs:return false
+	if fight.has("spent"):
+		if not fight.spent is Array or not fight.spent:return false
+		for key in fight.spent:
+			if not key is Vector2i or key.x not in [-1,1] or key.y<0 or fight.spent.count(key)>1:return false
 	var used:=[{},{}]
 	for d in fight.duels:
-		if not d is Dictionary or d.size()!=7+int(d.has("odds")) or not d.get("key") is int or d.key<0:return false
+		if not d is Dictionary or d.size()!=7+int(d.has("odds"))+int(d.has("cover")) or not d.get("key") is int or d.key<0:return false
+		if d.has("cover") and (not d.cover is int or d.cover<1 or d.cover>3):return false
 		if d.has("odds") and (not d.odds is int or d.odds<=0 or d.odds>=1000 or d.odds==Clash.EVEN):return false
 		if not d.get("since") is int or d.since<0 or d.since>now or now>=d.since+Duel.TICKS:return false
 		for field in ["at","from","out"]:

@@ -18,7 +18,7 @@ const PAGES:={
 	"saves":preload("saves_page.gd"),"ask":preload("ask.gd"),"rival":preload("rival_page.gd"),
 	"arrival":preload("arrival.gd"),"letter":preload("letter.gd"),"sell":preload("sell.gd"),
 	"new":preload("fresh.gd"),"route":preload("route.gd"),
-	"treasury":preload("treasury.gd"),"artifact":preload("artifact.gd"),
+	"treasury":preload("treasury.gd"),"artifact":preload("artifact.gd"),"research":preload("research.gd"),
 }
 # Only one of these at a time: another click elsewhere moves it.
 const LONE:=["ground","way","raze","attack","ask"]

@@ -18,6 +18,10 @@ const SHORTER:=2.5
 # Stores of a good at which its makers rest, and start again.
 const PLENTY:=48
 const ENOUGH:=24
+# Nobody but the scholar and a few buildings want these.
+const RARE:=12
+const SCARCE:=6
+const LUXURY:={"sandpit":"sand","glassworks":"glass","fold":"wool","loom":"cloth","saddler":"harness","olive":"olives","claypit":"clay","potter":"pot","oil":"oil"}
 const RATIONED:={"well":"water","lodge":"log","quarry":"stone","farm":"grain","kiln":"coal","tanner":"leather","cordwainer":"boots","brew":"ale"}
 
 # A flag on every second point, so that each stretch has a carrier of its
@@ -98,10 +102,11 @@ static func clear(town) -> bool:
 # (AIPlayerJH.cpp:1494, there for granite).
 static func ration(town) -> void:
 	for b in town.s.sites.values():
-		if not b.ready or b.closing or not RATIONED.has(b.kind):continue
-		var stock:int=town.reserve(RATIONED[b.kind])
-		if stock>=PLENTY:b.paused=true
-		elif stock<=ENOUGH:b.paused=false
+		if not b.ready or b.closing or not (RATIONED.has(b.kind) or LUXURY.has(b.kind)):continue
+		var rare:=LUXURY.has(b.kind)
+		var stock:int=town.reserve(LUXURY[b.kind] if rare else RATIONED[b.kind])
+		if stock>=(RARE if rare else PLENTY):b.paused=true
+		elif stock<=(SCARCE if rare else ENOUGH):b.paused=false
 
 static func keep(town) -> void:
 	ration(town)

@@ -206,6 +206,12 @@ const markets=[
 // their points are in measures.json.
 const baths=Array.from({length:4},()=>({}))
 
+// The academy of each people (2026-12-24): a half-round hall after the
+// exedrae, a scribe's court under an awning, a rune carver's porch, an open
+// study hall and a druids' longhouse. Everywhere the scholar's desk is seen
+// from the street (study.mjs).
+const academies=Array.from({length:4},()=>({}))
+
 export function guilds(s,n,turf,window,smoke,pennant){
   const place=street(s,n,turf,window,smoke,pennant,'guilds')
   place(21,'brew',[244,256],52,breweries)
@@ -217,4 +223,5 @@ export function guilds(s,n,turf,window,smoke,pennant){
   place(33,'inn',[252,256],56,inns)
   place(34,'market',[252,240],56,markets)
   place(51,'bath',[216,216],50,baths)
+  place(15,'academy',[240,240],52,academies)
 }

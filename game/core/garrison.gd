@@ -6,6 +6,7 @@ const People = preload("communities.gd")
 const Trails = preload("trails.gd")
 const Command = preload("command.gd")
 const Clash = preload("clash.gd")
+const Research = preload("research.gd")
 # The five Settlers II ranks. Its names suit the Romans alone, so each people
 # has its own five for the same steps (owner's decision 2026-12-22).
 const RANKS := [
@@ -33,8 +34,8 @@ const FOUNDING := [20,START_GUARDS,92]
 static func founding(s: Dictionary) -> int:
 	return FOUNDING[s.get("options",{}).get("guards",1)]
 
-static func prepare(b: Dictionary) -> void:
-	b.beds = Book.GARRISONS[b.kind].capacity
+static func prepare(s: Dictionary,b: Dictionary) -> void:
+	b.beds = Research.quarters(s,b.kind)
 	b.coins = true
 
 # A recruit takes the place of the first one who has died, or a new one.
@@ -77,7 +78,7 @@ static func upgrade(s: Dictionary) -> void:
 	for cell in s.sites:
 		var b: Dictionary = s.sites[cell]
 		if b.kind == "post":
-			prepare(b)
+			prepare(s,b)
 			if b.ready and not b.closing:
 				if sent == s.guards.size():
 					recruit(s,G.home(s))
@@ -215,7 +216,7 @@ static func staffing_problem(town, cell: int, target: int) -> String:
 	if not incoming(s,cell).is_empty():
 		return "Wait for the change of watch"
 	# Settlers II: one always stays (nobMilitary.cpp:635).
-	if target < 1 or target > Book.GARRISONS[b.kind].capacity:
+	if target < 1 or target > Research.quarters(s,b.kind):
 		return "One guard always stays" if target==0 else "Choose a number of available beds"
 	var assigned := roster(s,cell,true)
 	if target < assigned.size():
@@ -507,7 +508,7 @@ static func valid(s: Dictionary) -> bool:
 			var kind:String=s.sites[g.station].kind
 			if not g.stand is int or g.stand<0 or not kind in Book.GARRISONS or g.get("path")!=[]:
 				return false
-			if g.stand>=Book.GARRISONS[kind].capacity:return false
+			if g.stand>=Research.quarters(s,kind):return false
 			var key:=Vector2i(g.station,g.stand)
 			if occupied.has(key):return false
 			occupied[key]=true
@@ -562,7 +563,7 @@ static func valid(s: Dictionary) -> bool:
 	for cell in s.sites:
 		var b: Dictionary = s.sites[cell]
 		if Book.GARRISONS.has(b.kind):
-			if not b.get("beds") is int or b.beds < counts.get(cell,0) or b.beds > Book.GARRISONS[b.kind].capacity:
+			if not b.get("beds") is int or b.beds < counts.get(cell,0) or b.beds > Research.quarters(s,b.kind):
 				return false
 			if not b.get("coins") is bool:return false
 			if b.has("fixed") and (not is_same(b.fixed,true) or not b.ready):return false

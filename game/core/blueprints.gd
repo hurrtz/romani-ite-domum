@@ -20,7 +20,7 @@ const PLANS := {
 	"cordwainer":[2,2], "bowyer":[2,2], "toolwright":[3,2],
 	"stall":[3,1],
 	"factor":[5,3],
-	"store":[4,2], "harbour":[6,3], "bath":[3,2],
+	"store":[4,2], "harbour":[6,3], "bath":[3,2], "academy":[4,2],
 	"quartermaster":[5,3],
 	"court":[4,2], "terrace":[6,4],
 	"joiner":[4,2], "saddler":[3,2],
@@ -58,7 +58,7 @@ const MEDIUM_KINDS := [
 	"swordsmith","armourer","shieldmaker","cordwainer","bowyer","toolwright","fitter",
 	"pantry","butcher","loom","potter","cheese","press","kitchen",
 	"joiner","saddler","oil","glassworks","barracks","quartermaster",
-	"factor","stall","market","inn","bath","wharf","light","court",
+	"factor","stall","market","inn","bath","academy","wharf","light","court",
 	"orchard","olive","saltern"]                                # gardens and pans as broad as a workshop
 const LARGE_KINDS := [
 	"citadel",                                                  # fortress

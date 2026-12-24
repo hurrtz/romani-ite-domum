@@ -28,13 +28,14 @@ A day lasts seven and a half minutes.
 
 ## The screen
 
-Four buttons lie at the bottom: map, main menu, building sites and messages. Everything else opens where you click. The main menu holds the shares of each good, the order of transport, tools, military, ships, inventory, statistics, production, productivity, buildings, the charter and the options.
+Four buttons lie at the bottom: map, main menu, building sites and messages. Everything else opens where you click. The main menu holds the shares of each good, the order of transport, tools, military, ships, inventory, statistics, production, productivity, buildings, the charter, research and the options.
 
 - **Free point.** The buildings that fit there, by size, and a flag. Rest the pointer on one to see its price and its outline on the island. **R** turns the entrance.
 - **Flag.** Build a road, open a waterway on the shore, send a geologist or a scout, or pull the flag down.
-- **Road.** Set a flag on it or remove it.
+- **Road.** Set a flag on it or remove it. Once your scholar knows how, have it paved.
 - **Building.** What it holds and how busy it was in the last minute. Stop its work, watch it from close by, or destroy it. Garrisons take coins or refuse them, a drill hall trains with sword or bow, an exchange sells what you have too much of.
 - **Hall, storehouse, harbour.** Goods and people. Choose **Collect**, **Send away** or **Refuse**, then the goods or trades it applies to. A harbour prepares expeditions.
+- **Academy.** Choose what the scholar studies. The campaign opens more and more to choose from.
 - **Village.** Send gifts, trade, play or attack. **Treasure.** Send a carrier for the chest.
 
 ## Controls
@@ -54,7 +55,7 @@ Four buttons lie at the bottom: map, main menu, building sites and messages. Eve
 | Close a window | Its cross, a right click or Escape |
 | Save | F2 or ⌘S |
 | Hide the interface, full screen, options | F10, F11, F12 |
-| Playtest controls | Type `winter`, then Option + 1 to 6 for the speed, F7 for the fog, and a click on a free coast to found a Hall |
+| Playtest controls | Type `winter`, then Option + 1 to 6 for the speed, F7 for the fog, F8 to open all research, and a click on a free coast to found a Hall |
 
 The island saves itself every minute and when you leave. **Options → Save** has three places of your own. Files live under `~/Library/Application Support/Alderwake/saves`. Islands from before 23 December 2026 cannot be opened any more; their files are kept.
 

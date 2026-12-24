@@ -290,7 +290,7 @@ static func yard(on,p:Vector2,b:Dictionary,posted:Array,count:int) -> void:
 
 # The tally sits in front of the patrol, just clear of the last beat.
 static func roster(on,placard:Vector2,kind:String,count:int) -> void:
-	var capacity:int=Book.GARRISONS[kind].capacity
+	var capacity:int=on.model.Research.quarters(on.model.s,kind)
 	var half:int=capacity*3+2
 	on.draw_rect(Rect2(placard-Vector2(half,3),Vector2(2*half,7)),Color("35202d"))
 	on.draw_rect(Rect2(placard-Vector2(half-1,2),Vector2(2*half-2,5)),Color("86422a"))

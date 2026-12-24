@@ -61,6 +61,7 @@ func rows(on) -> Array:
 			"market":list.append([28.,func(o,y):deal(o,y,sim.contract())])
 			"wharf":list.append([28.,func(o,y):deal(o,y,sim.order())])
 			"yard":list.append([38.,slip])
+			"academy":list.append([38.,func(o,y):o.button(area(74,y+2,140,30),"Research","open/research")])
 	list.append([48.,tokens])
 	return list
 
@@ -114,11 +115,11 @@ func shelf(on,y:float,line:Array) -> void:
 
 # The figures stand in the order of their rank, with one stud for each.
 func soldiers_height() -> float:
-	return ceili(Book.GARRISONS[building().kind].capacity/6.)*50.+34.
+	return ceili(sim.Research.quarters(sim.s,building().kind)/6.)*50.+34.
 
 func soldiers(on,y:float) -> void:
 	var b:=building()
-	var room:int=Book.GARRISONS[b.kind].capacity
+	var room:int=sim.Research.quarters(sim.s,b.kind)
 	var here:=Watch.roster(sim.s,cell)
 	here.sort_custom(func(a,c):return a.rank>c.rank)
 	var line:=mini(room,6)

@@ -49,7 +49,7 @@ static func enemies(town) -> Dictionary:
 # difference there either.
 static func zone(town,post:int,foes:Dictionary) -> int:
 	var b:Dictionary=town.s.sites[post]
-	var room:int=Book.GARRISONS[b.kind].capacity
+	var room:int=town.Research.quarters(town.s,b.kind)
 	var own:int=town.Garrison.radius(b.kind,1)
 	var best:=FAR
 	for foe in foes:
@@ -64,7 +64,7 @@ static func share(room:int,step:int,steps:int) -> int:
 
 # nobMilitary.cpp:697-707.
 static func wanted(town,post:int,foes:Dictionary) -> int:
-	var room:int=Book.GARRISONS[town.s.sites[post].kind].capacity
+	var room:int=town.Research.quarters(town.s,town.s.sites[post].kind)
 	var key:String=ZONES[zone(town,post,foes)]
 	return share(room,setting(town.s,key),SCALE[key])
 

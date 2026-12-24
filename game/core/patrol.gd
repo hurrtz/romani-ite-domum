@@ -4,7 +4,8 @@ const G=preload("grid.gd")
 const Lands=preload("geology.gd")
 const Ground=Lands.Terrain
 const Vision=preload("vision.gd")
-const ROLES:={"scout":"Scout","survey":"Geologist"}
+const Research:=preload("research.gd")
+const ROLES:={"scout":"Scout","survey":"Geologist","pave":"Surveyor"}
 # The geologist follows RttR figures/nofGeologist.cpp and nodeObjs/noSign.cpp.
 # He places 15 signs (nofGeologist.cpp:220) at points within 15 of his flag,
 # narrowing to two rings past the first usable point and at most 10
@@ -24,6 +25,11 @@ const SIGN_TICKS:=1417
 const PACES:=80
 const SPREAD:=20
 const RANGE:=16
+# A road paved to order (research.gd, "paving"). Somebody with a spade brings
+# the stone from the warehouse, lays it half a link at a time and goes on
+# over the new stretch. One stone is enough for two links.
+const LAY_TICKS:=20
+const LINKS:=2
 
 static func reserved(s:Dictionary,cell:int) -> bool:
 	for trip in s.get("patrols",{}).values():
@@ -35,7 +41,7 @@ static func issue(town,flag:int,job:String) -> String:
 	var s:Dictionary=town.s
 	if not s.markers.has(flag) or not town.linked.has(flag) or not town.open_trip(town.depot(flag),flag) or town.closing.get("posts",{}).has(flag):
 		return "Choose a flag connected to the Hall"
-	if job not in ROLES:return "Choose a scout or geologist"
+	if job not in ["scout","survey"]:return "Choose a scout or geologist"
 	if s.get("patrols",{}).has(flag):return "A party has already left this flag"
 	return ""
 
@@ -63,9 +69,67 @@ static func order(town,flag:int,job:String) -> String:
 	offer(town,town.Hiring.new(s),flag)
 	return ""
 
+# The stretch between two flags on which this point lies.
+static func stretch(town,cell:int) -> Array:
+	for d in G.STEPS:
+		var key:=G.edge(cell,cell+d)
+		if town.sections.owner.has(key):return town.sections.lines[town.sections.owner[key]]
+	return []
+
+# The links of a road that have no stone yet.
+static func bare(s:Dictionary,line:Array) -> int:
+	return range(1,line.size()).filter(func(i):
+		var key:=G.edge(line[i-1],line[i])
+		return s.links.has(key) and not s.paving.has(key)).size()
+
+static func slabs(s:Dictionary,line:Array) -> int:
+	return ceili(bare(s,line)/float(LINKS))
+
+static func paver(s:Dictionary,line:Array) -> Dictionary:
+	for trip in s.get("patrols",{}).values():
+		if trip.job=="pave" and trip.phase!="back" and trip.line.has(line[0]) and trip.line.has(line.back()):return trip
+	return {}
+
+static func paving_issue(town,cell:int) -> String:
+	var s:Dictionary=town.s
+	if not Research.has(s,"paving"):return "Nobody here knows how to pave a road to order"
+	var line:=stretch(town,cell)
+	if not line or town.sections.ferries.has(town.sections.owner[G.edge(line[0],line[1])]):return "Choose a road"
+	if not bare(s,line):return "This road is paved already"
+	if paver(s,line):return "Somebody is at work on this road already"
+	if not ends(town,line):return "Choose a road connected to the Hall"
+	var stones:=slabs(s,line)
+	if town.reserve("stone",ends(town,line)[0])<stones:return "Paving this road takes %d stone"%stones
+	return ""
+
+# The flags from which the work can begin, the one near a warehouse first.
+static func ends(town,line:Array) -> Array:
+	var s:Dictionary=town.s
+	var list:=[line[0],line.back()].filter(func(n):
+		return s.markers.has(n) and town.linked.has(n) and town.open_trip(town.depot(n),n) and not town.closing.get("posts",{}).has(n) and not s.get("patrols",{}).has(n))
+	list.sort_custom(func(a,b):return town.journey(town.depot(a),a).time<town.journey(town.depot(b),b).time)
+	return list
+
+static func pave(town,cell:int) -> String:
+	var why:=paving_issue(town,cell)
+	if why:return why
+	var s:Dictionary=town.s
+	var line:=stretch(town,cell).duplicate()
+	var flag:int=ends(town,line)[0]
+	if line[0]!=flag:line.reverse()
+	if not s.has("patrols"):s.patrols={}
+	s.patrols[flag]={"job":"pave","target":flag,"trail":[flag],"person":-1,"pos":0.,"phase":"waiting","delay":0,"problem":"","line":line,"laid":0}
+	offer(town,town.Hiring.new(s),flag)
+	return ""
+
 static func offer(town,pool,flag:int) -> void:
 	var trip:Dictionary=town.s.patrols[flag]
 	if trip.person>=0:return
+	var hub:int=town.depot(flag)
+	var stones:=slabs(town.s,trip.line) if trip.job=="pave" else 0
+	if stones and town.available(hub,"stone")<stones:
+		trip.problem="Waiting for stone"
+		return
 	var jobs:=[ROLES[trip.job]]
 	var crew:Array=pool.call_up(town,flag,jobs,"field")
 	if not crew:
@@ -74,8 +138,10 @@ static func offer(town,pool,flag:int) -> void:
 	trip.problem=""
 	trip.person=crew[0]
 	trip.phase="road"
+	if stones:town.s.sites[hub].stock.stone-=stones
 
 static func status(trip:Dictionary) -> String:
+	if trip.job=="pave" and trip.phase in ["out","work"]:return "Paving, %d%% done"%floori(50.*trip.laid/(trip.line.size()-1))
 	match trip.phase:
 		"waiting":return trip.problem
 		"road":return "Heading to the flag"
@@ -88,7 +154,13 @@ static func status(trip:Dictionary) -> String:
 static func finish(town,flag:int) -> void:
 	var s:Dictionary=town.s
 	var trip:Dictionary=s.patrols[flag]
-	if trip.person>=0:town.Residents.recall(town,s.people[trip.person])
+	if trip.person>=0:
+		# The stone that was not needed goes back.
+		if trip.job=="pave":
+			var stock:Dictionary=s.sites[town.depot(flag)].stock
+			var left:=slabs(s,trip.line)
+			if left:stock.stone=stock.get("stone",0)+left
+		town.Residents.recall(town,s.people[trip.person])
 	s.patrols.erase(flag)
 	if not s.patrols:s.erase("patrols")
 	if trip.has("at"):town.update_sight()
@@ -314,12 +386,86 @@ static func scout(town,flag:int,trip:Dictionary) -> void:
 		if there:finish(town,flag)
 	elif not trip.paces or (there and not roam(town,flag,trip)):home(s,trip,flag)
 
+# Paving ---------------------------------------------------------------
+
+# On to the next half of a link without stone, or home along the road.
+static func onward(s:Dictionary,flag:int,trip:Dictionary) -> void:
+	var line:Array=trip.line
+	while trip.laid<(line.size()-1)*2 and s.paving.has(G.edge(line[trip.laid/2],line[trip.laid/2+1])):trip.laid+=2-trip.laid%2
+	trip.delay=0
+	trip.phase="out"
+	trip.trail=line.duplicate()
+	trip.target=line.back()
+	if trip.laid<(line.size()-1)*2:return
+	trip.phase="back"
+	trip.trail.reverse()
+	trip.pos=line.size()-1-trip.pos
+	trip.target=flag
+
+static func lay(town,flag:int,trip:Dictionary) -> void:
+	var s:Dictionary=town.s
+	var line:Array=trip.line
+	if trip.phase=="road":
+		trip.at=flag
+		onward(s,flag,trip)
+		return
+	if trip.phase=="back":
+		trip.pos=stride(s,trip.trail,trip.pos,1.)
+		trip.at=trip.trail[roundi(trip.pos)]
+		if trip.pos>=trip.trail.size()-1:finish(town,flag)
+		return
+	var i:int=trip.laid/2
+	var key:=G.edge(line[i],line[i+1])
+	if not s.links.has(key):
+		home(s,trip,flag)
+		return
+	if trip.phase=="out":
+		trip.pos=minf(trip.laid*.5,stride(s,line,trip.pos,1.))
+		trip.at=line[roundi(trip.pos)]
+		if trip.pos>=trip.laid*.5:
+			trip.phase="work"
+			trip.delay=LAY_TICKS
+		return
+	trip.delay-=1
+	if trip.delay>0:return
+	trip.laid+=1
+	if trip.laid%2==0:
+		s.paving[key]=true
+		s.fortified[key]=true
+		s.wear.erase(key)
+		town.paths.clear()
+	town.revision+=1
+	onward(s,flag,trip)
+
+static func paving_valid(s:Dictionary,flag:int,trip:Dictionary) -> bool:
+	var line=trip.get("line")
+	if not line is Array or line.size()<2 or line.size()>G.COUNT or line[0]!=flag:return false
+	for i in line.size():
+		if not line[i] is int or not s.land.has(line[i]) or i and line[i]-line[i-1] not in G.STEPS:return false
+	if not trip.get("laid") is int or trip.laid<0 or trip.laid>(line.size()-1)*2 or trip.delay>LAY_TICKS:return false
+	match trip.phase:
+		"waiting","road":return trip.trail==[flag] and trip.target==flag and not trip.laid
+		"back":return trip.trail.back()==flag and trip.target==flag
+	if trip.trail!=line or trip.target!=line.back() or trip.laid>=(line.size()-1)*2:return false
+	return trip.pos==trip.laid*.5 if trip.phase=="work" else trip.pos<=trip.laid*.5
+
+# The links of which only the first half has stone: link → the end where it
+# begins.
+static func halves(s:Dictionary) -> Dictionary:
+	var list:={}
+	for trip in s.get("patrols",{}).values():
+		if trip.job=="pave" and trip.phase in ["out","work"] and trip.laid%2:
+			var i:int=trip.laid/2
+			list[G.edge(trip.line[i],trip.line[i+1])]=trip.line[i]
+	return list
+
 static func advance(town) -> void:
 	var s:Dictionary=town.s
 	for flag in s.patrols.keys():
 		var trip:Dictionary=s.patrols[flag]
 		if trip.person<0 or s.people[trip.person].phase!="ready":continue
 		if trip.job=="survey":survey(town,flag,trip)
+		elif trip.job=="pave":lay(town,flag,trip)
 		else:scout(town,flag,trip)
 
 static func valid_signs(s:Dictionary) -> bool:
@@ -338,7 +484,7 @@ static func valid(s:Dictionary,assigned:Dictionary) -> bool:
 		var trip=s.patrols[flag]
 		if not trip is Dictionary or trip.get("job") not in ROLES or (not s.markers.has(flag) and trip.get("phase")!="back"):return false
 		if not trip.get("target") is int or not s.land.has(trip.target) or not trip.get("trail") is Array:return false
-		if not trip.get("delay") is int or trip.delay<0 or trip.delay>DIG_TICKS or not trip.get("problem") is String:return false
+		if not trip.get("delay") is int or trip.delay<0 or trip.delay>maxi(DIG_TICKS,LAY_TICKS) or not trip.get("problem") is String:return false
 		if trip.get("phase") not in ["waiting","road","out","work","back"]:return false
 		if not trip.get("pos") is float or not is_finite(trip.pos) or trip.pos<0 or trip.pos>trip.trail.size()-1:return false
 		var path:Array=trip.trail
@@ -349,7 +495,9 @@ static func valid(s:Dictionary,assigned:Dictionary) -> bool:
 			if not path[i] is int or not s.land.has(path[i]):return false
 			if i and path[i]-path[i-1] not in G.STEPS:return false
 		if trip.job=="survey":
-			if not survey_valid(s,flag,trip):return false
+			if trip.delay>DIG_TICKS or not survey_valid(s,flag,trip):return false
+		elif trip.job=="pave":
+			if not paving_valid(s,flag,trip):return false
 		else:
 			if trip.has("signs") or trip.has("nodes") or trip.phase=="work":return false
 			if not trip.get("paces") is int or trip.paces<0 or trip.paces>=PACES+SPREAD or path.back()!=trip.target:return false
@@ -362,7 +510,7 @@ static func valid(s:Dictionary,assigned:Dictionary) -> bool:
 		elif not trip.has("at") or not trip.at is int:return false
 		elif trip.at!=path[floori(trip.pos)] and trip.at!=path[ceili(trip.pos)]:return false
 		elif trip.at!=path[roundi(trip.pos)] and absf(trip.pos-floorf(trip.pos)-.5)>.001:return false
-		if trip.phase=="work" and trip.pos!=path.size()-1:return false
+		if trip.phase=="work" and trip.job!="pave" and trip.pos!=path.size()-1:return false
 		if trip.phase=="waiting":
 			if trip.person!=-1:return false
 			continue

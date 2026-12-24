@@ -15,7 +15,7 @@
   "market": ["merchant", 1, 15], "caravan": ["merchant", 17, 14], "factor": ["merchant", 1, 15],
   "stall": ["merchant", 3, 13], "quartermaster": ["merchant", 10, 14], "inn": ["host", 3, 9],
   "sandpit": ["digger", 6, 10], "claypit": ["digger", 6], "pan": ["digger", 7], "potter": ["digger", 9], "dairy": ["dairy", 4],
-  "cheese": ["dairy", 5], "apiary": ["beekeeper", 23]
+  "cheese": ["dairy", 5], "apiary": ["beekeeper", 23], "academy": ["scholar", 5]
  },
  "sheets": {
   "bucklers": "shieldmaker", "blades": "swordsmith", "ringmail": "armourer", "lasts": "cordwainer", "staves": "bowyer", "handles": "toolwright",
@@ -24,6 +24,6 @@
   "husbandry": "ranch", "spinning": "loom", "grinding": "mill", "drawing": "well", "baking": "oven",
   "bazaar": "stall", "expeditions": "quartermaster", "weighing": "factor", "sifting": "sandpit",
   "gathering": "olive", "oilpress": "oil", "butchery": "butcher", "saddles": "saddler", "molten": "glassworks", "fittings": "fitter",
-  "chairs": "joiner", "sawing": "saw", "shearing": "fold", "delving": "claypit", "throwing": "potter", "salting": "saltern", "milking": "dairy", "curdling": "cheese", "picking": "orchard", "juicing": "press", "cooking": "kitchen", "brewing": "brew", "tanning": "tanner", "raising": "builder"
+  "chairs": "joiner", "sawing": "saw", "shearing": "fold", "delving": "claypit", "throwing": "potter", "salting": "saltern", "milking": "dairy", "curdling": "cheese", "picking": "orchard", "juicing": "press", "cooking": "kitchen", "brewing": "brew", "tanning": "tanner", "raising": "builder", "studying": "academy"
  }
 }

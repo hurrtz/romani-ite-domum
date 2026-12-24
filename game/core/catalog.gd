@@ -62,7 +62,7 @@ const NAMES := {
 	"cordwainer":"Bootmaker", "bowyer":"Bowyer", "toolwright":"Tool joinery",
 	"stall":"Exchange",
 	"factor":"Trading house",
-	"store":"Storehouse","harbour":"Harbour","bath":"Bathhouse",
+	"store":"Storehouse","harbour":"Harbour","bath":"Bathhouse","academy":"Academy",
 	"quartermaster":"Quartermaster",
 	"court":"Courtyard house", "terrace":"Terraced homes",
 	"joiner":"Cabinet shop", "saddler":"Saddlery",
@@ -83,7 +83,7 @@ const NAMES := {
 	"cheese":"Creamery", "orchard":"Orchard", "press":"Cider press", "kitchen":"Kitchen"
 }
 const GROUPS := {
-	"Village": ["well","bath","store","stall","harbour","yard","wharf","light"],
+	"Village": ["well","bath","academy","store","stall","harbour","yard","wharf","light"],
 	"Craft": ["lodge","forester", "saw", "quarry", "fold", "loom", "claypit", "potter","joiner"],
 	"Food": ["farm", "mill", "oven", "pier", "apiary", "pantry", "hunter","butcher"],
 	"Guilds": ["brew","inn","ranch","tanner","stable","saddler","market","factor"],
@@ -113,7 +113,8 @@ const DESCRIPTIONS := {
 	"stall":"Sells pairs of goods above a chosen reserve at the Hall.",
 	"factor":"Packs special orders for merchants abroad.",
 	"store":"A second Hall for goods and people, without land.",
-	"bath":"Keeps everybody within nine points warm in winter with logs or coal, and cool in a heatwave with water.",
+	"bath":"Keeps the workplaces around it warm in winter with logs or coal, and cool in a heatwave with water.",
+	"academy":"A scholar studies here, one discovery after the other, with leather for parchment and a good that fits.",
 	"harbour":"A storehouse on a harbour point. Its ships trade with other harbours and found colonies.",
 	"quartermaster":"Packs meat, bread and ale into ten provisions.",
 	"court":"Medium home for 10 residents. Two families share a yard.",
@@ -196,7 +197,7 @@ const COST := {
 	"bowyer":{"board":2,"stone":1}, "toolwright":{"board":3,"stone":1},
 	"stall":{"board":2,"stone":1},
 	"factor":{"board":5,"stone":3,"cloth":2},
-	"store":{"board":4,"stone":3}, "bath":{"board":3,"stone":3}, "harbour":{"board":4,"stone":6},
+	"store":{"board":4,"stone":3}, "bath":{"board":3,"stone":3}, "academy":{"board":4,"stone":4}, "harbour":{"board":4,"stone":6},
 	"quartermaster":{"board":5,"stone":4,"iron":1},
 	"court":{"board":4,"stone":3},
 	"terrace":{"board":4,"stone":5,"glass":2,"furniture":2},
@@ -421,3 +422,8 @@ static func label(goods: Dictionary) -> String:
 	for good in goods:
 		words.append(quantity(good,goods[good]))
 	return ", ".join(words) if words.size() > 0 else "No materials"
+
+# What this building has cost or will cost. A town that has found concrete
+# notes the lower price on the site (research.gd).
+static func cost(b: Dictionary) -> Dictionary:
+	return b.price if b.has("price") else COST[b.kind]

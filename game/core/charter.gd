@@ -113,7 +113,7 @@ func status(cell: int) -> String:
 	if b.ready and b.kind in Book.RECIPES and not b.has("hunt") and rack_full(cell):
 		return "Waiting for pickup"
 	if b.ready and b.kind=="catapult":return Catapult.status(self,cell)
-	if b.ready and b.kind==Climate.KIND:return Climate.status(self,cell)
+	if ordering(b):return ordering(b).status(self,cell)
 	var lacking := missing(cell)
 	if not lacking.is_empty():
 		var still := missing(cell, true)
@@ -216,8 +216,23 @@ func retirement_problem(cell:int) -> String:
 func retire(cell:int) -> String:
 	var problem:=retirement_problem(cell)
 	if problem:return problem
+	salvage(cell)
 	fall(cell)
 	return ""
+
+# What can be saved goes out to the flag as far as there is room, planks and
+# stone by turns (RttR noBaseBuilding::destroy). The rest burns.
+func salvage(cell:int) -> void:
+	var b:Dictionary=s.sites[cell]
+	var back:=Research.salvage(s,b)
+	while back:
+		for good in back.keys():
+			b.stock[good]=b.stock.get(good,0)+1
+			if set_out(cell,good)<0:
+				b.stock[good]-=1
+				return
+			back[good]-=1
+			if not back[good]:back.erase(good)
 
 func fall(cell:int) -> void:
 	var held:=territory
