@@ -35,15 +35,25 @@ export class Ink {
     this.dip=0
     // How much rounder than cloth something is lit: bare arms and legs.
     this.relief=0
+    // Cloth of somebody who lies on the ground comes to rest on it.
+    this.lying=false
+    // What lies half in the ground ends at its surface. An outline is black on people.
+    this.buried=false
+    this.edge=0
   }
   // Start another garment. Its edge is drawn on whatever lies under it.
   take(group=this.group){
     this.group=group
     this.piece++
   }
+  // The place of a point of cloth: no lower than the ground.
+  rest(q){
+    const deep=this.lying?.4+.866*q[1]-.5*q[2]:0
+    return deep>0?[q[0],q[1]-.866*deep,q[2]+.5*deep]:q
+  }
   dab(x,y,z,dye,v){
     const k=origin+y*W+x
-    if(this.crown?.[k])return
+    if(this.crown?.[k]||this.buried&&.5*z<.866*y)return
     if(z<this.z[k])return
     this.z[k]=z
     this.part[k]=this.group
@@ -141,7 +151,7 @@ export class Ink {
         const f=pleats?fold*Math.cos(pleats*a):0
         const p=at(s*(rx+f),y,c*(rz+f))
         const normal=unit(sub(at(s,y+.04,c),at(0,y,0)))
-        ring.push([...p,light(...normal)+f*.3,i,down])
+        ring.push([...this.rest(p),light(...normal)+f*.3,i,down])
       }
       if(prev)for(let i=0;i<n;i++){
         this.triangle(prev[i],prev[i+1],ring[i],dye)
@@ -189,7 +199,7 @@ export class Ink {
     let pixels=0
     for(let y=-94;y<22;y++)for(let x=-54;x<54;x++){
       const i=origin+y*W+x
-      let k=i,c=0
+      let k=i,c=this.edge
       if(!part[i]){
         // One line of black around the figure. A touching sleeve owns its
         // edge before a more distant cheek; the head keeps its own.

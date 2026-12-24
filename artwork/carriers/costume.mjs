@@ -289,6 +289,9 @@ const hats={
   }
 }
 
+// A helmet or a hat by itself, at the head it was made for.
+export const headgear=(r,at,d)=>hats[d.hat]({r,at,d})
+
 function head(r,p,d){
   const {hair,skin,beard}=d
   // Keep the head turn and the chin angle through each crouch. The head is
@@ -303,7 +306,8 @@ function head(r,p,d){
   ball(0,-2.7,1.1,4.1*slim,3.5,4.1,skin)
   ball(0,-1.2,5.6,.95,1.3,1.35,skin)
   for(const s of sides)ball(s*5*slim,-.2,-.7,1.15,1.8,1.4,skin)
-  face(r,at,d,w)
+  if(p.still)asleep(r,at,d)
+  else face(r,at,d,w)
   r.take(5)
   const mane=hairy(r,hair),braid=(u,v)=>{r.dip=(Math.floor(v/2.1+u*.13+40)&1)?-.42:0;return hair}
   if(d.crop!=='shaved'){
@@ -406,6 +410,24 @@ function face(r,at,d,w){
   if(!d.beard||d.beard==='stubble'||d.beard==='goatee'){
     for(let i=-1;i<2;i++)r.mark(mx+i,my,lip)
   }
+}
+
+// The eyes are closed and the head may lie on any side, so the features are
+// short strokes that turn with it instead of whole pixels in a row.
+function asleep(r,at,d){
+  const {skin}=d,brow=blend(d.hair[2],0x120808,.35),lash=blend(skin[0],0x120808,.55)
+  const stroke=(a,b,colour)=>{
+    for(let i=0;i<=8;i++){
+      const q=mix(at(...a),at(...b),i/8)
+      r.mark(q[0],q[1],colour)
+    }
+  }
+  for(const s of sides){
+    stroke([s*1.5,1.7,5],[s*3.4,1.7,4.4],brow)
+    stroke([s*1.4,.1,5],[s*3.2,.1,4.4],lash)
+  }
+  stroke([0,-.9,6.4],[0,-2.4,6],skin[2])
+  if(!d.beard||d.beard==='stubble'||d.beard==='goatee')stroke([-1.2,-3.9,4.8],[1.2,-3.9,4.8],blend(skin[1],0x401414,.3))
 }
 
 // --- Legs -----------------------------------------------------------------
@@ -824,9 +846,11 @@ function garb(r,p,d){
   const long=d.hem>17
   const forward=mix(p.L.knee,p.R.knee,.5)
   const squat=Math.max(0,Math.min(1,(p.hips[1]+31)/10))
-  const hang=add(p.hips,[0,.866*d.hem,-.5*d.hem])
+  // On somebody who lies down it follows the legs, and is no longer round.
+  const lying=p.lying??0,flat=lying?1-.3*lying:1
+  const hang=mix(add(p.hips,[0,.866*d.hem,-.5*d.hem]),add(p.hips,mul(unit(p.Rp[1]),-d.hem)),lying)
   const edge=mix(hang,mix(p.hips,forward,Math.min(1,d.hem/18)),long?.18+.8*squat:.54+.44*squat)
-  const depth=long?11.2:9.9,flare=(d.flare??(long?11.8:10))*w
+  const depth=(long?11.2:9.9)*flat,flare=(d.flare??(long?11.8:10))*w
   const hemAt=local(edge,p.Rp)
   const reach=Math.hypot(...sub(upper(0,12.6,0),upper(0,0,0)))+Math.hypot(...sub(upper(0,0,0),belt(0,0,0)))
   const between=t=>(x,y,z)=>add(mix(hips(x,0,z),hemAt(x,2,z),t),[0,-y,0])
@@ -956,12 +980,13 @@ function mantle(r,p,d){
     if(!d.furry)r.dip=f<1&&v>4?-.44:f<1.5&&v>4?-.18:0
     return edge&&v>d.long-2?edge:c
   }
-  const fall=(d.fall??17)-2
+  const fall=(d.fall??17)-2,lying=p.lying??0
+  const drape=mix([0,.866*fall,-.5*fall],mul(unit(p.Rp[1]),-fall),lying)
   for(let i=0;i<=n;i++){
     const x=2*i/n-1,back=3*x*x
     const a=shoulder(7.4*x,-1.4,(d.armour?-7.4:-5.6)+back),b=hip(9.6*x-.6,-1.5,(d.armour?-10.4:-9.6)+back)
-    const c=add(hip(10.6*x+sway-.6,-1.5,-11.4+4*x*x),[0,.866*fall,-.5*fall])
-    ring.push([a,b,c].map((q,j)=>[...q,.5-.4*x,8+i,[0,17,17+fall][j]]))
+    const c=add(hip(10.6*x+sway-.6,-1.5,-11.4+4*x*x),drape)
+    ring.push([a,b,c].map((q,j)=>[...r.rest(q),.5-.4*x,8+i,[0,17,17+fall][j]]))
   }
   d.long=17+fall
   for(let i=0;i<n;i++)for(const j of [0,1]){
@@ -1076,6 +1101,7 @@ function arms(r,p,d,free,body){
 
 export function paint(p,design,free=false,body=p){
   const r=new Ink()
+  r.lying=!!body.lying
   // Separate the two sides at the pass, even when the boots overlap.
   if(Math.abs(body.Rp[0][2])>1)r.far=body.Rp[0][2]<0?[6,8,10]:[7,9,11]
   legs(r,p,design,body)

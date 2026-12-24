@@ -90,6 +90,14 @@ func figure(texture:Texture2D,box:Rect2,source:Rect2,foot:Vector2,plane:Transfor
 	RenderingServer.canvas_item_add_set_transform(item,Transform2D(across,-reach,base)*plane)
 	RenderingServer.canvas_item_add_texture_rect_region(item,box,texture.get_rid(),source)
 
+# Something that lies on the ground: its own outline, moved away from the
+# sun by the little height it has.
+func low(texture:Texture2D,box:Rect2,source:Rect2,height:float,plane:Transform2D) -> void:
+	if not visible:return
+	var item:=figures.get_canvas_item()
+	RenderingServer.canvas_item_add_set_transform(item,Transform2D(0.,reach*height)*plane)
+	RenderingServer.canvas_item_add_texture_rect_region(item,box,texture.get_rid(),source)
+
 static func body(index:int,flip:bool,limit:float) -> ArrayMesh:
 	var level:=-1 if limit==INF else ceili(limit/8.)
 	var key:=Vector3i(index,int(flip),level)

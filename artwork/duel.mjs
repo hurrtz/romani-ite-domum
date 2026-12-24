@@ -8,6 +8,8 @@ import {packSeparate} from './atlas.mjs'
 import {banks,staged} from './identity.mjs'
 import {actor,at,ink,wood,oak,sun,light,shine,steel,iron,silver,round,cos,sin} from './yard.mjs'
 import {add,polar,pix,mark,bow,arrow,reed,linen} from './archery.mjs'
+import {kits,outline,emblem} from './battlekit.mjs'
+import {figure as falling} from './falling.mjs'
 
 export const roles=[18,11,20,19]
 const deg=Math.PI/180
@@ -78,34 +80,10 @@ const clips={
     stand([4,-29],-84,[7,-13],{lean:0,dip:.5,nod:-1}),stand([4,-32],-94,[7,-13],{lean:-1,dip:0,nod:-1}),stand([3,-25],-80,[8,-14],{lean:0,dip:.5}),stand([2,-16],-60,ward,{lean:0,dip:1})
   ]
 }
-export const names=[...Object.keys(clips),'shoot']
+export const names=[...Object.keys(clips),'shoot','fall']
 
-// What each shore fights with. The shield turns its face to the opponent
-// and is seen from the side, so it is always narrower than it is tall.
-const dress=[
-  {blade:15,kind:'scutum',field:[0x7f2233,0xb53432,0xde5134],boss:[0xac5225,0xffc857]},
-  {blade:14,kind:'hide',field:[0xb98a5c,0xe8cd98,0xfff0c8],boss:[0x33347f,0x4b54bb]},
-  {blade:16,kind:'round',field:[0x174e55,0x227c81,0x59bd9f],boss:[0x617192,0xeafbe6]},
-  {blade:17,kind:'square',field:[0x832137,0xd02e25,0xf15929],boss:[0x7b3a1e,0xffd766]},
-  {blade:19,kind:'long',field:[0x1f4a35,0x3f8a4d,0x86bd5a],boss:[0x86372a,0xeeb563]}
-]
-const outline={
-  scutum:[5,12,(u,v)=>Math.abs(v)<=1&&Math.abs(u)<=1],
-  hide:[6,13,(u,v)=>u*u+Math.abs(v)**2.6<=1],
-  round:[6,9,(u,v)=>u*u+v*v<=1],
-  square:[5,11,(u,v)=>Math.abs(v)<=1&&Math.abs(u)<=1-.45*Math.max(0,Math.abs(v)-.6)],
-  long:[5,13,(u,v)=>u*u+Math.abs(v)**3.4<=1]
-}
-// Emblems in fine pixels from the boss, mirrored to all four quarters.
-const emblem={
-  scutum:(i,j)=>i<=1&&j>7&&j<17||j>=12&&j<=13&&i<7||i+j>18&&i+j<21&&i<7&&j<15,
-  hide:(i,j)=>i<=1||j%7<2&&i<8,
-  square:(i,j)=>(i===6||j===15)&&i<=6&&j<=15||i<=1&&j>15,
-  round:()=>false,
-  long:(i,j)=>i<=1||Math.abs(Math.hypot(i,j-13)-4)<.8
-}
 function shield(s,[x,y],n){
-  const {kind,field,boss}=dress[n],[w,h,inside]=outline[kind]
+  const {kind,field,boss}=kits[n],[w,h,inside]=outline[kind]
   at(s,x,y,()=>s.fine(()=>{
     const W=2*w,H=2*h
     // A curved board: its middle stands nearer than its two sides.
@@ -127,7 +105,7 @@ function shield(s,[x,y],n){
 }
 
 function blade(s,p,angle,n){
-  const {blade:length,boss}=dress[n],curve=n===1?.16:n===3?.07:0
+  const {blade:length,boss}=kits[n],curve=n===1?.16:n===3?.07:0
   const spot=(d,h=0)=>polar(polar(p,d,angle-curve*(d/length)**2),h,angle+Math.PI/2)
   s.fine(()=>{
     const wide=n===0?1.9:1.6
@@ -171,6 +149,9 @@ function team(slot){
       stage.frame(((row*names.length+k)*2+dir)*FRAMES+f)
       stage.flip=dir?-1:1
       if(name==='shoot')archer(stage,slot,role,f)
+      // The last blow: he reels as if he would yield, but does not get up again.
+      else if(name==='fall'&&f>1)stage.fine(()=>falling(stage,slot,role,f,dir))
+      else if(name==='fall')fencer(stage,slot,role,f+1,clips.yield[f+1])
       else fencer(stage,slot,role,f,clips[name][f])
       stage.flip=1
     }

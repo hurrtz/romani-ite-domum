@@ -1,0 +1,74 @@
+extends RefCounted
+
+# What a lost duel leaves on the ground: the fall itself, the one who fell,
+# later the bones, and then nothing. All of it follows from the saved record
+# of the fallen and the clock, so it looks the same after loading.
+const DUEL:=preload("../art/duel_atlas.gd")
+const REMAINS:=preload("../art/remains_atlas.gd")
+const Pen:=preload("brush.gd")
+const Frames:=Pen.Frames
+# When each frame of the fall begins, in ticks after the deadly blow: he
+# reels, the knees give way, and then it goes quickly.
+const FALL:=[0.,.55,1.15,1.75,2.25,2.65,3.,3.5]
+# From here on he is no longer up, and throws the shadow of a thing that lies.
+const DOWN:=4
+# How long a body takes to turn into bones, and the bones to go.
+const CHANGE:=60.
+const PASSING:=60.
+# How high somebody lying there is, and what is left of them.
+const HEIGHT:=3.
+const LOW:=1.4
+
+static func clip_frame(age:float) -> int:
+	var frame:=0
+	while frame<FALL.size()-1 and age>=FALL[frame+1]:frame+=1
+	return frame
+
+static func fall(origin:int,face:int,side:int,frame:int) -> int:
+	var move:int=(face%Pen.WATCH.size())*DUEL.CLIPS.size()+DUEL.CLIPS.find("fall")
+	return origin*DUEL.PER_BANK+(move*2+int(side>0))*DUEL.BEATS+frame
+
+# The bones wear the helmet of the one who fell, as far as there is one.
+static func bones(origin:int,face:int,side:int) -> int:
+	var row:int=face%Pen.WATCH.size()
+	var variant:int=row if row<REMAINS.VARIANTS else floori(face/float(Pen.WATCH.size()))%REMAINS.VARIANTS
+	return (origin*REMAINS.VARIANTS+variant)*2+int(side>0)
+
+static func shroud(origin:int,face:int,side:int) -> int:
+	return REMAINS.SHROUD+(origin*Pen.WATCH.size()+face%Pen.WATCH.size())*2+int(side>0)
+
+# How much there is to see of the body and of the bones. The bones appear
+# under the body before it goes: the ground never shines through both.
+static func presence(body:Dictionary,now:float) -> Vector2:
+	var turn:float=(now-body.bones)/CHANGE+.5
+	var left:float=smoothstep(0.,1.,(body.gone-now)/PASSING)
+	return Vector2(1.-smoothstep(.5,1.,turn),smoothstep(0.,.5,turn))*left
+
+# p is where the soldier stood in the duel, the point of Duels.figure.
+static func draw(on,p:Vector2,body:Dictionary,now:float) -> void:
+	if now>=body.gone:return
+	var age:float=now-body.since
+	var frame:=clip_frame(age)
+	if frame<DOWN:
+		Frames.draw(on,DUEL,fall(body.origin,body.face,body.side,frame),p)
+		return
+	var seen:=presence(body,now)
+	var snow:float=on.frost*clampf((age-FALL[-1])/CHANGE,0.,1.) if "frost" in on else 0.
+	if seen.y>0.:lie(on,REMAINS,bones(body.origin,body.face,body.side),p,seen.y,LOW)
+	if seen.y>0. and snow>0.:lie(on,REMAINS,REMAINS.SNOW+bones(body.origin,body.face,body.side),p,seen.y*snow,0.)
+	if seen.x>0.:lie(on,DUEL,fall(body.origin,body.face,body.side,frame),p,seen.x,HEIGHT)
+	if seen.x>0. and snow>0.:lie(on,REMAINS,shroud(body.origin,body.face,body.side),p,seen.x*snow,0.)
+
+# A picture of something that lies flat. The ordinary shadow would stand it
+# up on its foot.
+static func lie(on,sheet,index:int,p:Vector2,alpha:float,height:float) -> void:
+	var casting:=Frames.casting
+	Frames.casting=Frames.Casts.NONE
+	Frames.draw(on,sheet,index,p,1.,Color(1,1,1,alpha))
+	Frames.casting=casting
+	if not Frames.shade or casting==Frames.Casts.NONE or not "shade" in on or height<=0. or alpha<.5:return
+	var local:=Frames.bounds(sheet,index)
+	var factor:float=Frames.size(on,sheet)/sheet.DENSITY
+	var corner:Vector2=(p-sheet.PIVOT*factor).round()
+	Frames.shade.low(Frames.texture(sheet,index),Rect2(corner+local.position*factor,local.size*factor),
+		Rect2(Frames.origin(sheet,index),local.size),height*Frames.scale(on),Frames._now.translated(Frames.offset(on)))
