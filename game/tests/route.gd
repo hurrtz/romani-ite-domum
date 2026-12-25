@@ -50,6 +50,7 @@ static func spot(sim, kind: String, shore:=true) -> Array:
 	var stop := -1
 	var best := INF
 	var size:int=Sim.Blueprint.size_of(kind)
+	var open:Callable=Sim.Forester.quality(sim)
 	for cell in sim.open_land:
 		if reserved(sim,cell,kind,shore):continue
 		if sim.can_build(cell,kind,false)!="":
@@ -67,6 +68,10 @@ static func spot(sim, kind: String, shore:=true) -> Array:
 		score+=12.0*maxi(0,mini(sim.capacity(cell),Sim.Blueprint.Size.LARGE)-size)
 		if kind in ["lodge","forester","hunter"]:
 			score+=G.offset(cell).distance_to(Vector2(-3,0))
+		# Bees need trees for good, and those return on open meadow alone. Close
+		# to the Hall streets and houses soon take all of it.
+		if kind=="apiary":
+			score-=4.0*G.within(cell,3).filter(func(n):return open.call(n)>=0 or (sim.s.land.get(n)=="tree" and Sim.Trails.vital(sim.s,sim.veins,n))).size()
 		if score<best or (score==best and cell<site):
 			best=score
 			site=cell
