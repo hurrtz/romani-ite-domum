@@ -272,6 +272,10 @@ static func vacate(town,cell:int) -> void:
 static func shelter(town,g:Dictionary,cell:int) -> void:
 	var i:=ceili(g.position)
 	var walked:Array=g.path.slice(0,i+1) if g.path else [cell]
+	# Called back on the last step: turn round before the door.
+	if g.path and walked.back()==cell:
+		walked=[cell]
+		g.position=i-g.position
 	var hub:=lodge(town,walked.back(),SOLDIER)
 	var road:Array=town.route(walked.back(),hub)
 	if not road:

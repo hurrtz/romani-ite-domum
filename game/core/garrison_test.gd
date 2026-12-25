@@ -297,3 +297,29 @@ func purse(sim,fort:int) -> void:
 	for g in Watch.roster(sim.s,fort):g.rank=0
 	assert(Watch.coin_points(sim.s,fort,2,5)==6*20-60-5)
 	assert(Watch.best(sim,{fort:[2,5]})==fort and Watch.best(sim,{})==-1)
+	threshold(sim,fort)
+
+# The garrison is pulled down while soldiers are on the road to it, one of
+# them a stride from the door. They turn round where they are, and nobody
+# walks through the building.
+func spot(g:Dictionary) -> Vector2:
+	var i:=floori(g.position)
+	return G.pos(g.path[i]).lerp(G.pos(g.path[mini(i+1,g.path.size()-1)]),g.position-i)
+
+func threshold(sim,fort:int) -> void:
+	var road:Array=sim.route(G.HOME,fort)
+	var late:Array=Watch.roster(sim.s,fort).slice(0,3)
+	for i in 3:
+		for key in ["stand","arrived"]:late[i].erase(key)
+		late[i].path=road.duplicate()
+		late[i].position=road.size()-[1.3,2.,2.6][i]
+	sim.reindex()
+	assert(Watch.valid(sim.s))
+	var before:=late.map(spot)
+	sim.raze(fort)
+	for i in 3:
+		assert(late[i].station==G.HOME and spot(late[i]).distance_to(before[i])<.01,str([i,late[i],before[i]]))
+		assert(not fort in late[i].path.slice(1),str(late[i].path))
+	for i in 40:
+		assert(Watch.valid(sim.s),str(i))
+		sim.advance()

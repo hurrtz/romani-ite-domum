@@ -3,12 +3,14 @@ extends SceneTree
 const G = preload("grid.gd")
 const Sim = preload("voyage.gd")
 const Trails = preload("trails.gd")
+const Terrain = preload("terrain.gd")
 
 # Clear a meadow around a point so each check sets up its own ground.
 func meadow(sim, centre:int, radius:int) -> void:
 	for cell in G.near(centre,radius+1.5):
 		if cell==G.HOME or sim.s.roads.has(cell) or sim.s.sites.has(cell) or G.occupied(sim.s,cell):continue
 		sim.s.land[cell]=""
+		for i in 6:sim.s.terrain[Terrain.face(cell,i)]=Terrain.MEADOW
 	sim.s.regrowth.clear()
 	sim.reindex()
 
@@ -47,6 +49,23 @@ func _init() -> void:
 	assert(through.size()>=2 and through.back()==far and wall[0] in through)
 	assert(through.size()-1==G.hops(origin,far) or wall[0] in through)
 	for n in wall:sim.s.land[n]=""
+
+	# Nobody wades through swamp, and nobody passes beside lava or snow
+	# (PathConditionReachable), though both count as land.
+	var ground:PackedByteArray=sim.s.terrain.duplicate()
+	for n in wall:
+		for i in 6:sim.s.terrain[Terrain.face(n,i)]=Terrain.SWAMP
+	assert(not Trails.passable(sim.s,wall[0]) and Trails.walk(sim.s,origin,far,Trails.OUT).is_empty())
+	sim.s.terrain=ground.duplicate()
+	var straight:=Trails.walk(sim.s,origin,far,Trails.OUT)
+	assert(straight.size()>3)
+	var hot:int=straight[straight.size()/2]
+	for code in [Terrain.LAVA,Terrain.SNOW]:
+		sim.s.terrain[Terrain.face(hot,2)]=code
+		var round_it:=Trails.walk(sim.s,origin,far,Trails.OUT)
+		assert(round_it.size()>=straight.size() and round_it.back()==far)
+		for n in round_it.slice(1,-1):assert(not Terrain.touches(sim.s,n,code))
+		sim.s.terrain=ground.duplicate()
 
 	# The woodcutter takes the nearest ring with a tree and the next one,
 	# never a farther tree while a nearer one stands.
@@ -110,5 +129,5 @@ func _init() -> void:
 	sim.Granite.release(sim,b,false)
 	b.progress=0.
 	assert(not sim.field_trips().has(quarry))
-	print("PASS RttR reach, rings, random nearest choice, walks through trees, granite blocks")
+	print("PASS RttR reach, rings, random nearest choice, walks through trees, granite, swamp and lava in the way")
 	quit()

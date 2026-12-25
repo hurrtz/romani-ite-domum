@@ -86,6 +86,29 @@ static func crossing(s:Dictionary,a:int,b:int) -> bool:
 	if left==Use.DANGER or right==Use.DANGER:return false
 	return left>=Use.FLAG or right>=Use.FLAG
 
+# The ground of an island never changes, and a search off the road asks for
+# it at every step. Remember per point: bit k for a step along G.STEPS[k],
+# STAND for the point itself, KNOWN once both are worked out.
+const STAND:=1<<6
+const KNOWN:=1<<7
+static var remembered:={}
+
+static func footing(s:Dictionary) -> PackedByteArray:
+	var key:=hash(s.get("terrain"))
+	if not remembered.has(key) or not s.has("terrain"):
+		if remembered.size()>3:remembered.clear()
+		var fresh:=PackedByteArray()
+		fresh.resize(G.COUNT)
+		remembered[key]=fresh
+	return remembered[key]
+
+static func footed(s:Dictionary,cell:int) -> int:
+	var bits:=KNOWN
+	if quality(s,cell)!=Point.NOTHING:bits|=STAND
+	for k in 6:
+		if crossing(s,cell,cell+G.STEPS[k]):bits|=1<<k
+	return bits
+
 # Every point a figure may cross on foot, for G.path walkable sets.
 static func walkable(s:Dictionary) -> Dictionary:
 	var result:={}

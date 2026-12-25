@@ -54,11 +54,14 @@ static func random(s:Dictionary,salt:int,count:int) -> int:
 	return posmod(hash(Vector4i(s.seed,salt,s.tick,count)),count)
 
 # PathConditionHuman.h:19-26: people cross trees, flags and roads. A
-# building, a fire, granite, a grain field, a landmark or water stops them.
+# building, a fire, granite, a grain field, a landmark or water stops them,
+# and so do pure swamp and the edge of lava and snow (PathConditionReachable.h).
 static func passable(s:Dictionary,n:int) -> bool:
-	if not s.land.has(n) or G.occupied(s,n) or Atlas.blocks(s,n):return false
+	return s.land.has(n) and clear(s,n) and Terrain.passable(s,n)
+
+static func clear(s:Dictionary,n:int) -> bool:
 	var land:String=s.land[n]
-	return land=="" or land=="tree"
+	return (land=="" or land=="tree") and not G.occupied(s,n) and not Atlas.blocks(s,n)
 
 # Breadth-first walk off the road, as findHumanPath: every edge counts
 # once. From a building the first step always leads to its flag
@@ -75,18 +78,23 @@ static func reach(s:Dictionary,start:int,limit:int) -> Dictionary:
 		parent[flag]=start
 		depth[flag]=1
 		queue=[flag]
+	var ground:=Terrain.footing(s)
 	var cursor:=0
 	while cursor<queue.size():
 		var prev:int=queue[cursor]
 		cursor+=1
 		var d:int=depth[prev]+1
 		if d>limit:continue
-		for delta in G.STEPS:
-			var n:int=prev+delta
+		if not ground[prev]:ground[prev]=Terrain.footed(s,prev)
+		var ways:=ground[prev]
+		for k in 6:
+			if not ways&1<<k:continue
+			var n:int=prev+G.STEPS[k]
 			if parent.has(n) or n<0 or n>=G.COUNT or absi(n%G.SIDE-prev%G.SIDE)>1 or not s.land.has(n):continue
 			parent[n]=prev
 			depth[n]=d
-			if passable(s,n):queue.append(n)
+			if not ground[n]:ground[n]=Terrain.footed(s,n)
+			if ground[n]&Terrain.STAND and clear(s,n):queue.append(n)
 	return {"parent":parent,"depth":depth}
 
 static func route(area:Dictionary,goal:int) -> Array:
