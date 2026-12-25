@@ -5,10 +5,9 @@
 import {request,key} from './folk.mjs'
 import {poseFor} from './carriers/road.mjs'
 import {poses,wearer,staged} from './identity.mjs'
-import {add,sub,mul,mix,unit} from './carriers/ink.mjs'
+import {add,sub,mul,unit} from './carriers/ink.mjs'
 import {paint} from './carriers/costume.mjs'
-import {dress} from './carriers/wardrobe.mjs'
-import {seen,board,brand,kits,outline} from './battlekit.mjs'
+import {seen,board,kits,outline} from './battlekit.mjs'
 
 const TALL=Math.sqrt(.75),SCALE=3.5
 const placed=([x,y,z])=>[x,.5*z-TALL*y,.5*y+TALL*z]
@@ -43,8 +42,10 @@ function body(id){
   return bodies.get(id)
 }
 
+// How long the legs of somebody are.
+export const legs=id=>body(id).thigh+body(id).shin
 // A limb of two bones from a to c, bent towards the pole. → the joint and the end it reaches.
-function bend(a,c,first,second,pole){
+export function bend(a,c,first,second,pole){
   let way=sub(c,a),far=size(way)
   const most=(first+second)*.995,least=Math.abs(first-second)+.5
   if(far>most||far<least){
@@ -147,24 +148,6 @@ export function shadow(s,p,m,thin=1){
       break
     }
   }
-}
-
-// One soldier of people n: what he held goes down with him, the shield behind and the sword in front.
-export function figure(s,n,id,f,dir,held=n){
-  const k=frames[f],m=dir?-1:1,cx=Math.round(k.hips[0])*m
-  const turn=([x,h,d])=>[m*x,h,d]
-  const own=s.pivot,flip=s.flip
-  // The places are mirrored here already, so that the light stays where it is.
-  s.flip=1
-  shadow(s,joints(id,k).p,m)
-  const drop=()=>board(s,held,...k.shield(held).map(turn))
-  if(!k.over)drop()
-  s.pivot=[own[0]+cx,own[1]]
-  paint(drawn(id,k,dir,-cx),dress(n,id)).stamp(s,null)
-  s.pivot=own
-  if(k.over)drop()
-  brand(s,held,...k.sword.map(turn))
-  s.flip=flip
 }
 
 // Nobody slides about or sinks in while he falls: the boots keep the places they stood on, and every joint stays

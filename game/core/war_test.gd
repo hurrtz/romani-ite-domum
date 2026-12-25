@@ -87,6 +87,7 @@ func settled(town) -> void:
 # pair ever fights inside another one, and nobody falls onto a body while
 # there is open ground left.
 func crowded() -> void:
+	roomy()
 	for start in [144,77,300]:
 		var town:=Town.new()
 		town.begin_free(start,"battle",0,Town.Options.STANDARD,[{"level":0,"culture":2}])
@@ -98,6 +99,21 @@ func crowded() -> void:
 			if n<40:assert(town.s.get("graves",[]).all(func(body):return body.at.distance_to(at)>.25),"On a body after %d on %d"%[n,start])
 			pairs.append(at)
 			if pairs.size()==3:Clash.lay(town.s,flag,pairs.pop_front(),town.s.tick,1,0,n)
+
+# With open ground around, nobody waits between two who fight, whoever came first.
+func roomy() -> void:
+	for start in [144,77,300]:
+		var town:=Town.new()
+		town.begin_free(start,"battle",0,Town.Options.STANDARD,[{"level":0,"culture":2}])
+		var flag:int=town.front(G.HOME)
+		for way in 6:
+			var side:=Vector2.from_angle(way*PI/3.)
+			var waiting:=Clash.ring(town,flag,[],side,5)
+			var first:=Clash.spot(town,flag,[],waiting)
+			var second:=Clash.spot(town,flag,[first],waiting)
+			assert(first.distance_to(second)>=Clash.CLEAR,"Two pairs in one another's way on %d"%start)
+			for at in waiting:assert(minf(at.distance_to(first),at.distance_to(second))>=Clash.CLEAR,"Somebody waits among the blades on %d"%start)
+			for at in Clash.ring(town,flag,waiting,-side,4,[first,second]):assert(minf(at.distance_to(first),at.distance_to(second))>=Clash.CLEAR,"Later ones among the blades on %d"%start)
 
 func conquest() -> void:
 	var both:=Forts.setup(6,1)

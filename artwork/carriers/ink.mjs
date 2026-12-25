@@ -10,7 +10,9 @@ export function local(origin,axes){
   return (x,y,z)=>add(origin,add(mul(u,x),add(mul(v,y),mul(w,z))))
 }
 
-const W=112,H=120,origin=96*W+56,TURN=16/Math.PI
+// The drawing area: room for a raised sword and a lunge around the foot point.
+export const W=176
+const H=148,origin=120*W+88,TURN=16/Math.PI
 // The sun stands on the left, a little behind the viewer.
 export const light=(x,y,z)=>-.42*x-.3*y+.86*z
 // A place on the ramp of a dye: most of a surface is the dye itself.
@@ -197,7 +199,7 @@ export class Ink {
     const flip=sheet.flip
     sheet.flip=1
     let pixels=0
-    for(let y=-94;y<22;y++)for(let x=-54;x<54;x++){
+    for(let y=-118;y<26;y++)for(let x=-86;x<86;x++){
       const i=origin+y*W+x
       let k=i,c=this.edge
       if(!part[i]){

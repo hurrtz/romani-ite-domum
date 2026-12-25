@@ -191,7 +191,8 @@ static func _party(on, p: Vector2, m: Dictionary, v: Vector2, index: int) -> voi
 		var g: Dictionary = s.guards[m.crew[index]]
 		var column:=Party.column(m,g.station)
 		var walk:=Way.beat(column.route,Party.distance(column,on.fraction),m.stage=="back",Watch.cycle(s,g))
-		Watch.soldier(on,p,g,v,false,false,1.,walk)
+		if m.choice=="battle":Watch.campaigner(on,p,g.get("origin",s.culture),Watch.Guard.identity(s,g),Watch.Guard.rank(g),Pen.Face.of(v),walk)
+		else:Watch.soldier(on,p,g,v,false,false,1.,walk)
 		if index == 0:
 			Pen.mover(on,Pen.FLAGS,s.culture,f,p+Vector2(-10,-15),1.4)
 			if Livery.worn(s):Livery.on_flag(on,Livery.seat(s),f,p+Vector2(-10,-15),1.4)

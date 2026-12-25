@@ -275,6 +275,36 @@ hit(.019,477,[1,1.51,2.71,4.34],.38,.85,.58)
 rustle(.07,.55,.47,.14)
 finish()
 
+// Blade on blade: a hard click, bright partials that beat against each other, and the scrape as they part.
+begin('clash',.86)
+hit(.004,1240,[1,1.47,2.09,2.77,3.61],.62,.62,.5)
+hit(.007,1322,[1,1.51,2.2,3.05],.4,.48,.2)
+hit(.004,310,[1,1.8],.3,.1,.6)
+rustle(.05,.24,.34,.62,64)
+finish()
+
+// A blade that meets nothing.
+begin('swing',.36)
+layer(.0,.3,.8,(()=>{let a=0,b=0;return (t,f)=>{const k=.05+.3*sine(Math.PI*f)**2;a+=(noise()-a)*k;b+=(a-b)*k;return (a-b)*3*sine(Math.PI*f)**2}})())
+finish()
+
+// Through mail and cloth: a dull blow, a short rattle of rings.
+begin('wound',.5)
+hit(.004,78,[1,1.5,2.3],1,.24,.7)
+rustle(.004,.12,.8,.3)
+for(let i=0;i<6;i++)hit(.02+random()*.13,1500+random()*1500,[1,1.61],.05,.06,.3)
+finish()
+
+// Somebody in armour goes down, the shield a moment later.
+begin('topple',1.05)
+hit(.01,62,[1,1.42,2.1],1,.34,.8)
+rustle(.0,.3,.7,.2)
+for(let i=0;i<9;i++)hit(.03+random()*.28,900+random()*1900,[1,1.57],.06,.09,.3)
+hit(.2,118,[1,1.6,2.26,3.2],.5,.36,.5)
+hit(.31,141,[1,1.6,2.26],.22,.24,.4)
+hit(.24,1460,[1,1.47,2.09],.12,.4,.2)
+finish()
+
 begin('discovery',2.52)
 for(const [i,n] of [74,81,83,86,90].entries()){
   const freq=440*2**((n-69)/12)

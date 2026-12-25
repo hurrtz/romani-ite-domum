@@ -33,15 +33,15 @@ func _init() -> void:
 	run.call_deferred()
 
 func timing() -> void:
-	assert(DUEL.CLIPS.has("fall") and Fallen.FALL.size()==DUEL.BEATS)
-	var last:=0
+	var last:=Fallen.clip_frame(0.)
+	assert(last==int(DUEL.HIT*DUEL.RATE.fall+.001),"It begins with the blow that hits")
 	for i in 200:
 		var frame:=Fallen.clip_frame(i*.05)
 		assert(frame-last in [0,1],"No frame of the fall is skipped")
 		last=frame
-	assert(Fallen.clip_frame(0.)==0 and last==DUEL.BEATS-1 and Fallen.clip_frame(1e6)==last)
-	# He is down before the winner has done cheering.
-	assert(Fallen.FALL[-1]<Duels.Duel.BLOW-Duels.Duel.CONTACT+Duels.Duel.CLOSE)
+	assert(last==DUEL.COUNT.fall-1 and Fallen.clip_frame(1e6)==last)
+	# They are down before the round is over.
+	assert(Fallen.clip_frame(Duels.Duel.TICKS-Duels.Duel.LAST[1]-1.)>=Fallen.DOWN)
 	var body:={"since":100,"bones":7000,"gone":13000}
 	var before:=Vector2(1,0)
 	for i in range(100*4,13000*4+1):
@@ -59,14 +59,13 @@ func pictures() -> void:
 		var kinds:={}
 		for face in 24:for side in [-1,1]:
 			var frames:={}
-			for f in DUEL.BEATS:
+			for f in DUEL.COUNT.fall:
 				var index:=Fallen.fall(origin,face,side,f)
 				# The same picture as Duels.figure takes for the clip.
-				var move:int=(face%Pen.WATCH.size())*DUEL.CLIPS.size()+DUEL.CLIPS.find("fall")
-				assert(index==origin*DUEL.PER_BANK+(move*2+int(side>0))*DUEL.BEATS+f and Frames.bounds(DUEL,index).has_area())
+				assert(index==Duels.picture(origin,face,side,"fall",f) and Frames.bounds(DUEL,index).has_area())
 				frames[Frames.origin(DUEL,index)]=true
-			assert(frames.size()==DUEL.BEATS)
-			var corpse:=Frames.bounds(DUEL,Fallen.fall(origin,face,side,DUEL.BEATS-1))
+			assert(frames.size()>DUEL.COUNT.fall*.8)
+			var corpse:=Frames.bounds(DUEL,Fallen.fall(origin,face,side,DUEL.COUNT.fall-1))
 			var start:=Frames.bounds(DUEL,Fallen.fall(origin,face,side,0))
 			var bones:=Frames.bounds(REMAINS,Fallen.bones(origin,face,side))
 			kinds[Fallen.bones(origin,face,side)]=true

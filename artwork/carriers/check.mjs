@@ -4,7 +4,7 @@ import {rein} from '../drivers.mjs'
 import {Sheet} from '../pixels.mjs'
 import {request} from '../folk.mjs'
 import {drop,stride,strides} from './stride.mjs'
-import {Ink,add,sub,mul} from './ink.mjs'
+import {Ink,W,add,sub,mul} from './ink.mjs'
 import {dye} from './dyes.mjs'
 import {wardrobe,dressed,dress} from './wardrobe.mjs'
 import {poses} from '../identity.mjs'
@@ -80,7 +80,7 @@ for(const [n,row] of wardrobe.entries())for(const [who,design] of [...row.entrie
     const label=[n,who,dir].join('/')
     if(!design.net)assert(drawn.length>=2,label+' without a face')
     if(!design.net)for(const i of drawn)
-      assert([-113,-112,-111,-1,1,111,112,113].some(d=>drawn.includes(i+d)||part[i+d]===5),label+' isolated dot')
+      assert([-W-1,-W,-W+1,-1,1,W-1,W,W+1].some(d=>drawn.includes(i+d)||part[i+d]===5),label+' isolated dot')
     faces++
   }
 }

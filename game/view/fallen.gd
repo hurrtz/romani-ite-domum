@@ -4,14 +4,16 @@ extends RefCounted
 # later the bones, and then nothing. All of it follows from the saved record
 # of the fallen and the clock, so it looks the same after loading.
 const DUEL:=preload("../art/duel_atlas.gd")
+const Duel:=preload("../core/duel.gd")
 const REMAINS:=preload("../art/remains_atlas.gd")
 const Pen:=preload("brush.gd")
 const Frames:=Pen.Frames
-# When each frame of the fall begins, in ticks after the deadly blow: he
-# reels, the knees give way, and then it goes quickly.
-const FALL:=[0.,.55,1.15,1.75,2.25,2.65,3.,3.5]
-# From here on he is no longer up, and throws the shadow of a thing that lies.
-const DOWN:=4
+# The fall is one clip with the blow in it. Of its pictures he is no longer up
+# in the last ones, and throws the shadow of a thing that lies.
+const FRAMES:int=DUEL.COUNT.fall
+const DOWN:=FRAMES-11
+# When he lies still, in ticks after the blow.
+const LYING:=(FRAMES/float(DUEL.RATE.fall)-DUEL.HIT)*Duel.SECOND
 # How long a body takes to turn into bones, and the bones to go.
 const CHANGE:=60.
 const PASSING:=60.
@@ -19,14 +21,12 @@ const PASSING:=60.
 const HEIGHT:=3.
 const LOW:=1.4
 
+# → the picture so many ticks after the deadly blow.
 static func clip_frame(age:float) -> int:
-	var frame:=0
-	while frame<FALL.size()-1 and age>=FALL[frame+1]:frame+=1
-	return frame
+	return clampi(floori((DUEL.HIT+age/Duel.SECOND)*DUEL.RATE.fall+.001),0,FRAMES-1)
 
 static func fall(origin:int,face:int,side:int,frame:int) -> int:
-	var move:int=(face%Pen.WATCH.size())*DUEL.CLIPS.size()+DUEL.CLIPS.find("fall")
-	return origin*DUEL.PER_BANK+(move*2+int(side>0))*DUEL.BEATS+frame
+	return origin*DUEL.PER_BANK+((face%Pen.WATCH.size())*2+int(side>0))*DUEL.COLUMNS+DUEL.START.fall+frame
 
 # The bones wear the helmet of the one who fell, as far as there is one.
 static func bones(origin:int,face:int,side:int) -> int:
@@ -53,7 +53,7 @@ static func draw(on,p:Vector2,body:Dictionary,now:float) -> void:
 		Frames.draw(on,DUEL,fall(body.origin,body.face,body.side,frame),p)
 		return
 	var seen:=presence(body,now)
-	var snow:float=on.frost*clampf((age-FALL[-1])/CHANGE,0.,1.) if "frost" in on else 0.
+	var snow:float=on.frost*clampf((age-LYING)/CHANGE,0.,1.) if "frost" in on else 0.
 	if seen.y>0.:lie(on,REMAINS,bones(body.origin,body.face,body.side),p,seen.y,LOW)
 	if seen.y>0. and snow>0.:lie(on,REMAINS,REMAINS.SNOW+bones(body.origin,body.face,body.side),p,seen.y*snow,0.)
 	if seen.x>0.:lie(on,DUEL,fall(body.origin,body.face,body.side,frame),p,seen.x,HEIGHT)

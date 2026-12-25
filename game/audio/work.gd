@@ -38,6 +38,7 @@ const CLIPS := {
 	"mill":preload("work/mill.wav"),"fire":preload("work/fire.wav"),"hooves":preload("work/hooves.wav"),
 	"fleece":preload("work/fleece.wav"),"cow":preload("work/cow.wav"),"coins":preload("work/coins.wav"),
 	"flag":preload("work/flag.wav"),"sail":preload("work/sail.wav"),"shield":preload("work/shield.wav"),
+	"clash":preload("work/clash.wav"),"swing":preload("work/swing.wav"),"wound":preload("work/wound.wav"),"topple":preload("work/topple.wav"),
 	"dig":preload("work/dig.wav"),"wheel":preload("work/wheel.wav"),"ceramic":preload("work/ceramic.wav"),
 	"rake":preload("work/rake.wav"),"pail":preload("work/pail.wav"),"curds":preload("work/curds.wav"),
 	"pick":preload("work/pick.wav"),"press":preload("work/press.wav"),"sizzle":preload("work/sizzle.wav"),
@@ -115,7 +116,7 @@ const TRIM := {
 	"bees":-14.0,"honey":-7.5,
 	"page":-10.0,"pour":-9.0,"whisk":-12.0,"slice":-6.0,"toast":-12.0,
 	"mallet":-4.0,"hammer":-3.5,"strain":-7.5,"sill":-2.0,"winch":-6.0,"belfry":-7.5,"breath":-13.0,"crystal":-7.5,"sift":-11.0,"stitch":-7.0,"quill":-13.0,"stamp":-1.0,
-	"leaves":-9.0,"flush":-6.0,"flag":-2.0,"fleece":-6.0,"cow":-6.0,"saw":-5.0,"brew":1.0,"anvil":-3.0,"sail":-2.0,"shield":-1.0,"bow":-3.0,"straw":-2.0,
+	"leaves":-9.0,"flush":-6.0,"flag":-2.0,"fleece":-6.0,"cow":-6.0,"saw":-5.0,"brew":1.0,"anvil":-3.0,"sail":-2.0,"shield":-1.0,"clash":-5.0,"swing":-9.0,"wound":-3.0,"topple":-3.0,"bow":-3.0,"straw":-2.0,
 	"ceramic":-5.0,"press":-4.0,"wheel":-2.0,"rake":-3.0,"sizzle":-2.0,"pull":-4.0,"applause":-3.0}
 var tick := -1
 var source
@@ -289,7 +290,7 @@ func clashes(town, events: Array) -> void:
 			var age:int=town.s.tick-d.since
 			var before:=age-clampi(town.s.tick-tick,1,12)
 			for beat in Fray.Duel.contacts(Fray.Skirmish.plan(f.sides[0],f.sides[1],d)):
-				if crossed(before,age,beat):events.append(["shield",Fray.place(f.flag,d.at),f.post,3])
+				if crossed(before,age,beat[0]):events.append([beat[1],Fray.place(f.flag,d.at),f.post,3])
 
 # Derive effects from the simulation clock so fast play can step past an
 # exact event tick. Ordinary road traffic and expeditions share limits.

@@ -4,9 +4,10 @@ import {appendFileSync} from 'node:fs'
 import {Stage} from './stage.mjs'
 import {reseed,rnd} from './pixels.mjs'
 import {banks} from './identity.mjs'
-import {drawn,joints,frames,shadow,tipped,figure} from './falling.mjs'
+import {drawn,joints,frames,shadow,tipped} from './falling.mjs'
+import {body} from './melee.mjs'
 import {board,brand,worn,seen} from './battlekit.mjs'
-import {Ink,add,sub,mul,mix,unit,local,light} from './carriers/ink.mjs'
+import {Ink,add,sub,mul,mix,unit,local} from './carriers/ink.mjs'
 import {headgear} from './carriers/costume.mjs'
 import {dress} from './carriers/wardrobe.mjs'
 import {dye} from './carriers/dyes.mjs'
@@ -227,7 +228,7 @@ function snowed(s,draw){
 }
 
 const watch=[18,11,20,19],bones=banks.length*VARIANTS*2
-const stage=new Stage(96,68,10,(2*bones+banks.length*watch.length*2)/10,[48,58])
+const stage=new Stage(108,72,10,(2*bones+banks.length*watch.length*2)/10,[54,58])
 stage.folk=true
 for(let n=0;n<banks.length;n++){
   for(let v=0;v<VARIANTS;v++)for(let dir=0;dir<2;dir++){
@@ -241,7 +242,7 @@ for(let n=0;n<banks.length;n++){
   }
   for(const [row,id] of watch.entries())for(let dir=0;dir<2;dir++){
     stage.frame(2*bones+(n*watch.length+row)*2+dir)
-    stage.fine(()=>{reseed(911+n*31+row);snowed(stage,()=>figure(stage,n,id,7,dir))})
+    stage.fine(()=>{reseed(911+n*31+row);snowed(stage,()=>body(stage,n,id,dir))})
   }
 }
 stage.save('remains')

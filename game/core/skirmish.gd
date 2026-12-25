@@ -20,7 +20,7 @@ static func fresh() -> Dictionary:
 # from, and stays there until it is their turn.
 static func gather(ground,flag:int,fight:Dictionary,who:int,ids:Array,from:int) -> void:
 	var toward:=G.ground(G.offset(from)-G.offset(flag))
-	var places:=Clash.ring(ground,flag,fight.spots.values(),toward if toward else Vector2.DOWN,ids.size())
+	var places:=Clash.ring(ground,flag,fight.spots.values(),toward if toward else Vector2.DOWN,ids.size(),fight.duels.map(func(d):return d.at))
 	for i in ids.size():fight.spots[Vector2i(who,ids[i])]=places[i]
 
 static func side(town,crew:Array) -> Dictionary:
@@ -57,7 +57,7 @@ static func result(a:Dictionary,b:Dictionary,d:Dictionary) -> Vector2i:
 	return Vector2i(mini(left.x,strong.x),mini(left.y,strong.y))
 
 static func plan(a:Dictionary,b:Dictionary,d:Dictionary) -> Dictionary:
-	return Duel.plan(d.key,result(a,b,d).x>0)
+	return Duel.plan(d.key,result(a,b,d).x>0,[a.guards[d.a].get("origin",a.s.culture),b.guards[d.b].get("origin",b.s.culture)])
 
 static func spot_of(fight:Dictionary,who:int,id:int) -> Vector2:
 	return fight.spots.get(Vector2i(who,id),Vector2.INF)
@@ -81,13 +81,14 @@ static func step(ground,flag:int,fight:Dictionary,a:Dictionary,b:Dictionary,pair
 	while fight.duels.size()<pairs and ready[0] and ready[1]:
 		var one:int=ready[0].pop_front()
 		var two:int=ready[1].pop_front()
-		var taken:Array=fight.duels.map(func(d):return d.at)
+		var pairs_at:Array=fight.duels.map(func(d):return d.at)
+		var taken:=[]
 		for key in fight.spots:
 			if key not in [Vector2i(-1,one),Vector2i(1,two)]:taken.append(fight.spots[key])
 		var cover:=shield(fight,a.s,-1,one)+2*shield(fight,b.s,1,two)
 		a.guards[one].outside=true
 		b.guards[two].outside=true
-		fight.duels.append({"a":one,"b":two,"at":Clash.spot(ground,flag,taken) if ground else Vector2.ZERO,"since":now,
+		fight.duels.append({"a":one,"b":two,"at":Clash.spot(ground,flag,pairs_at,taken) if ground else Vector2.ZERO,"since":now,
 			"key":absi(hash([a.s.seed,now,flag,one,two])),
 			"from":spot_of(fight,-1,one),"out":spot_of(fight,1,two)})
 		var share:=odds(ground,place,a,b,one,two,sheltered)

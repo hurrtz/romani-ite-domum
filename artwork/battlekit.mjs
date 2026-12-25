@@ -39,7 +39,20 @@ const broad={scutum:8,hide:8,round:9,square:8,long:8.5}
 // A shield with its middle at c: u points to its right edge and v to its lower one.
 // aged: weathered, for boards that have lain in the grass. sunk: nothing is drawn below the ground. gap: where
 // a piece has broken out.
-export function board(s,n,c,u,v,{aged=0,sunk=false,gap=-1}={}){
+export function board(s,n,c,u,v,more={}){
+  const {map,boss,at,open}=planks(n,c,u,v,more)
+  const has=(x,y)=>map.has(spot(x,y))
+  s.fine(()=>{
+    for(const [x,y,,colour] of map.values())
+      s.dot(x,y,has(x-1,y)&&has(x+1,y)&&has(x,y-1)&&has(x,y+1)?colour:ink)
+    const [x,y]=at.map(round)
+    s.ellipse(x,y,4,open?4:5,ink);s.ellipse(x,y,3,open?3:4,boss[0]);s.ellipse(x+1,y-1,2,2,boss[1])
+    if(!more.aged)s.dot(x+1,y-2,shine)
+  })
+}
+const spot=(x,y)=>(y+512)*1024+x+512
+// Every pixel of a board with its depth, and where its boss sits.
+export function planks(n,c,u,v,{aged=0,sunk=false,gap=-1}={}){
   const {kind,field,boss}=kits[n],[w,h,inside]=outline[kind],W=2*w,H=2*h,R=2*broad[kind]
   u=unit(u);v=unit(sub(v,mul(u,u[0]*v[0]+u[1]*v[1]+u[2]*v[2])))
   const out=mul(cross(u,v),1),front=seen(out)[2]<0?mul(out,-1):out
@@ -48,8 +61,9 @@ export function board(s,n,c,u,v,{aged=0,sunk=false,gap=-1}={}){
   const ku=2.1/flat(u)/R,kv=2.1/flat(v)/H
   const put=(p,colour)=>{
     if(sunk&&p[1]<0)return
-    const [x,y,z]=seen(p),name=round(x)+','+round(y),old=map.get(name)
-    if(!old||z>old[2])map.set(name,[round(x),round(y),z,colour])
+    const x=round(p[0]),y=round(.5*p[2]-TALL*p[1]),z=.5*p[1]+TALL*p[2],name=spot(x,y),old=map.get(name)
+    if(!old)map.set(name,[x,y,z,colour])
+    else if(z>old[2]){old[2]=z;old[3]=colour}
   }
   for(let b=-1;b<=1;b+=.35/H)for(let a=-1;a<=1;a+=.35/R){
     if(!inside(a,b)||gap>=0&&broken(a,b,gap))continue
@@ -64,15 +78,7 @@ export function board(s,n,c,u,v,{aged=0,sunk=false,gap=-1}={}){
     if(aged)colour=worn(colour,aged,Math.floor(a*R/3)*7+Math.floor(b*H/2)*13)
     put(p,colour)
   }
-  const has=(x,y)=>map.has(x+','+y)
-  s.fine(()=>{
-    for(const [x,y,,colour] of map.values())
-      s.dot(x,y,has(x-1,y)&&has(x+1,y)&&has(x,y-1)&&has(x,y+1)?colour:ink)
-    const [x,y]=seen(add(c,mul(front,curve(0,0)+1.5))).map(round),round3=Math.abs(front[1])>.8
-    const metal=aged?boss.map(b=>worn(b,aged*.6,3)):boss
-    s.ellipse(x,y,4,round3?4:5,ink);s.ellipse(x,y,3,round3?3:4,metal[0]);s.ellipse(x+1,y-1,2,2,metal[1])
-    if(!aged)s.dot(x+1,y-2,shine)
-  })
+  return {map,at:seen(add(c,mul(front,curve(0,0)+1.5))),open:Math.abs(front[1])>.8,boss:aged?boss.map(b=>worn(b,aged*.6,3)):boss}
 }
 // A bite out of the edge and a split along the grain.
 const broken=(a,b,n)=>{

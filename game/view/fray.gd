@@ -10,6 +10,7 @@ const Doors:=preload("doors.gd")
 const March:=preload("march.gd")
 const Duels:=preload("duels.gd")
 const Fallen:=preload("fallen.gd")
+const Watch:=preload("watch.gd")
 const Errands:=preload("errands.gd")
 const Invasion:=preload("../core/invasion.gd")
 const Raid:=preload("../core/counterattack.gd")
@@ -25,6 +26,8 @@ const PACE:=.4
 # hits.
 const FLIGHT:=preload("../art/flight_atlas.gd")
 const FLY:=2.5
+# How long trodden grass shows where somebody has fallen.
+const RECOVER:=900.
 const WALL:=44.
 const CHEST:=16.
 # Whom a key means: a guard of a town, a host in a village, a raider.
@@ -33,6 +36,8 @@ enum {OURS,HOST,RAIDER}
 # Everybody outdoors in a fight, where they were drawn last.
 var last:={}
 var clock:=-1.
+# Where a gate is attacked: the building → the ground they fight on.
+var alarm:={}
 var island
 
 static func seat(s:Dictionary) -> int:
@@ -97,7 +102,9 @@ func collect(on,objects:Array) -> void:
 	graves(on,objects,now)
 	strays(on,objects,now)
 	var busy:={}
+	alarm.clear()
 	for f in fights(town):
+		alarm[f.post]=Lens.pos(f.flag)
 		if not f.ours and not town.sees(f.flag):continue
 		if not on.visible_area.has_point(Lens.pos(f.flag)):continue
 		scene(on,objects,f,now,busy)
@@ -106,6 +113,16 @@ func collect(on,objects:Array) -> void:
 func scene(on,objects:Array,f:Dictionary,now:float,busy:={}) -> void:
 	var gate:=door(f)
 	var middle:=Lens.pos(f.flag)
+	var plans:={}
+	# How long ago somebody of each side has won, for those who look on.
+	var cheers:=[INF,INF]
+	for d in f.fight.duels:
+		var plan:=Skirmish.plan(f.sides[0],f.sides[1],d)
+		plans[d]=plan
+		var past:float=now-d.since-Duel.deadly(plan)
+		if past>=0.:cheers[int(plan.winner>0)]=minf(cheers[int(plan.winner>0)],past)
+		var ground:=place(f.flag,d.at)
+		objects.append([ground.y-9,"show",ground,Duels.trodden.bind(on,ground,(now-d.since-4.)/60.,d.key)])
 	for side in [-1,1]:
 		var who:Dictionary=f.sides[int(side>0)]
 		for id in who.crew:
@@ -133,11 +150,16 @@ func scene(on,objects:Array,f:Dictionary,now:float,busy:={}) -> void:
 			if walk.at!=target:
 				objects.append([walk.at.y+2,"show",walk.at,stride.bind(on,walk)])
 			elif d:
-				var plan:=Skirmish.plan(f.sides[0],f.sides[1],d)
+				var plan:Dictionary=plans[d]
 				objects.append([target.y,"show",target,fighter.bind(on,target,walk,plan,now-d.since,side)])
 				if side>0:objects.append([target.y+20,"show",target,Duels.contact.bind(on,place(f.flag,d.at),plan,Duel.beat(plan,now-d.since),1.)])
 			else:
-				objects.append([target.y,"show",target,idle.bind(on,target,walk,target.x>middle.x)])
+				# They look at the duel next to them.
+				var sight:=middle
+				for other in f.fight.duels:
+					var there:=place(f.flag,other.at)
+					if sight==middle or there.distance_squared_to(target)<sight.distance_squared_to(target):sight=there
+				objects.append([target.y,"show",target,idle.bind(on,target,walk,target.x>sight.x,now,cheers[int(side>0)])])
 
 # The bolt from the wall that meets the first attacker (core/skirmish.gd).
 static func bolt(on,from:Vector2,to:Vector2,u:float) -> void:
@@ -206,18 +228,27 @@ static func swing(on,post:int,at:Vector2,gate:Vector2) -> void:
 static func role(face:int) -> int:
 	return Pen.WATCH[face%Pen.WATCH.size()]
 
-static func figure(on,p:Vector2,one:Dictionary,left:int,pose:int,frame:int) -> void:
+static func stride(on,one:Dictionary) -> void:
+	Watch.campaigner(on,one.at,one.origin,one.face,Guard.rank(one.guard),Pen.Face.of(one.way),floori(one.walked*8./Way.cycle(role(one.face))))
+
+# Those who wait their turn look on, weapon in hand. Now and then somebody
+# beats the blade on the shield, and all cheer when one of them has won.
+const DRUM:=34
+static func pastime(id:int,now:float,won:float) -> Array:
+	var late:=won-1.-id%3
+	if late>=0. and Duels.along("hail",late)<Duels.SHEET.COUNT.hail:return ["hail",Duels.along("hail",late)]
+	var spell:=floori((now+id*37)/DRUM)
+	var into:=fposmod(now+id*37,DRUM)
+	if absi(hash([id,spell]))%3==0 and Duels.along("drum",into)<Duels.SHEET.COUNT.drum:return ["drum",Duels.along("drum",into)]
+	return ["wait",Duels.along("wait",into)%Duels.SHEET.COUNT.wait]
+
+static func idle(on,p:Vector2,one:Dictionary,left:bool,now:float,won:float) -> void:
+	var pose:=pastime(one.guard.id,now,won)
 	Pen.Frames.small(on,p.round())
 	Pen.shade(on,p,1.4)
-	Pen.person(on,one.origin,role(one.face),left,pose,frame,p)
+	Duels.figure(on,one.origin,one.face,int(left),pose[0],pose[1],p)
 	Duels.beads(on,p,Guard.rank(one.guard))
 	Pen.Frames.full(on)
-
-static func stride(on,one:Dictionary) -> void:
-	figure(on,one.at,one,Pen.Face.of(one.way),Pen.Pose.WALK,floori(one.walked*8./Way.cycle(role(one.face)))%8)
-
-static func idle(on,p:Vector2,one:Dictionary,left:bool) -> void:
-	figure(on,p,one,int(left),Pen.Pose.IDLE,int(on.elapsed*4.+one.face)%8)
 
 static func fighter(on,p:Vector2,one:Dictionary,plan:Dictionary,age:float,side:int) -> void:
 	var beat:=Duel.beat(plan,age)
@@ -225,10 +256,12 @@ static func fighter(on,p:Vector2,one:Dictionary,plan:Dictionary,age:float,side:i
 	if side!=plan.winner and age>=end:
 		Fallen.draw(on,p,{"origin":one.origin,"face":one.face,"side":side,"since":0,"bones":1000000,"gone":2000000},age-end)
 		return
-	Pen.Frames.small(on,p.round())
-	var pose:Array=["ready",int(on.elapsed*2.6+one.face)%8] if beat.x<0 else Duels.stance(plan,beat,side)
-	Duels.figure(on,one.origin,one.face,side,pose[0],pose[1],p)
-	Duels.beads(on,p,Guard.rank(one.guard))
+	var foot:=p+Vector2(Duels.drift(plan,beat,side),0)
+	Pen.Frames.small(on,foot.round())
+	var pose:=Duels.stance(plan,beat,side)
+	Pen.shade(on,foot,1.4)
+	Duels.figure(on,one.origin,one.face,side,pose[0],pose[1],foot)
+	Duels.beads(on,foot,Guard.rank(one.guard))
 	Pen.Frames.full(on)
 
 static func graves(on,objects:Array,now:float) -> void:
@@ -241,6 +274,9 @@ static func graves(on,objects:Array,now:float) -> void:
 		var cell:=G.pick(G.project(G.offset(body.cell)+G.lattice(body.at)))
 		if s.sites.has(cell) or town.footprints.has(cell) or s.get("foreign",{}).get(cell,false):continue
 		objects.append([p.y-4,"show",p,Fallen.draw.bind(on,p,body,now)])
+		# The grass stands up again after a while.
+		var left:float=1.-(now-body.since)/RECOVER
+		if left>0.:objects.append([p.y-9,"show",p,Duels.trodden.bind(on,place(body.cell,body.at),left,body.since)])
 
 # The people of a fallen town run off and are seen no more.
 static func strays(on,objects:Array,now:float) -> void:

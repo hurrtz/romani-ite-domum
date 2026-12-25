@@ -100,28 +100,40 @@ static func clear(s:Dictionary) -> void:
 
 # Room for two before a gate: open ground around its flag, nearest first,
 # where nobody lies yet. After a long siege there is none left; then as far
-# from the dead as possible, and never where others are fighting.
-static func spot(town,flag:int,taken:=[]) -> Vector2:
+# from the dead as possible, and never where others are fighting or waiting.
+# Two who fight need a link of clear ground around them, for their blades and
+# for whoever looks on. Where that is not to be had they stand closer.
+const CLEAR:=1.
+const REACH:=.7
+const CLOSE:=.45
+static func spot(town,flag:int,pairs:=[],waiting:=[]) -> Vector2:
 	var middle:=G.ground(G.offset(flag))
 	var bodies:=[]
 	for body in town.s.get("graves",[]):
 		if G.hops(body.cell,flag)<=4:bodies.append(G.ground(G.offset(body.cell))+body.at-middle)
 	var best:=Vector2(.4,0)
 	var most:=-1.
-	for k in 180:
-		var v:=Vector2.from_angle(k*2.39996+posmod(flag,7))*(.4+.15*sqrt(k))
-		if taken.any(func(at):return at.distance_squared_to(v)<=.2):continue
-		var room:=INF
-		for at in bodies:room=minf(room,at.distance_squared_to(v))
-		if room<=most or not open(town,G.pick(G.project(G.lattice(middle+v)))):continue
-		if room>.2:return v
-		most=room
-		best=v
+	for wide in [true,false]:
+		for k in 180:
+			var v:=Vector2.from_angle(k*2.39996+posmod(flag,7))*(.4+.15*sqrt(k))
+			var near:float=CLEAR if wide else CLOSE
+			if (pairs+waiting).any(func(at):return at.distance_to(v)<near):continue
+			var room:=INF
+			for at in bodies:room=minf(room,at.distance_squared_to(v))
+			if room<=most or not roomy(town,middle+v,wide):continue
+			if room>.2:return v
+			most=room
+			best=v
 	return best
 
+# Open ground at a point, and on all sides of it as far as somebody falls.
+static func roomy(town,at:Vector2,wide:bool) -> bool:
+	if not open(town,G.pick(G.project(G.lattice(at)))):return false
+	return not wide or range(6).all(func(k):return open(town,G.pick(G.project(G.lattice(at+Vector2.from_angle(k*PI/3.)*REACH)))))
+
 # Where those stand who wait for their turn: around the flag, behind the
-# ones who fight, on the side they came from.
-static func ring(town,flag:int,taken:Array,toward:Vector2,number:int) -> Array:
+# ones who fight and clear of them, on the side they came from.
+static func ring(town,flag:int,taken:Array,toward:Vector2,number:int,pairs:=[]) -> Array:
 	var middle:=G.ground(G.offset(flag))
 	var places:=[]
 	for k in 110:
@@ -131,6 +143,7 @@ static func ring(town,flag:int,taken:Array,toward:Vector2,number:int) -> Array:
 	var result:=[]
 	for place in places:
 		if result.size()==number:break
+		if pairs.any(func(at):return at.distance_to(place[1])<CLEAR):continue
 		if (taken+result).all(func(at):return at.distance_squared_to(place[1])>.16):result.append(place[1])
 	while result.size()<number:result.append(toward.normalized()*(1.2+.1*result.size()))
 	return result

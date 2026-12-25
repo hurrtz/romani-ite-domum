@@ -37,6 +37,7 @@ static func enemy(s:Dictionary,camp:int) -> Dictionary:
 static func raider(s:Dictionary,alpha:float) -> Array:
 	var raid:Dictionary=s.raid
 	var guard:=enemy(s,raid.camp)
+	guard.armed=true
 	# They stop at the flag. Whoever is inside comes out to them.
 	var u:=maxf(1.,March.Party.distance(raid,alpha))
 	var route:=March.sample(raid.route,u)
@@ -111,6 +112,12 @@ static func basket(on,p:Vector2,cell:int) -> void:
 
 # Somebody small with all they carry: one plane about the feet (frames.gd).
 static func soldier(on, p: Vector2, g: Dictionary, v: Vector2, drill := false, left := false, size := 1.0, step:=-1, stairs:=0.) -> void:
+	if g.has("armed") and step>=0:
+		campaigner(on,p,g.origin,Guard.identity(on.model.s,g),Guard.rank(g),Pen.Face.of(v),step)
+		return
+	if stairs<=0. and on.fray.alarm.has(g.get("station",-1)):
+		alarmed(on,p,g,v,on.fray.alarm[g.station],size,step)
+		return
 	Pen.Frames.small(on,p.round())
 	_soldier(on,p,g,v,drill,left,size,step,stairs)
 	Pen.Frames.full(on)
@@ -138,6 +145,27 @@ static func _soldier(on, p: Vector2, g: Dictionary, v: Vector2, drill := false, 
 	Pen.shade(on,p,1.4)
 	Pen.person(on,g.get("origin",on.model.s.culture),Pen.WATCH[id%Pen.WATCH.size()],side,pose,frame,p,size)
 	Duels.beads(on,p,Guard.rank(g),size)
+
+# While they fight before the gate the watch has taken up shield and sword:
+# they go their round like that and look where the others fight.
+static func alarmed(on,p:Vector2,g:Dictionary,v:Vector2,fight:Vector2,size:float,step:int) -> void:
+	var face:=Guard.identity(on.model.s,g)
+	var origin:int=g.get("origin",on.model.s.culture)
+	Pen.Frames.small(on,p.round())
+	Pen.shade(on,p,1.4)
+	if v.is_zero_approx():
+		Duels.figure(on,origin,face,int(p.x>fight.x),"wait",Duels.along("wait",on.model.s.tick+on.fraction+face*7)%Duels.SHEET.COUNT.wait,p,size)
+	else:Duels.marcher(on,origin,face,Pen.Face.of(v),posmod(step,8),p,size)
+	Duels.beads(on,p,Guard.rank(g),size)
+	Pen.Frames.full(on)
+
+# A soldier on the way to a fight or home from it, the shield on the arm.
+static func campaigner(on,p:Vector2,origin:int,face:int,rank:int,direction:int,frame:int) -> void:
+	Pen.Frames.small(on,p.round())
+	Pen.shade(on,p,1.4)
+	Duels.marcher(on,origin,face,direction,posmod(frame,8),p)
+	Duels.beads(on,p,rank)
+	Pen.Frames.full(on)
 
 # Upper sentries stand on the wall platforms. Keep a space at the gate
 # for arriving guards. Settlers II soldiers wait inside: show as many as
