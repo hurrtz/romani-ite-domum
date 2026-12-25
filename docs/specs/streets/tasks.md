@@ -20,9 +20,9 @@ The owner’s [playtest](../../../SPEC.md) of 0.15.0 calls for streets and doors
 
 ## Mac playtest 2026-12-18
 
-The regular game uses `0be4232`, tagged `playtest-0.19.0`. The separate preview uses `52dd7f9`, tagged `preview-0.19.0`. The two revisions differ only in test scripts and one design note. Both run locally on macOS and have independent saves.
+The regular game uses `9569f0d`, tagged `playtest-0.19.0`. The separate preview uses `b756618`, tagged `preview-0.19.0`. The two revisions differ only in test scripts and one design note. Both run locally on macOS and have independent saves.
 
-- All 223 programs of [the test run](../../../scripts/test) passed on `0be4232`. [Four full towns](../../../game/tests/unification_test.gd) united in 75.5 to 80.4 minutes and held sixteen fairs. The [three-hour race](../../../game/tests/harbour_test.gd) included 8,947 shipments, 260 road edits and 180 checks. The [workshop town](../../../game/tests/workshop_town_test.gd) made all 61 goods and ended at step 50,363, where crews at flags had ended at 49,467.
+- All 223 programs of [the test run](../../../scripts/test) passed on `9569f0d`. [Four full towns](../../../game/tests/unification_test.gd) united in 75.5 to 80.4 minutes and held sixteen fairs. The [three-hour race](../../../game/tests/harbour_test.gd) included 8,947 shipments, 260 road edits and 180 checks. The [workshop town](../../../game/tests/workshop_town_test.gd) made all 61 goods and ended at step 50,363, where crews at flags had ended at 49,467.
 - The [art check](../../../scripts/check-art) rebuilt the artwork and sound effects after the figures became smaller and the skirts were rendered again. Looked at close-ups of more than twenty scenes with people at three quarters of their size, at one pile on a full flag, at a crew queuing there and at the road card.
 - Copies of the eleven saved games of both profiles, written by versions 5, 6, 8, 9 and 10, went through [the load path](../../../game/storage/saves.gd) and played on for 1,500 steps as valid version 10 records. No test opened the originals.
 - [Package](../../../scripts/package) checked the code signature, both Mac architectures and nine launch views per build. Opened the installed preview twice more with isolated capture.

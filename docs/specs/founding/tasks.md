@@ -26,22 +26,22 @@ Owner playtest, 2026-12-18. Deliver a clean save list and the single-Hall openin
 
 ## Mac playtest 0.21.0 · 2026-12-18
 
-Built both profiles from `dae0bc9d` and tagged them locally. Each passed signature and architecture checks and nine distinct Apple silicon launch captures. The two installed apps produced identical opening frames for Standard and for Lean with the woodcutters selected. The Free play screen, first settlement, saved journeys, campaign choices and 21 new races passed. No Intel hardware check.
+Built both profiles from `4e6445f1` and tagged them locally. Each passed signature and architecture checks and nine distinct Apple silicon launch captures. The two installed apps produced identical opening frames for Standard and for Lean with the woodcutters selected. The Free play screen, first settlement, saved journeys, campaign choices and 21 new races passed. No Intel hardware check.
 
 The [crowded road check](../../../game/view/lanes_test.gd) in the preceding storage run counted 2,002 close passes over 47,454 street samples, above the 4% threshold. All 39 subsequent view scripts passed separately. The revised check covers both starts. After slowing travel and giving arrivals room, it counted 1,282 close passes in 43,899 samples in the district and 1,282 in 35,379 from the Hall. The original limits apply to both.
 
 ## Git playtest checks · 2026-12-18
 
-The regular app and preview stayed on 0.21.0 during the owner’s session. The later game code at `2307ba65` passed a separate Mac export, signature and architecture checks and nine different 1440 × 900 Apple silicon launch frames. The temporary export was removed. Intel hardware remains untested.
+The regular app and preview stayed on 0.21.0 during the owner’s session. The later game code at `70476b6b` passed a separate Mac export, signature and architecture checks and nine different 1440 × 900 Apple silicon launch frames. The temporary export was removed. Intel hardware remains untested.
 
 - Checked [front and rear proportions](../../../game/view/proportions_test.gd) for 89 buildings and 332 community designs. [Staffed activity](../../../game/view/occupied_test.gd) covers 102 working positions. The [building crew](../../../game/view/walls_test.gd) raised 160 frame sections, with matching pixels on reload. A 44-second recording follows the crew from the cleared brewery site to the finished roof at 1×.
 - The final road checks measured 1,279 close passes in 43,899 street samples in the starting district and 1,281 in 35,379 from the Hall. [Flag handoffs](../../../game/view/handoff_test.gd), road editing and tool stock upgrades (retired with pre-triangle saves) passed.
-- [Menu captures](../../../scripts/menus) at `70117aff` cover 37 menu and dialog types, 11 building tabs, seven stock categories in both panels and 22 handbook topics. The list has 165 examples sharing 163 images. Save failures are staged. All menu images and 43 building views loaded in an offline browser check, including filters, enlargement, keyboard navigation and a 390-pixel viewport.
+- [Menu captures](../../../scripts/menus) at `1f7ac0c9` cover 37 menu and dialog types, 11 building tabs, seven stock categories in both panels and 22 handbook topics. The list has 165 examples sharing 163 images. Save failures are staged. All menu images and 43 building views loaded in an offline browser check, including filters, enlargement, keyboard navigation and a 390-pixel viewport.
 - [The full run](../../../scripts/test) passed art, sound and 260 voice checks. One of 253 scenarios missed the first district deadline. The [workshop player](../../../game/tests/workshop_town_test.gd) now prioritizes the sawmill, mine and foundry together until expansion. The separate rerun served three households in 49,127 of 52,000 steps, completed six commissions and produced all 61 goods. The revised census and report checks also passed separately. All 253 scenarios have passing results across these runs.
 
 ## Mac playtest 0.22.0 · 2026-12-19
 
-Updated both apps from `df2bb3ff` after the owner closed the game. The local tags are `playtest-0.22.0` and `preview-0.22.0`. Both installed bundles passed signature, version, profile and architecture checks. The [headless launch check](../../../game/launch_check.gd) ran the actual Mac releases through Free play, the first campaign objective and four race visits. Ten focused regression tests passed. The game logic and artwork match the rendered export at `2307ba65`. The update used no new graphical launches.
+Updated both apps from `e0e5ca55` after the owner closed the game. The local tags are `playtest-0.22.0` and `preview-0.22.0`. Both installed bundles passed signature, version, profile and architecture checks. The [headless launch check](../../../game/launch_check.gd) ran the actual Mac releases through Free play, the first campaign objective and four race visits. Ten focused regression tests passed. The game logic and artwork match the rendered export at `70476b6b`. The update used no new graphical launches.
 
 Both existing island records migrated in memory to save format 12 and passed validation after another 120 simulation steps in the installed game. The saves and preferences of both profiles matched their pre-installation hashes. One app remains per profile.
 
@@ -53,11 +53,11 @@ Open, for generated art: thirteen goods icons (fittings, clay, games and pegs fi
 
 [Carriers](../../../game/core/relay.gd) on a road with loads at both flags put down, lift what waits at the same flag and walk back. The [turnaround scenario](../../../game/core/turnaround_test.gd) covers the rule. A separate benchmark counted 7 to 31 percent more carrier trips on the four shores. A film of one road showed the turn at the Hall's flag. Still as before: a pause of about 0.8 seconds at the pile, mule lanes and older teams of two or three gathering beside the road, and no recall once a carrier has set out for the middle.
 
-[The full run](../../../scripts/test) at `c8379fd0` passed art, sound, 260 voice checks and 255 scenarios with four jobs. The parallel run now takes each scenario's own result, since `zargs -P` reported 123 for clean runs. Preview 0.22.90 was installed from `ef28833d` with the local tag `preview-0.22.90` while the regular app was open.
+[The full run](../../../scripts/test) at `a4f03995` passed art, sound, 260 voice checks and 255 scenarios with four jobs. The parallel run now takes each scenario's own result, since `zargs -P` reported 123 for clean runs. Preview 0.22.90 was installed from `34707d1d` with the local tag `preview-0.22.90` while the regular app was open.
 
 ## Mac playtest 0.23.0 · 2026-12-19
 
-Updated both apps from `d408234b` after the owner closed the game. The local tags are `playtest-0.23.0` and `preview-0.23.0`. Both installed bundles passed signature, version, profile and architecture checks. The [headless launch check](../../../game/launch_check.gd) ran both Mac releases through Free play, the first campaign objective and four race visits. The update used no graphical launches.
+Updated both apps from `e4657da6` after the owner closed the game. The local tags are `playtest-0.23.0` and `preview-0.23.0`. Both installed bundles passed signature, version, profile and architecture checks. The [headless launch check](../../../game/launch_check.gd) ran both Mac releases through Free play, the first campaign objective and four race visits. The update used no graphical launches.
 
 Copies of the three island records of the regular profile loaded in the source and in the installed game, continued for 120 simulation steps and passed validation in save format 12 with no migration. The saves and preferences of both profiles matched their pre-installation hashes. One app remains per profile.
 
@@ -68,7 +68,7 @@ The owner asked for every building to be redrawn: true to its trade and shore, f
 
 The redrawn wells are small stone rings beside their well houses. Each pivot now stands under its shaft; the workbench bound for the pulley height is twenty units. The Aurelia watch post was redrawn taller. Mines and copper pits may be 112 units wide and medium buildings 148.
 
-Validation: building, door, village, gate, proportion, lighting, metal, construction and fitted scenarios pass; the art check passes; [the full run](../../../scripts/test) at `07f17322` passed art, sound, 260 voice checks and all 255 scenarios with four jobs. Open: the regular and preview apps are not updated yet.
+Validation: building, door, village, gate, proportion, lighting, metal, construction and fitted scenarios pass; the art check passes; [the full run](../../../scripts/test) at `e5587ef3` passed art, sound, 260 voice checks and all 255 scenarios with four jobs. Open: the regular and preview apps are not updated yet.
 
 ## Celtic redraws and night lights · 2026-12-19
 
