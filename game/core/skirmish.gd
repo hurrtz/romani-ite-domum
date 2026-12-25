@@ -36,6 +36,13 @@ static func shield(fight:Dictionary,s:Dictionary,who:int,id:int) -> int:
 	fight.spent.append(key)
 	return 1
 
+# Crossbows on the wall hit whoever steps forward first (research.gd). Nobody
+# dies of that alone.
+static func shoot(fight:Dictionary,a:Dictionary,id:int,now:int) -> void:
+	fight.shot=[id,now]
+	var left:=Clash.health(a.guards[id])
+	if left>1:Clash.wound(a.s,now,a.guards[id],left-1)
+
 # How many pairs have room at once.
 static func room(kind:String) -> int:
 	return 3 if kind=="hall" else 1+Watch.Book.GARRISONS.get(kind,{}).get("capacity",0)/4
@@ -70,6 +77,7 @@ static func step(ground,flag:int,fight:Dictionary,a:Dictionary,b:Dictionary,pair
 		fight.duels.erase(d)
 		finish(ground,flag,fight,d,now,fell,[a,b] if left.x else [b,a],[-1,1] if left.x else [1,-1],maxi(left.x,left.y))
 	var ready:=[unpaired(fight,a.crew,-1),unpaired(fight,b.crew,1)]
+	if ready[0] and ready[1] and not fight.has("shot") and Clash.Research.has(b.s,"crossbows"):shoot(fight,a,ready[0][0],now)
 	while fight.duels.size()<pairs and ready[0] and ready[1]:
 		var one:int=ready[0].pop_front()
 		var two:int=ready[1].pop_front()
@@ -104,7 +112,9 @@ static func finish(ground,flag:int,fight:Dictionary,d:Dictionary,now:int,fell:in
 	var winner:Dictionary=sides[0].guards[ids[0]]
 	var loser:Dictionary=sides[1].guards[ids[1]]
 	if ground:Clash.lay(ground.s,flag,d.at,fell,signs[1],loser.get("origin",sides[1].s.culture),Watch.identity(sides[1].s,loser))
-	Clash.wound(sides[0].s.seed,now,winner,left)
+	# Honours raise the rank, not the strength left for the next duel.
+	if winner.rank<Watch.TOP and Clash.Research.has(sides[0].s,"honours"):winner.rank+=1
+	Clash.wound(sides[0].s,now,winner,left)
 	winner.wins+=1
 	fight.spots[Vector2i(signs[0],ids[0])]=d.at
 	if sides[0].has("town"):Annals.count(sides[0].s,"beaten")
@@ -122,14 +132,18 @@ static func over(fight:Dictionary,sides:Array,now:int) -> void:
 	fight.duels.clear()
 	fight.spots.clear()
 	fight.erase("spent")
+	fight.erase("shot")
 
 static func valid(fight,a:Dictionary,b:Dictionary,pairs:int,now:int) -> bool:
-	if not fight is Dictionary or fight.size()!=2+int(fight.has("spent")) or not fight.get("duels") is Array or not fight.get("spots") is Dictionary:return false
+	if not fight is Dictionary or fight.size()!=2+int(fight.has("spent"))+int(fight.has("shot")) or not fight.get("duels") is Array or not fight.get("spots") is Dictionary:return false
 	if fight.duels.size()>pairs:return false
 	if fight.has("spent"):
 		if not fight.spent is Array or not fight.spent:return false
 		for key in fight.spent:
 			if not key is Vector2i or key.x not in [-1,1] or key.y<0 or fight.spent.count(key)>1:return false
+	if fight.has("shot"):
+		if not fight.shot is Array or fight.shot.size()!=2 or not fight.shot[0] is int or not fight.shot[1] is int:return false
+		if fight.shot[0]<0 or fight.shot[1]<0 or fight.shot[1]>now or not Clash.Research.has(b.s,"crossbows"):return false
 	var used:=[{},{}]
 	for d in fight.duels:
 		if not d is Dictionary or d.size()!=7+int(d.has("odds"))+int(d.has("cover")) or not d.get("key") is int or d.key<0:return false

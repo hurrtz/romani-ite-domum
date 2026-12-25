@@ -47,6 +47,28 @@ static func western_quarry(town) -> void:
 	develop(town,[[-3,4,"quarry"]])
 	town.s.sites[lot(town,-3,4)].priority=true
 
+# Trees grow on meadow alone, and streets and houses take most of what the
+# first forester has in reach. A forester and a woodcutter move together to
+# where the most open meadow is left.
+static func grove(town) -> void:
+	var quality:Callable=town.Forester.quality(town)
+	var best:=-1
+	var most:=0
+	for cell in town.open_land:
+		if town.can_build(cell,"forester",false)!="" or not town.spur(cell) and Shift.branch(town,cell)<0:continue
+		var room:=0
+		for ring in town.Trails.rings(cell,town.Trails.REACH.forester):
+			for n in ring:room+=int(quality.call(n)>=0)
+		if room>most:
+			most=room
+			best=cell
+	assert(best>=0)
+	for kind in ["forester","lodge"]:
+		var cell:=choose(town,kind,best)
+		entrance(town,cell)
+		assert(town.build(cell,kind)=="")
+		town.s.sites[cell].priority=true
+
 const FORGES:=[[-11,-2,"armourer"],[-11,-1,"swordsmith"],[-11,0,"shieldmaker"],[-9,0,"cordwainer"]]
 
 # The forges get automatic spurs; the old square-grid cart track is gone.
@@ -57,6 +79,7 @@ static func southern_road(town) -> void:
 	if town.of_kind("armourer")<0:armoury(town)
 
 	western_quarry(town)
+	grove(town)
 	# Every workshop gets its automatic spur to the nearest flag. The old
 	# square-grid streets to the south and west cannot start at a flag now.
 	develop(town,HARVEST)

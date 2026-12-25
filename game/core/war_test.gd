@@ -6,6 +6,7 @@ const G=Town.G
 const War=Town.Invasion
 const Clash=War.Clash
 const Watch=Town.Garrison
+const Forts=preload("../tests/forts.gd")
 
 func _init() -> void:
 	odds()
@@ -52,14 +53,9 @@ func odds() -> void:
 		assert(absf(won/4000.-Clash.chance(pair[0],pair[1]))<.03)
 	assert(is_equal_approx(Clash.chance(4,9)+Clash.chance(9,4),1.))
 
-func begin():
-	var town:=Town.new()
-	town.begin_free(144,"battle",0,Town.Options.STANDARD,[{"level":0,"culture":2}])
-	return town
-
 # A recruit takes the place of the dead, and nobody else changes number.
 func places() -> void:
-	var town=begin()
+	var town=Forts.begin()
 	var s:Dictionary=town.s
 	var people:int=s.people.size()
 	Clash.slay(town,s.guards[7])
@@ -68,7 +64,7 @@ func places() -> void:
 	var g:=Watch.recruit(s,G.HOME)
 	assert(g.id==7 and is_same(s.guards[7],g) and s.guards.size()==46)
 	g=s.guards[3]
-	Clash.wound(s.seed,s.tick,g,1)
+	Clash.wound(s,s.tick,g,1)
 	assert(Clash.health(g)==1 and g.mend>s.tick)
 	for i in 400:Watch.advance(town)
 	assert(g.hurt==2)
@@ -76,40 +72,6 @@ func places() -> void:
 		s.tick+=1
 		Watch.advance(town)
 	assert(not g.has("hurt") and not g.has("mend"))
-
-# One manned fort each, ours beside theirs, and no road to either.
-func post(town,near:int,away:int,number:int,first:=0) -> int:
-	var best:=-1
-	for n in town.open_land:
-		if town.can_build(n,"fort",false)!="":continue
-		if best<0 or G.hops(n,near)-(G.hops(n,away))*.1<G.hops(best,near)-(G.hops(best,away))*.1:best=n
-	assert(best>=0)
-	var flag:=G.SIDE
-	town.put(best,"fort",true,true,flag)
-	town.s.roads[best+flag]=true
-	town.s.markers[best+flag]=true
-	town.s.sites[best].secured=true
-	town.s.sites[best].fixed=true
-	town.s.sites[best].beds=number
-	for i in number:town.s.guards[first+i].station=best
-	town.reindex()
-	return best
-
-func setup(ours:int,theirs:int) -> Array:
-	var town=begin()
-	var enemy=town.rivals[0]
-	enemy.s.regroup=1000000
-	var there:=post(enemy,G.HOME,enemy.s.home,theirs)
-	town.update_borders()
-	var here:=post(town,there,G.HOME,ours)
-	town.s.command=Watch.Command.START.duplicate()
-	town.s.command.attack=5
-	town.update_borders()
-	town.advance()
-	# Both know the ground already.
-	for t in [town,enemy]:
-		for n in t.s.land:t.s.sight[n]=Town.Vision.HERE
-	return [town,enemy,here,there]
 
 func settled(town) -> void:
 	var all:={}
@@ -138,7 +100,7 @@ func crowded() -> void:
 			if pairs.size()==3:Clash.lay(town.s,flag,pairs.pop_front(),town.s.tick,1,0,n)
 
 func conquest() -> void:
-	var both:=setup(6,1)
+	var both:=Forts.setup(6,1)
 	var town=both[0]
 	var enemy=both[1]
 	var here:int=both[2]
@@ -199,7 +161,7 @@ func conquest() -> void:
 
 # All of the attackers may die. Nobody comes home then.
 func holding() -> void:
-	var both:=setup(2,6)
+	var both:=Forts.setup(2,6)
 	var town=both[0]
 	var enemy=both[1]
 	for g in enemy.s.guards:g.rank=4
@@ -215,7 +177,7 @@ func holding() -> void:
 
 # A second garrison of the enemy, near enough to help.
 func beside(town,enemy,there:int,number:int) -> int:
-	var second:=post(enemy,there,G.HOME,number,20)
+	var second:=Forts.post(enemy,there,G.HOME,number,20)
 	town.update_borders()
 	town.advance()
 	assert(G.hops(second,there)<=War.AID)
@@ -230,7 +192,7 @@ func party(town) -> Dictionary:
 # one stays. They fight at the gate and walk home again.
 func neighbours() -> void:
 	for step in [5,0]:
-		var both:=setup(6,2)
+		var both:=Forts.setup(6,2)
 		var town=both[0]
 		var enemy=both[1]
 		var there:int=both[3]
@@ -263,7 +225,7 @@ func neighbours() -> void:
 
 # The fort has fallen before they are there. They turn round where they are.
 func latecomers() -> void:
-	var both:=setup(6,1)
+	var both:=Forts.setup(6,1)
 	var town=both[0]
 	var enemy=both[1]
 	var there:int=both[3]
@@ -290,7 +252,7 @@ func latecomers() -> void:
 	assert(not enemy.s.has("marches") and Watch.present(enemy.s,second).size()==6)
 
 func hall() -> void:
-	var both:=setup(6,0)
+	var both:=Forts.setup(6,0)
 	var town=both[0]
 	var enemy=both[1]
 	var home:int=enemy.s.home
@@ -320,7 +282,7 @@ func hall() -> void:
 # and at once: a game may be saved between any two ticks.
 func orphans() -> void:
 	for ours in [true,false]:
-		var both:=setup(6,6)
+		var both:=Forts.setup(6,6)
 		var town=both[0]
 		var enemy=both[1]
 		var from=town if ours else enemy
@@ -341,7 +303,7 @@ func orphans() -> void:
 		copy(town)
 
 func surrender() -> void:
-	var both:=setup(4,3)
+	var both:=Forts.setup(4,3)
 	var town=both[0]
 	var enemy=both[1]
 	assert(War.send(town,enemy,both[3],2)=="")
@@ -363,7 +325,7 @@ func surrender() -> void:
 # building falls. Nobody aims at a Hall or at the place they are storming.
 func stones() -> void:
 	const Catapult=Town.Catapult
-	var both:=setup(6,3)
+	var both:=Forts.setup(6,3)
 	var town=both[0]
 	var enemy=both[1]
 	var here:int=both[2]

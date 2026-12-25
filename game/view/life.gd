@@ -71,7 +71,7 @@ var scenery := []
 var trees := {}
 var channels := {}
 var piers := {}
-var farms := {}
+var farms := []
 var static_revision := -1
 var last_turn:=-1
 var season := -1
@@ -286,11 +286,7 @@ func create_groves() -> void:
 	var shape:=G.Shores.profile(model.s.seed,model.s.options)
 	var region:int=model.s.options.get("landscape",0)
 	var yards:=workplaces()
-	var cropland := {}
-	for each in troupe:
-		for beds in each.farms.values():
-			for plot in beds:
-				cropland[plot] = true
+	var tilled:=Husbandry.tilled(troupe.map(func(one):return one.town.s))
 	var rng := RandomNumberGenerator.new()
 	for cell in model.s.land:
 		rng.seed = hash(Vector2i(G.seed_key(cell),model.s.seed))
@@ -311,7 +307,7 @@ func create_groves() -> void:
 					var base:=beached(cell,p+Vector2(-19,9),shape,.35)
 					var size:=.54+(seed_value%7)*.035
 					if not cleared(yards,cell,base,Understory.PATCHES,shrub,size):scenery.append([base.y,"shrub",base,shrub,size])
-			"gate","cairn":continue
+			"gate","cairn","field":continue
 			"rock":
 				scenery.append([p.y,"prop",p,Pen.outcrop(model.s,cell),rng.randf_range(.85,1.14),cell])
 			_:
@@ -320,7 +316,7 @@ func create_groves() -> void:
 				if G.occupied(model.s,cell) or model.s.roads.has(cell):
 					continue
 				# Mountain, snow, lava, desert and swamp carry no meadow plants.
-				if cropland.has(cell) or not Ground.green(model.s,cell):
+				if tilled.has(cell) or not Ground.green(model.s,cell):
 					continue
 				if patch<.108 and not model.s.markers.has(cell):
 					var seed_value:=posmod(hash(Vector2i(G.seed_key(cell),model.s.seed)),4093)
@@ -451,7 +447,7 @@ func collect(objects: Array, jobs: Dictionary, own: bool) -> void:
 	if own:Fauna.collect(self,objects)
 	for cell in farms:
 		if visible_area.has_point(Lens.pos(cell)):
-			Husbandry.collect(self,objects,cell,farms[cell])
+			Husbandry.collect(self,objects,cell)
 	if own:Husbandry.fields(self,objects,visible_area.grow(70))
 	for cell in model.s.landmarks:
 		var place:Dictionary=model.s.landmarks[cell]
@@ -799,7 +795,7 @@ func draw_all(objects:Array,jobs:Dictionary,owners:PackedByteArray) -> void:
 				Activity.draw_worker(self,obj[3])
 			"doorstep":Doorstep.draw(self,obj[3],obj[4])
 			"bather":Bathing.draw(self,obj)
-			"field": Husbandry.crop(self,obj[2],obj[3],.82,obj[4])
+			"field": Husbandry.crop(self,obj[2],obj[3],.82,obj[4],obj[5])
 			"flock":
 				staff.cell=obj[3]
 				Husbandry.flock(self,obj[3],obj[2])

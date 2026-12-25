@@ -175,7 +175,7 @@ static func posts(town, cell: int) -> Array:
 		if b.has("captor") or not b.has("beds") or not b.ready or b.closing or not town.connected(site):
 			continue
 		var squad := Watch.roster(town.s,site)
-		if G.hops(cell,site) <= Watch.radius(b.kind,squad.size()):
+		if G.hops(cell,site) <= Watch.holds(town.s,site,squad.size()):
 			choices.append(site)
 	return choices
 
@@ -188,7 +188,7 @@ static func suggest(town, cell: int) -> Dictionary:
 			continue
 		var distance := G.hops(cell,site)
 		for size in range(1,town.Research.quarters(town.s,b.kind)+1):
-			if distance <= Watch.radius(b.kind,size):
+			if distance <= Watch.holds(town.s,site,size):
 				return {"placed":true,"cell":site,"staff":size,"kind":b.kind}
 	var rest := pending(town,cell)
 	var spare := {}
@@ -204,7 +204,7 @@ static func suggest(town, cell: int) -> Dictionary:
 		var plan := {}
 		for site in town.open_land:
 			var distance := G.hops(cell,site)
-			if distance > Watch.radius(kind,town.Research.quarters(town.s,kind)):
+			if distance > Watch.holds(town.s,site,town.Research.quarters(town.s,kind),kind):
 				continue
 			if town.can_build(site,kind,false) != "":
 				continue
@@ -212,7 +212,7 @@ static func suggest(town, cell: int) -> Dictionary:
 			if road.is_empty():
 				continue
 			var size := 1
-			while distance > Watch.radius(kind,size):
+			while distance > Watch.holds(town.s,site,size,kind):
 				size += 1
 			var score := 10.0 * size + 2.0 * road.size() + distance
 			if score >= best:
@@ -239,7 +239,7 @@ static func pending(town, cell: int) -> Dictionary:
 		var served := false
 		for site in town.s.sites:
 			var b: Dictionary = town.s.sites[site]
-			if b.has("beds") and not b.has("captor") and not b.closing and G.hops(place,site) <= Watch.radius(b.kind,1):
+			if b.has("beds") and not b.has("captor") and not b.closing and G.hops(place,site) <= Watch.holds(town.s,site,1):
 				served = true
 				break
 		if served:
@@ -248,7 +248,7 @@ static func pending(town, cell: int) -> Dictionary:
 		for site in town.open_land:
 			var distance := G.hops(place,site)
 			for kind in town.Book.GARRISONS:
-				if distance <= Watch.radius(kind,1) and town.can_build(site,kind,false) == "":
+				if distance <= Watch.holds(town.s,site,1,kind) and town.can_build(site,kind,false) == "":
 					plots.append(site)
 					break
 		if not plots.is_empty():
@@ -259,7 +259,7 @@ static func pending(town, cell: int) -> Dictionary:
 # take the last plot from which another place can be reached?
 static func strands(town, site: int, kind: String, rest: Dictionary) -> bool:
 	for place in rest:
-		if G.hops(place,site) <= Watch.radius(kind,1):
+		if G.hops(place,site) <= Watch.holds(town.s,site,1,kind):
 			continue
 		if rest[place].all(func(plot): return G.hops(plot,site) <= town.SPACING):
 			return true

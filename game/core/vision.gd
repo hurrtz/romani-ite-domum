@@ -30,7 +30,7 @@ static func rebuild(town) -> void:
 			circle(lit,cell,town.Harbours.REACH+BEYOND)
 		elif b.has("beds"):
 			var guards:int=town.on_watch(cell)
-			if guards:circle(lit,cell,town.Garrison.radius(b.kind,guards)+BEYOND)
+			if guards:circle(lit,cell,town.Garrison.holds(s,cell,guards)+town.Research.BEYOND[int(town.Research.has(s,"signals"))])
 		elif b.kind=="lookout" and b.ready and not b.closing and not b.paused and town.connected(cell) and town.Assignments.ready(b):
 			circle(exploring,cell,TOWER_REACH)
 	for cell in town.Allies.villages(s):circle(lit,cell,town.Allies.REACH+BEYOND)

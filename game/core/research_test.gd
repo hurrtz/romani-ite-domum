@@ -53,7 +53,7 @@ func tree() -> void:
 				assert(id not in seen and Book.GOODS.has(page["with"]) and page["with"]!=Research.PARCHMENT and page.deed.ends_with("."))
 				seen.append(id)
 		assert(seen.size()==Research.size(culture))
-	assert(Research.size(0)==20 and Research.size(1)==20 and Research.size(2)==20 and Research.size(3)==15)
+	assert(range(5).all(func(people):return Research.size(people)==30))
 	var s:Dictionary=town().s
 	var minutes:=0
 	var loads:=0
@@ -69,9 +69,9 @@ func opening() -> void:
 	assert(Research.choices(s)==[] and not Research.offered(s,"salvage"))
 	s=town([],0,[2,0,0,0,0,0]).s
 	assert(Research.choices(s)==["salvage"] and Research.offered(s,"roadbed") and not Research.offered(s,"saddles"))
-	assert(Research.counted([2,0,0,0,0,5],0)==7 and Research.counted([2,5,5,5,5,5],1)==17)
-	assert(Research.choices(town().s)==["salvage","nursery","marks","concrete","paving"] and Research.choices(town([],2).s)==["salvage","nursery","marks","turf","furs"])
-	assert(Research.unlock(s) and Research.choices(s)==["salvage","nursery","marks","concrete","paving"] and not Research.unlock(s))
+	assert(Research.counted([2,0,0,0,0,5],0)==7 and Research.counted([2,5,5,5,5,5],1)==27)
+	assert(Research.choices(town().s)==["salvage","nursery","marks","manure","signals","concrete","paving"] and Research.choices(town([],2).s)==["salvage","nursery","marks","manure","signals","turf","furs"])
+	assert(Research.unlock(s) and Research.choices(s)==["salvage","nursery","marks","manure","signals","concrete","paving"] and not Research.unlock(s))
 	# For nobody: no academy, for the opponents neither.
 	for off in [0,1]:
 		var sim:=Town.new()

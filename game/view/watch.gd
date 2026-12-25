@@ -28,6 +28,8 @@ const Atlas=preload("../core/landmarks.gd")
 const March=preload("march.gd")
 const Raid=preload("../core/counterattack.gd")
 const Duels=preload("duels.gd")
+const Freight=preload("freight.gd")
+const Embers=preload("embers.gd")
 
 static func enemy(s:Dictionary,camp:int) -> Dictionary:
 	return {"origin":s.landmarks[camp].id-Atlas.CULTURE,"rank":0}
@@ -67,6 +69,45 @@ static func collect(on, objects: Array) -> void:
 				continue
 			var here := Guard.present(s,cell).filter(func(g):return not on.fray.outdoors(s,g))
 			posts(on,objects,p,b,here)
+			for i in mini(b.stock.get("cattle",0),HERD.size()):
+				var spot:=beside(s,cell,HERD[i])
+				objects.append([spot.y+4,"show",spot,Freight.parcel.bind(on,"cattle",spot)])
+			if signalling(s,cell):
+				var foot:=beside(s,cell,BASKET)
+				objects.append([foot.y+1,"show",foot,basket.bind(on,foot,cell)])
+
+# Beside the walls: the basket of the signal fire (core/research.gd) and
+# what a cattle raid has brought (core/invasion.gd).
+const BASKET := Vector2(-50,10)
+const HERD := [Vector2(-60,26),Vector2(-40,32)]
+# A fortress is so much wider.
+const WIDER := Vector2(-30,26)
+const IRON := [Color("1f1b20"),Color("4a4148"),Color("7d6f70")]
+
+# On the ground before the walls, on the side away from the flag.
+static func beside(s:Dictionary,cell:int,at:Vector2) -> Vector2:
+	var b:Dictionary=s.sites[cell]
+	if b.kind=="citadel":at+=WIDER
+	if Lens.pos(cell+b.facing).x<Lens.pos(cell).x-1.:at.x*=-1.
+	return Lens.lift(s,Lens.pos(cell)+at)
+
+static func signalling(s:Dictionary,cell:int) -> bool:
+	return Guard.Research.has(s,"signals") and not Guard.present(s,cell).is_empty()
+
+# Three legs, a basket of iron straps and the logs burning in it.
+static func basket(on,p:Vector2,cell:int) -> void:
+	Pen.shade(on,p,1.1)
+	var rim:=p+Vector2(0,-17)
+	for foot in [Vector2(-6,0),Vector2(6,0),Vector2(1,3)]:
+		on.draw_line(p+foot,rim+Vector2(foot.x*.35,2),IRON[0],3.)
+		on.draw_line(p+foot,rim+Vector2(foot.x*.35,2),IRON[1],1.)
+	var beat:int=int(on.elapsed*14.)+cell*7
+	Pen.Frames.transform(on,rim+Vector2(0,1))
+	Pen.Frames.draw(on,Embers.Blaze,posmod(beat,Embers.Blaze.PER_BANK),Vector2.ZERO,.2)
+	Pen.Frames.transform(on,Vector2.ZERO)
+	on.draw_colored_polygon(PackedVector2Array([rim+Vector2(-8,-2),rim+Vector2(8,-2),rim+Vector2(4,5),rim+Vector2(-4,5)]),IRON[0])
+	for x in [-5,-1,3]:on.draw_line(rim+Vector2(x,-1),rim+Vector2(x*.6,4),Color("ff9a3a") if (beat/5+x)%3 else Color("d8552a"),1.)
+	on.draw_line(rim+Vector2(-8,-2),rim+Vector2(8,-2),IRON[2],1.)
 
 # Somebody small with all they carry: one plane about the feet (frames.gd).
 static func soldier(on, p: Vector2, g: Dictionary, v: Vector2, drill := false, left := false, size := 1.0, step:=-1, stairs:=0.) -> void:

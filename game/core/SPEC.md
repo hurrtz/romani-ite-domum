@@ -326,7 +326,7 @@ They help and decide nothing: none makes soldiers stronger or a trade produce mo
 
 ## Research
 
-**Decision · 2026-12-24** (owner). Each people has a [tree](research.gd) of discoveries in columns of five. Five subjects are shared by all, one for each chapter, and a sixth column belongs to one people alone. The first three subjects and the branches of Aurelia, the Fjord Clans and the Saffron League are in the game; the others follow, one people at a time.
+**Decision · 2026-12-24** (owner). Each people has a [tree](research.gd) of discoveries in columns of five. Five subjects are shared by all, one for each chapter, and a sixth column belongs to one people alone. That makes thirty for each people and fifty in all.
 
 | | Roads and building (everybody) | Aurelia’s own |
 | --- | --- | --- |
@@ -352,15 +352,31 @@ They help and decide nothing: none makes soldiers stronger or a trade produce mo
 | 4 | Tight kilns: four loads of coal from a log instead of three | Quilted armour: a recruit can wear cloth instead of mail |
 | 5 | Bellows: two loads of ore with one load of coal | Caravanserai: trade with a village brings one more of each good |
 
+| | Fields and water (everybody) | The Jade Rivers’ own |
+| --- | --- | --- |
+| 1 | Manure: every fourth harvest brings a second sheaf of grain | Paddies: farms also sow beside water and swamp |
+| 2 | Field channels: farms work fields three points away instead of two | Ever-normal granary: the exchange gives one more good for every pair |
+| 3 | Sourdough: every third sack of flour gives a second loaf | Paper: every further discovery needs no leather |
+| 4 | Hay meadows: cattle farms and stables need half the grain | Trip hammers: two tools from one iron bar |
+| 5 | Grafting: orchards and olive groves need no water | Crossbows: the first attacker at a gate arrives wounded |
+
+| | The watch (everybody) | The Torc Kindred’s own |
+| --- | --- | --- |
+| 1 | Signal fires: garrisons see six points beyond the border instead of three | Coppicing: trees near a woodcutter’s hut grow back from the stump |
+| 2 | Supply train: garrisons join an attack from seven points further away | Mead: honey can take the place of ale |
+| 3 | Shared forge: swordsmith and armourer get two batches from one iron bar | War paths: soldiers march a quarter faster |
+| 4 | Field surgeon: wounds heal twice as fast | Hill forts: garrisons beside a mountain claim one point more |
+| 5 | Battle honours: whoever wins a duel rises one rank | Cattle raid: a garrison you take has two cattle in its yard |
+
 - A town has one **academy** with one scholar and studies one thing at a time. The scholar needs no tool.
-- The first discovery takes 6 minutes at normal speed and 3 loads, every further one 2 minutes and one load more, whichever it is. Half of the loads, rounded up, are leather for parchment; the others are named by the discovery. Ten take two and a half hours, all thirty of a finished tree would take 17.
+- The first discovery takes 6 minutes at normal speed and 3 loads, every further one 2 minutes and one load more, whichever it is. Half of the loads, rounded up, are leather for parchment; the others are named by the discovery. Ten take two and a half hours, all thirty would take 17.
 - Each load lasts two minutes. Without the next one the scholar waits. Turning to something else loses nothing. A discovery stays when the academy goes.
 - Every island begins without any, for every town.
 - **What is open.** In the campaign the letter of a chapter opens the first option of its subject, every wish fulfilled one more, and the gate all of them, together with the own branch of the people played. That holds for every later island. In Free Play the player studies what is open. Opponents have their whole tree open.
 
 **Decision · 2026-12-24.** A road is paved to order by somebody with a spade from the nearest warehouse. They bring one stone for every two links that have none, lay it half a link at a time while the road stays in use, and go home. What is not needed goes back into the store. A road that is pulled up under their hands sends them home too.
 
-**Decision · 2026-12-24.** Opponents think of an academy after about 10, 20 and 27 minutes on Hard, Medium and Easy and begin to study some minutes later. They choose the wider bathhouse first when a winter is coming and they have one, then the branch of their people, then the rest, and leave for last what needs a workshop they lack. Then they build that workshop and everybody who supplies it. They never study what they do not use: ordered roads, ferries, ships, the smokehouse, the gold wash and trade with villages. They pull down an empty mine and dig elsewhere, so they do not go deeper either.
+**Decision · 2026-12-24.** Opponents think of an academy after about 10, 20 and 27 minutes on Hard, Medium and Easy and begin to study some minutes later. They choose the wider bathhouse first when a winter is coming and they have one, then the branch of their people, then the rest, and leave for last what needs a workshop they lack. Then they build that workshop and everybody who supplies it. They never study what they do not use: ordered roads, ferries, ships, the smokehouse, the gold wash, the exchange, orchards, mead and trade with villages. They pull down an empty mine and dig elsewhere, so they do not go deeper either.
 
 **Decision · 2026-12-24.** How the second pair works in detail:
 
@@ -374,11 +390,28 @@ They help and decide nothing: none makes soldiers stronger or a trade produce mo
 
 - With **rations** and **bellows** every second batch does without the meal or the coal. The workshop goes on ordering both.
 - In **deep galleries** a load takes four times as long. The miners strike as fast as ever, only more often, and eat one meal for it.
-- A **sign that stays** shows what was there when the geologist dug. It goes where a building or a flag is put.
+- A **sign that stays** shows what was there when the geologist dug. It goes where a building or a flag is put or a tree grows.
 - **Mud brick** leaves out the mines, which need planks for their shafts.
 - With **quilted armour** the barracks take mail as long as there is any, and cloth where only that can be had.
 
-The effects checks for the [first](research_test.gd), the [second](woods_test.gd) and the [third pair](mountain_test.gd) set every discovery beside the same island without it.
+**Decision · 2026-12-24.** How the fourth pair works in detail:
+
+- **Paddies** lie where a point touches swamp or up to two triangles of water and otherwise nothing but meadow. Still water stands in them behind a low bank. Most islands gain 10 to 27% more ground for grain, a large one in the wetlands 58%, one on the savanna only 4%. Without them farmers and foresters keep to points with meadow all around, as in Settlers II. Until now they also took swamp and desert.
+- With **paper** all loads of a study are the good that the discovery names, as many as before.
+- With **trip hammers** and **hay meadows** every second batch does without the iron or the grain.
+- **Crossbows** hit whoever steps forward first, once in every fight for a garrison, a Hall or a harbour, also when a village strikes back. It costs one hit and never the last one.
+
+**Decision · 2026-12-25.** How the last pair works in detail:
+
+- With **battle honours** the rank comes at once and the strength that goes with it only as the winner heals, so nobody gets tougher from one duel to the next.
+- The **shared forge** leaves out the shield maker, who works in wood and leather here.
+- A stump rests for eight minutes in **coppicing** and then becomes a young tree, only within reach of a working hut and only where a forester could plant. Close the hut, and the clearing stays open.
+- **Mead** goes for the drill hall, the smokehouse and the quartermaster. Each takes what it has more of.
+- **War paths** count for attacks, for help to another garrison and for battles with villages, there and back.
+- **Hill forts** stand no more than one point away from ground that touches a mountain.
+- The two **cattle** are led to the nearest store once a road leads to the garrison. If the enemy takes it back first, they are gone.
+
+The effects checks for the [first](research_test.gd), the [second](woods_test.gd), the [third](mountain_test.gd), the [fourth](sowing_test.gd) and the [fifth pair](muster_test.gd) set every discovery beside the same island without it.
 
 ## The island fair
 

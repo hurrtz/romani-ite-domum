@@ -24,7 +24,7 @@ func draw(on) -> void:
 	var list:=House.all_goods()
 	for i in list.size():
 		var spot:=area(i%House.STOCK*House.PLACE.x,floori(i/float(House.STOCK))*House.PLACE.y,House.PLACE.x-2,House.PLACE.y-2)
-		var hot:bool=on.register(spot,".good/"+list[i],"%s for %s"%[Book.quantity(list[i],sim.Surplus.LOT),Book.label(sim.Surplus.proceeds(list[i]))])
+		var hot:bool=on.register(spot,".good/"+list[i],"%s for %s"%[Book.quantity(list[i],sim.Surplus.LOT),Book.label(sim.Surplus.brings(sim.s,list[i]))])
 		House.place_at(on,spot,list[i],sim.reserve(list[i]),hot)
 		if good==list[i]:on.draw_rect(spot.grow(-1),on.RED,false,2.)
 	var y:=box.size.y-76

@@ -28,7 +28,8 @@ const SCHOOL:=[27,20,10]
 # Nobody lays roads to order here, sails, rows, smokes meat, washes gold or
 # trades with the villages, and empty mines make way for new ones, so that is
 # not worth a study.
-const IDLE:=["paving","canal","clinker","settlers","stockfish","marks","galleries","sluices","caravan"]
+const IDLE:=["paving","canal","clinker","settlers","stockfish","marks","galleries","sluices","caravan",
+	"granary","grafting","mead"]
 
 const WOOD:=["lodge","forester","saw"]
 const STOCK:=16

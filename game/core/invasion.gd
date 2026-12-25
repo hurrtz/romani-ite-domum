@@ -38,6 +38,8 @@ const BEHIND:=3.
 # From how far garrisons help each other (nofAttacker.cpp:533).
 const AID:=14
 const Artifacts:=preload("artifacts.gd")
+# What stands in the yard of a garrison after a cattle raid (research.gd).
+const CATTLE:=2
 
 static func name_of(s:Dictionary) -> String:
 	return Frontier.Peoples.NAMES[s.culture]+" "+str(s.get("seat",0)) if s.has("seat") else "Your town"
@@ -125,7 +127,7 @@ static func defence(enemy,cell:int) -> Array:
 # from those who come to help. Rivals count only those inside, as in RttR.
 static func chance(town,crew:Array,enemy,cell:int,helpers:=[]) -> float:
 	var there:Array=defence(enemy,cell)+helpers
-	return Clash.chance(Clash.force(town.s,crew),Clash.force(enemy.s,there),Mettle.share(town.s,cell,Mettle.peoples(town.s,crew),Mettle.peoples(enemy.s,there),enemy.cosy.has(cell)))
+	return Clash.chance(maxi(1,Clash.force(town.s,crew)-int(Research.has(enemy.s,"crossbows"))),Clash.force(enemy.s,there),Mettle.share(town.s,cell,Mettle.peoples(town.s,crew),Mettle.peoples(enemy.s,there),enemy.cosy.has(cell)))
 
 # What the weather and the ground do to both sides there.
 static func reasons(town,crew:Array,enemy,cell:int,helpers:=[]) -> Array:
@@ -142,7 +144,7 @@ static func send(town,enemy,cell:int,count:int,weak:=false) -> String:
 	var groups:=Party.groups(s,crew)
 	for post in groups:
 		var path:Array=troops.paths[post]
-		columns[post]={"post":post,"route":path,"grades":Party.Waytimes.profile(s,path),"crew":groups[post]}
+		columns[post]=Research.hasten(s,{"post":post,"route":path,"grades":Party.Waytimes.profile(s,path),"crew":groups[post]})
 	if not s.has("marches"):s.marches=[]
 	s.marches.append({"choice":"battle","cell":cell,"crew":crew,"columns":columns,"stage":"out","elapsed":0,"started":s.tick})
 	for id in crew:s.guards[id].away=true
@@ -312,7 +314,7 @@ static func summon(town,cell:int,attackers:int) -> void:
 	var m:={"choice":"aid","cell":cell,"crew":[],"columns":{},"stage":"out","elapsed":0,"started":s.tick}
 	for post in ready:
 		if ways.get(post,[]).size()<2:continue
-		m.columns[post]={"post":post,"route":ways[post],"grades":Party.Waytimes.profile(s,ways[post]),"crew":ready[post]}
+		m.columns[post]=Research.hasten(s,{"post":post,"route":ways[post],"grades":Party.Waytimes.profile(s,ways[post]),"crew":ready[post]})
 		m.crew.append_array(ready[post])
 	if not m.crew:return
 	for id in m.crew:s.guards[id].away=true
@@ -402,6 +404,7 @@ static func capture(town,enemy,m:Dictionary,players:Array) -> void:
 		turn_back(town,m)
 		return
 	town.occupy(cell,b)
+	if Research.has(s,"raid"):s.sites[cell].stock.cattle=CATTLE
 	var inside:Array=m.crew.slice(0,town.Research.quarters(s,kind))
 	for id in inside:
 		var g:Dictionary=s.guards[id]
@@ -417,4 +420,4 @@ static func capture(town,enemy,m:Dictionary,players:Array) -> void:
 	town.reindex()
 	Frontier.reconcile(players,[enemy,held])
 	enemy.notice("Watch",cell,"%s has taken your %s. The border has moved."%[name_of(s),town.Book.NAMES[kind].to_lower()],"defeat")
-	town.notice("Watch",cell,"Your soldiers have taken the %s of %s."%[town.Book.NAMES[kind].to_lower(),name_of(enemy.s)],"victory")
+	town.notice("Watch",cell,"Your soldiers have taken the %s of %s%s."%[town.Book.NAMES[kind].to_lower(),name_of(enemy.s)," and two cattle" if s.sites[cell].stock.has("cattle") else ""],"victory")

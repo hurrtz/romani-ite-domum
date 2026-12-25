@@ -6,6 +6,8 @@ import {Sheet, palette, pick, rnd, reseed, random} from './pixels.mjs'
 const soil=palette('522e31 713f2c 925337 a56735 bb7638 cd8c47 e3a557')
 const greens=palette('39442b 4a5b25 567229 609127 82a32f b1c236 dae153')
 const wheat=palette('76452b 9e5c25 b96e20 d58322 e39d2a f2ba36 f8d65d fff396')
+const water=palette('24424a 2f5860 3d6f74 568b88 86b3a8 c4dccb')
+const mud=palette('3d2f22 57432d 735a3a 917548')
 const ink=0x332332
 const clamp=x=>Math.max(0,Math.min(1,x))
 const round=Math.round
@@ -13,24 +15,57 @@ const lerp=(a,b,t)=>round(a+(b-a)*t)
 const mix=(a,b,t)=>[16,8,0].reduce((c,k)=>c+lerp((a>>k)&255,(b>>k)&255,t)*(1<<k),0)
 const field=new Sheet(128,96,8,8,[64,63])
 
-function furrows(s,frame){
+// A paddy: a low bank of mud all around, still water inside with the sky in
+// it, and the same stalks, each with its dark foot in the water.
+const inside=(x,y,k)=>Math.abs(x)/2+Math.abs(y-.5)<=k
+function paddy(s,frame){
+  for(let y=-26;y<=28;y++)for(let x=-52;x<=52;x++){
+    if(!inside(x,y,25.5)){
+      if(inside(x-3,y-3,25.5)&&y>0)s.dot(x,y,0x293926,107)
+      continue
+    }
+    if(!inside(x,y,22.5)){
+      const lit=y<0||inside(x,y,24)
+      s.dot(x,y,mud[(lit?2:0)+((x*7+y*13)%5===0?1:0)])
+      continue
+    }
+    // The far bank stands dark in the water, further out lies the sky.
+    const far=!inside(x,y+4,22.5)
+    s.dot(x,y,water[far?0:y+(x&1?3:-3)+(y&1?1:-1)>6?2:1])
+  }
+  for(let n=0;n<13;n++){
+    const y=-15+((n*17)%33),w=22-Math.abs(y)
+    if(w<5)continue
+    const x=round(-w+((n*29)%(2*w)))+round(Math.sin(frame*.1+n)*1.5)
+    const l=3+n%5
+    for(let i=0;i<l;i++)if(inside(x+i,y,21))s.dot(x+i,y,water[n%3?3:4])
+    if(n%3===0&&inside(x+l+1,y,21))s.dot(x+l+1,y,water[5])
+  }
+}
+
+function furrows(s,frame,wet=false){
   reseed(664)
+  if(wet)paddy(s,frame)
   const phase=frame/63
   const stalks=[]
   for(let n=0;n<12;n++){
     const u=-46+n*4,v=-1+n*2
     for(let i=0;i<48;i++){
       const x=u+i,y=v-i*.5
-      s.line(x+3,y+3,x+5,y+4,0x293926,107)
-      s.line(x,y,x+4,y+2,soil[rnd(1,2)])
-      s.line(x,y,x+2,y,soil[rnd(3,5)])
-      s.dot(x,y-1,soil[rnd(4,6)])
-      if(random()<.29)s.line(x,y,x+1,y+1,soil[2])
+      const earth=[rnd(1,2),rnd(3,5),rnd(4,6),random()<.29]
+      if(!wet){
+        s.line(x+3,y+3,x+5,y+4,0x293926,107)
+        s.line(x,y,x+4,y+2,soil[earth[0]])
+        s.line(x,y,x+2,y,soil[earth[1]])
+        s.dot(x,y-1,soil[earth[2]])
+        if(earth[3])s.line(x,y,x+1,y+1,soil[2])
+      }
       if(i%2!==n%2)continue
       stalks.push({x,y,h:rnd(10,17),offset:random(),lush:rnd(0,2),angle:rnd(-1,1)})
     }
   }
   for(const {x,y,h,offset,lush,angle} of stalks){
+    if(wet&&!inside(x,y,21))continue
     const l=clamp((x+44)/88)
     const sown=.135+l*.16
     const age=clamp((phase-sown-.024*offset)/(.48-sown))
@@ -43,6 +78,7 @@ function furrows(s,frame){
     const stem=mix(greens[1],wheat[1],ripe)
     const leaf=mix(greens[3+lush],wheat[3+lush],ripe)
     const edge=mix(greens[6],wheat[7],ripe)
+    if(wet)s.line(x,y+1,x+1,y+1,water[0])
     s.line(x,y,X,Y,stem)
     s.line(x+1,y-1,X+1,Y+1,leaf)
     if(z<4)continue
@@ -78,6 +114,9 @@ function furrows(s,frame){
 }
 for(let i=0;i<64;i++)furrows(field.frame(i),i)
 field.save('furrows')
+const pool=new Sheet(128,96,8,8,[64,63])
+for(let i=0;i<64;i++)furrows(pool.frame(i),i,true)
+pool.save('paddies')
 
 // The animals of the farms and of the air, eight frames to a row, with
 // their feet on the pivot:

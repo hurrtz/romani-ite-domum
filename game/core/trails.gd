@@ -4,6 +4,7 @@ const G = preload("grid.gd")
 const Atlas = preload("landmarks.gd")
 const Book = preload("catalog.gd")
 const Research = preload("research.gd")
+const Terrain = preload("terrain.gd")
 
 # Settlers II work radii in edges from the building (RttR
 # figures/nofFarmhand.cpp:40-65 with the first value of each
@@ -164,9 +165,7 @@ static func resource(s:Dictionary,kind:String) -> Callable:
 static func paths(s:Dictionary,start:int,kind:String) -> Array:
 	return targets(s,start,kind,resource(s,kind))
 
-# A point whose six triangles are meadow: no water and no mountain.
+# A point whose six triangles are meadow: no water, mountain, sand or swamp.
 # This is where trees and grain grow (TerrainDesc::isVital).
 static func vital(s:Dictionary,veins:Dictionary,n:int) -> bool:
-	if not s.land.has(n) or veins.has(n):return false
-	if not G.coast(s.land,n):return true
-	return 6==G.land_faces(G.offset(n),s.seed,G.Options.chart(s),G.Shores.profile(s.seed,s.options))
+	return s.land.has(n) and not veins.has(n) and Terrain.meadow(s,n)

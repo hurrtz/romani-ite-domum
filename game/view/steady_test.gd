@@ -7,11 +7,11 @@ const FRAMES:=6
 # figure that has fallen behind its place adds a fifth of its pace.
 const PACE:=26.5
 
-func site(sim,kind:String) -> void:
+func site(sim,kind:String,fresh:=false) -> void:
 	var best:=-1
 	var gap:=INF
 	for cell in G.near(G.HOME,7.):
-		if sim.can_build(cell,kind)!="":continue
+		if sim.can_build(cell,kind)!="" or fresh and sim.s.roads.has(cell+G.SIDE):continue
 		var d:float=G.pos(cell).distance_to(G.pos(G.HOME))
 		if d<gap:
 			gap=d
@@ -43,7 +43,9 @@ func run() -> void:
 	game.magnification=.52
 	for tick in 700:sim.advance()
 	# Open one new section after the original carriers have taken up duty.
-	site(sim,"mill")
+	var sections:int=sim.s.carriers.size()
+	site(sim,"mill",true)
+	assert(sim.s.carriers.size()>sections)
 	await process_frame
 	var life=game.world.life
 	var previous:={}

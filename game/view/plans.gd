@@ -202,8 +202,8 @@ func site(sim,plan:Dictionary) -> void:
 	var kind:String=plan.kind
 	var ok:bool=sim.can_build(cell,kind,false,plan.side)==""
 	if ok and kind in Book.GARRISONS:
-		var first:int=sim.Garrison.radius(kind,1)
-		for n in G.within(cell,sim.Garrison.radius(kind,sim.Research.quarters(sim.s,kind))):
+		var first:int=sim.Garrison.holds(sim.s,cell,1,kind)
+		for n in G.within(cell,sim.Garrison.holds(sim.s,cell,sim.Research.quarters(sim.s,kind),kind)):
 			if not sim.s.land.has(n) or sim.territory.has(n):continue
 			var early:=G.hops(cell,n)<=first
 			draw_circle(pin_at(n),6.,Color("325140c4"))

@@ -37,7 +37,7 @@ static func owned(town,n:int) -> bool:
 		if G.hops(n,cell)<=town.Harbours.REACH:return true
 	for cell in town.s.sites:
 		var guards:int=town.on_watch(cell)
-		if guards and G.hops(n,cell)<=town.Garrison.radius(town.s.sites[cell].kind,guards):return true
+		if guards and G.hops(n,cell)<=town.Garrison.holds(town.s,cell,guards):return true
 	return false
 
 static func landing(town,n:int) -> bool:

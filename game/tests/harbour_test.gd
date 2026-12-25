@@ -63,6 +63,8 @@ func _init() -> void:
 			# The final sailing consumes twelve loaves and eight fish.
 			# Secure them ahead of regular ships and household suppers.
 			s.sites[site.cell].priority=true
+			# Forty ships and the crossing take more wood than one forester grows.
+			Plan.Layout.grove(sim)
 		# Fund the first trade fleet, then let the shipyard go first
 		# until launch. Keep the port busy afterwards.
 		s.sites[sim.of_kind("wharf")].priority=not s.ribbon or s.has("launch_tick")

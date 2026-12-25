@@ -21,6 +21,12 @@ const Guard:=Party.Watch
 const G:=Party.G
 # A little faster than on the march, in lengths of a link per tick.
 const PACE:=.4
+# A bolt from the wall: how many ticks it flies, from how high, and where it
+# hits.
+const FLIGHT:=preload("../art/flight_atlas.gd")
+const FLY:=2.5
+const WALL:=44.
+const CHEST:=16.
 # Whom a key means: a guard of a town, a host in a village, a raider.
 enum {OURS,HOST,RAIDER}
 
@@ -122,6 +128,8 @@ func scene(on,objects:Array,f:Dictionary,now:float,busy:={}) -> void:
 			walk.face=Guard.identity(who.s,g)
 			walk.door=gate if side>0 or f.entering else Vector2.INF
 			if f.home:swing(on,f.post,walk.at,gate)
+			if side<0 and f.fight.has("shot") and f.fight.shot[0]==id and now-f.fight.shot[1]<FLY:
+				objects.append([walk.at.y+30,"show",walk.at,bolt.bind(on,gate-Vector2(0,WALL),walk.at-Vector2(0,CHEST),(now-f.fight.shot[1])/FLY)])
 			if walk.at!=target:
 				objects.append([walk.at.y+2,"show",walk.at,stride.bind(on,walk)])
 			elif d:
@@ -130,6 +138,15 @@ func scene(on,objects:Array,f:Dictionary,now:float,busy:={}) -> void:
 				if side>0:objects.append([target.y+20,"show",target,Duels.contact.bind(on,place(f.flag,d.at),plan,Duel.beat(plan,now-d.since),1.)])
 			else:
 				objects.append([target.y,"show",target,idle.bind(on,target,walk,target.x>middle.x)])
+
+# The bolt from the wall that meets the first attacker (core/skirmish.gd).
+static func bolt(on,from:Vector2,to:Vector2,u:float) -> void:
+	var at:=func(k:float) -> Vector2:return from.lerp(to,k)-Vector2(0,6.*sin(PI*k))
+	var tip:Vector2=at.call(u)
+	var way:Vector2=tip-at.call(u-.05)
+	Pen.Frames.transform(on,tip,way.angle() if way.x>0 else (-way).angle(),Vector2(1 if way.x>0 else -1,1))
+	Pen.Frames.draw(on,FLIGHT,0,Vector2.ZERO)
+	Pen.Frames.transform(on,Vector2.ZERO)
 
 # Nobody jumps: whoever has a new place walks there.
 func step(key:Vector3i,target:Vector2,now:float,start:=Vector2.INF) -> Dictionary:

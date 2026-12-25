@@ -282,6 +282,9 @@ static func work(town, cell: int, old: float) -> String:
 # Every blow that lands on a shield or a body.
 func clashes(town, events: Array) -> void:
 	for f in Fray.fights(town):
+		if f.fight.has("shot"):
+			var flown:int=town.s.tick-f.fight.shot[1]
+			if crossed(flown-clampi(town.s.tick-tick,1,12),flown,1):events.append(["bow",Fray.door(f),f.post,3])
 		for d in f.fight.duels:
 			var age:int=town.s.tick-d.since
 			var before:=age-clampi(town.s.tick-tick,1,12)

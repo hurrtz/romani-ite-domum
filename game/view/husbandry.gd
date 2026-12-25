@@ -16,17 +16,29 @@ const Face = preload("heading.gd")
 # An animal moves in real seconds, three to one of the island's clock.
 const REAL := preload("../core/calendar.gd").REAL_SECONDS
 const FURROWS = preload("../art/furrows.png")
+const PADDIES = preload("../art/paddies.png")
 
 const Fields = preload("../core/fields.gd")
 
 # Working farms keep their hens; the crops are the real grain fields.
-static func plots(town) -> Dictionary:
-	var farms := {}
+static func plots(town) -> Array:
+	var farms := []
 	for cell in town.s.sites:
 		var b: Dictionary = town.s.sites[cell]
 		if b.kind=="farm" and b.ready and not b.closing:
-			farms[cell] = []
+			farms.append(cell)
 	return farms
+
+# The points around every farm, whoever owns it. Wild plants stay away from
+# there for good and do not come and go with each harvest.
+static func tilled(towns:Array) -> Dictionary:
+	var ground:={}
+	for s in towns:
+		for cell in s.sites:
+			if s.sites[cell].kind!="farm":continue
+			for ring in Fields.Trails.rings(cell,Fields.Trails.span(s,"farm")):
+				for n in ring:ground[n]=true
+	return ground
 
 # Sheet frames: 0-7 fresh furrows, 8-33 sprouting to green and gold,
 # 34-39 ripe, then reaped and stubble. A withered field browns away.
@@ -43,7 +55,7 @@ static func fields(on, objects: Array, area: Rect2) -> void:
 		var grown:=Fields.growth(s,cell,on.fraction)
 		var tint:=Color.WHITE
 		if grown>1.:tint=Color(.62,.52,.42,clampf(2.-grown,0.,1.)*.9+.1)
-		objects.append([p.y-40,"field",p,phase(s,cell,on.fraction),tint])
+		objects.append([p.y-40,"field",p,phase(s,cell,on.fraction),tint,PADDIES if Fields.Trails.Terrain.wet(s,cell) else FURROWS])
 
 static func animal(on, row: int, frame: int, p: Vector2, scale := 1.0, left := false, tint := Color.WHITE) -> void:
 	var src := Rect2(frame*128,row*128,128,128)
@@ -53,10 +65,10 @@ static func animal(on, row: int, frame: int, p: Vector2, scale := 1.0, left := f
 	Pen.Frames.cast(on,ANIMALS,Rect2(-32,-46,64,64),src,Vector2.ZERO)
 	Pen.Frames.transform(on,Vector2.ZERO)
 
-static func crop(on, p: Vector2, phase: float, scale: float, tint := Color.WHITE) -> void:
+static func crop(on, p: Vector2, phase: float, scale: float, tint := Color.WHITE, sheet: Texture2D = FURROWS) -> void:
 	var index := clampi(roundi(phase*63),0,63)
 	var src := Rect2(index%8*128,floori(index/8.0)*96,128,96)
-	on.draw_texture_rect_region(FURROWS,Rect2((p-Vector2(64,63)*scale).round(),Vector2(128,96)*scale),src,tint)
+	on.draw_texture_rect_region(sheet,Rect2((p-Vector2(64,63)*scale).round(),Vector2(128,96)*scale),src,tint)
 
 static func clock(town, cell: int, alpha: float) -> float:
 	var b: Dictionary = town.s.sites[cell]
@@ -69,7 +81,7 @@ const PAUSE := 6.4 # seconds from one place to the next
 const HEN := .95
 # On the ground before the walls, whichever way the house faces.
 const HENS := [Vector2(-28,24),Vector2(3,31)]
-static func collect(on,objects: Array,cell: int, beds: Array) -> void:
+static func collect(on,objects: Array,cell: int) -> void:
 	var barn := Lens.pos(cell)
 	for i in 2:
 		var t:float=on.elapsed*REAL+i*3.7+posmod(cell,11)

@@ -154,7 +154,7 @@ func dishes(on,y:float) -> void:
 func sale(on,y:float) -> void:
 	var item:String=building().sale.good
 	if item:
-		var back:Dictionary=sim.Surplus.proceeds(item)
+		var back:Dictionary=sim.Surplus.brings(sim.s,item)
 		exchange(on,at(6,y+17),{item:sim.Surplus.LOT},back)
 	on.button(area(148 if item else 74,y+2,140,30),"Change" if item else "Choose goods","open/sell/%d"%cell if may_order() else "block")
 

@@ -114,7 +114,7 @@ static func strongholds(town) -> Dictionary:
 	# The last defender may lie before the gate while the enemy walks in.
 	for n in town.s.sites:
 		var b:Dictionary=town.s.sites[n]
-		if b.has("beds") and (manned.has(n) or b.has("secured")) and b.ready and not b.closing and not b.has("captor"):posts[n]=town.Garrison.radius(b.kind,1)
+		if b.has("beds") and (manned.has(n) or b.has("secured")) and b.ready and not b.closing and not b.has("captor"):posts[n]=town.Garrison.holds(town.s,n,1)
 	return posts
 
 # RttR world/TerritoryRegion.cpp: a point belongs to the nearest manned

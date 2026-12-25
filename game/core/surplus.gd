@@ -2,6 +2,7 @@ extends RefCounted
 
 const G = preload("grid.gd")
 const Book = preload("catalog.gd")
+const Research = preload("research.gd")
 const RESERVES := [4,8,16,24,30]
 const LOT := 2
 const SECONDS := 9
@@ -18,6 +19,13 @@ static func proceeds(good:String) -> Dictionary:
 		"hide","cattle","leather","iron","pot","stone","coal":return {"grain":1}
 		"board","ore","honey","fruit","salt","log":return {"bread":1}
 		_:return {"log":1}
+
+# What this town gets for a pair.
+static func brings(s:Dictionary,good:String) -> Dictionary:
+	var goods:=proceeds(good)
+	if Research.has(s,"granary"):
+		for one in goods:goods[one]+=1
+	return goods
 
 static func list_goods(town, cell: int, good: String, keep: int) -> String:
 	var b: Dictionary=town.s.sites.get(cell,{})
@@ -58,7 +66,7 @@ static func work(town, cell: int, b: Dictionary) -> void:
 	b.progress+=town.STEP*town.pace(cell)
 	if b.progress+.0001<SECONDS:
 		return
-	var goods:=proceeds(b.sale.good)
+	var goods:=brings(town.s,b.sale.good)
 	town.consume(b,needs(b))
 	b.progress=0.0
 	b.output+=1

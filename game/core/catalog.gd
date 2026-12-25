@@ -135,7 +135,7 @@ const DESCRIPTIONS := {
 	"quarry": "Cuts stone from a nearby granite outcrop.",
 	"saw": "Saws each log into two planks.",
 	"house": "Small home for 4 residents. Supper speeds up carriers.",
-	"farm": "Sows and harvests grain fields within two points for the mill.",
+	"farm": "Sows and harvests the grain fields around it for the mill.",
 	"mill": "Grinds grain into sacks of flour.",
 	"oven": "Bakes a pair of loaves from one sack of flour.",
 	"pier": "Fishes from the shore within seven points. The fish runs out.",

@@ -26,7 +26,9 @@ func busy_hall() -> void:
 	var other := legal(town,"farm")
 	assert(town.build(other,"farm")=="")
 	var second: Dictionary = s.sites[other]
-	assert(Shift.until(town,func():return second.progress>0 and second.ready and farm.progress>0 and lodge.progress>0))
+	# Three rhythms seldom meet: wait for the farmers, with the woodcutter in
+	# service. The trees they fell are watched below.
+	assert(Shift.until(town,func():return second.ready and second.progress>0 and farm.progress>0 and lodge.get("crew",[]).size()==1))
 	var farmers := [farm.crew[0],second.crew[0]]
 	var cutter: int = lodge.crew[0]
 	var timber: int = lodge.output

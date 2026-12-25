@@ -197,7 +197,7 @@ static func signs(s:Dictionary) -> Dictionary:
 	var standing:={}
 	var stays:=Research.has(s,"marks")
 	for cell in s.get("signs",{}):
-		if (stays or s.signs[cell].until>s.tick) and not s.markers.has(cell) and not G.occupied(s,cell):standing[cell]=s.signs[cell]
+		if (stays or s.signs[cell].until>s.tick) and s.land.get(cell)=="" and not s.markers.has(cell) and not G.occupied(s,cell):standing[cell]=s.signs[cell]
 	return standing
 
 # RttR nofGeologist::isNodeGood: walkable, no sign, flag or tree on it.

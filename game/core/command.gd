@@ -5,6 +5,7 @@ extends RefCounted
 # ingameWindows/iwMilitary.cpp, gameData/SettingTypeConv.cpp:13).
 const G=preload("grid.gd")
 const Book=preload("catalog.gd")
+const Research=preload("research.gd")
 const SCALE:={"strong":5,"attack":5,"aid":5,"inner":8,"middle":8,"border":8}
 # GamePlayer.cpp:99-110.
 const START:={"strong":3,"attack":3,"aid":5,"inner":0,"middle":1,"border":8}
@@ -50,7 +51,7 @@ static func enemies(town) -> Dictionary:
 static func zone(town,post:int,foes:Dictionary) -> int:
 	var b:Dictionary=town.s.sites[post]
 	var room:int=town.Research.quarters(town.s,b.kind)
-	var own:int=town.Garrison.radius(b.kind,1)
+	var own:int=town.Garrison.holds(town.s,post,1)
 	var best:=FAR
 	for foe in foes:
 		if foe==post:continue
@@ -72,7 +73,7 @@ static func wanted(town,post:int,foes:Dictionary) -> int:
 # step beyond the usual reach.
 static func attackers(s:Dictionary,present:int,way:int) -> int:
 	if present<2:return 0
-	return maxi(0,(present-1)*setting(s,"attack")/SCALE.attack-maxi(0,way-REACH))
+	return maxi(0,(present-1)*setting(s,"attack")/SCALE.attack-maxi(0,way-REACH-(Research.TRAIN if Research.has(s,"train") else 0)))
 
 static func valid(s:Dictionary) -> bool:
 	if not s.has("command"):return true

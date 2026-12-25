@@ -9,7 +9,7 @@ var town
 var staff:=Workers.new()
 var channels:={}
 var piers:={}
-var farms:={}
+var farms:=[]
 var walkers:={}
 var carriers:={}
 var lifters:={}

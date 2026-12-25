@@ -21,8 +21,10 @@ const BRANCH:=5
 # In the order in which the campaign opens them. Whatever a discovery needs
 # stands before it, in its own subject or an earlier one.
 const SHARED:=[["salvage","roadbed","saddles","switchbacks","hypocaust"],["nursery","reserve","season","canal","clinker"],
-	["marks","rations","galleries","kilns","bellows"],[],[]]
-const PEOPLES:=[["concrete","crane","walls","tortoise","paving"],["brick","sluices","manuscripts","quilted","caravan"],["turf","settlers","shields","furs","stockfish"],[],[]]
+	["marks","rations","galleries","kilns","bellows"],
+	["manure","channels","sourdough","hay","grafting"],["signals","train","forge","surgeon","honours"]]
+const PEOPLES:=[["concrete","crane","walls","tortoise","paving"],["brick","sluices","manuscripts","quilted","caravan"],["turf","settlers","shields","furs","stockfish"],
+	["paddies","granary","paper","hammers","crossbows"],["coppice","mead","warpaths","hillforts","raid"]]
 const PAGES:={
 	"salvage":{"name":"Salvage","with":"board","deed":"Pulling down a building gives back half its planks and stone."},
 	"roadbed":{"name":"Roadbed","after":["salvage"],"with":"stone","deed":"Roads get wider and paved at 60% use instead of 80%."},
@@ -39,6 +41,16 @@ const PAGES:={
 	"galleries":{"name":"Deep galleries","after":["rations"],"with":"log","deed":"A mine that is worked out goes on at a quarter of its pace."},
 	"kilns":{"name":"Tight kilns","after":["nursery"],"with":"clay","deed":"A charcoal kiln gets four loads of coal from a log instead of three."},
 	"bellows":{"name":"Bellows","after":["kilns"],"with":"hide","deed":"A foundry smelts two loads of ore with one load of coal."},
+	"manure":{"name":"Manure","with":"grain","deed":"Every fourth harvest brings a second sheaf of grain."},
+	"channels":{"name":"Field channels","after":["manure"],"with":"stone","deed":"Farms work fields three points away instead of two."},
+	"sourdough":{"name":"Sourdough","after":["channels"],"with":"bread","deed":"Every third sack of flour gives a second loaf."},
+	"hay":{"name":"Hay meadows","after":["manure"],"with":"wool","deed":"Cattle farms and stables need half the grain."},
+	"grafting":{"name":"Grafting","after":["manure","nursery"],"with":"clay","deed":"Orchards and olive groves need no water."},
+	"signals":{"name":"Signal fires","with":"log","deed":"Garrisons see six points beyond the border instead of three."},
+	"train":{"name":"Supply train","after":["signals","saddles"],"with":"ration","deed":"Garrisons join an attack from seven points further away."},
+	"forge":{"name":"Shared forge","after":["train","bellows"],"with":"coal","deed":"A swordsmith and an armourer get two batches from one iron bar."},
+	"surgeon":{"name":"Field surgeon","after":["signals"],"with":"cloth","deed":"Wounds heal twice as fast."},
+	"honours":{"name":"Battle honours","after":["surgeon"],"with":"coin","deed":"Whoever wins a duel rises one rank."},
 	"concrete":{"name":"Concrete","with":"stone","deed":"Large and special buildings need a third less stone."},
 	"crane":{"name":"Tread crane","after":["concrete"],"with":"oil","deed":"Buildings go up a quarter faster."},
 	"walls":{"name":"Camp walls","after":["concrete"],"with":"board","deed":"Every garrison has room for one more soldier."},
@@ -49,6 +61,16 @@ const PAGES:={
 	"manuscripts":{"name":"House of manuscripts","after":["brick"],"with":"board","deed":"Every further discovery takes a quarter less time."},
 	"quilted":{"name":"Quilted armour","with":"cloth","deed":"A recruit can wear cloth instead of mail."},
 	"caravan":{"name":"Caravanserai","with":"harness","deed":"Trade with a village brings one more of each good."},
+	"paddies":{"name":"Paddies","with":"grain","deed":"Farms also sow beside water and swamp."},
+	"granary":{"name":"Ever-normal granary","after":["paddies"],"with":"pot","deed":"The exchange gives one more good for every pair."},
+	"paper":{"name":"Paper","with":"log","deed":"Every further discovery needs no leather."},
+	"hammers":{"name":"Trip hammers","with":"iron","deed":"A toolsmith makes two tools from one iron bar."},
+	"crossbows":{"name":"Crossbows","after":["hammers"],"with":"iron","deed":"The first attacker at each of your gates arrives wounded."},
+	"coppice":{"name":"Coppicing","with":"log","deed":"Trees near a woodcutter’s hut grow back from the stump."},
+	"mead":{"name":"Mead","after":["coppice"],"with":"honey","deed":"Honey can take the place of ale."},
+	"warpaths":{"name":"War paths","with":"boots","deed":"Soldiers march a quarter faster."},
+	"hillforts":{"name":"Hill forts","after":["warpaths"],"with":"stone","deed":"Garrisons beside a mountain claim one point more."},
+	"raid":{"name":"Cattle raid","after":["warpaths"],"with":"cattle","deed":"A garrison you take has two cattle in its yard."},
 	"turf":{"name":"Turf walls","with":"board","deed":"Guardhouses and watchtowers need no stone."},
 	"furs":{"name":"Furs","with":"hide","deed":"The cold does not slow anybody who works outdoors."},
 	"stockfish":{"name":"Stockfish","after":["furs"],"with":"fish","deed":"The smokehouse takes fish as well as meat."},
@@ -65,20 +87,28 @@ const USE:=.6
 const REACH:=12
 const CRANE:=1.25
 const GOODS:=["board","stone"]
-const SPREAD:={"forester":["nursery",2]}
+const SPREAD:={"forester":["nursery",2],"farm":["channels",1]}
 const FERRY:=9
 const HULL:=1.25
 const TURF:=["post","fort"]
 # Whatever stands in for another good in a workshop: [the discovery, the
 # good of the recipe, the other one].
-const INSTEAD:={"pantry":["stockfish","meat","fish"],"barracks":["quilted","mail","cloth"]}
+const INSTEAD:={"pantry":[["stockfish","meat","fish"],["mead","ale","honey"]],"barracks":[["quilted","mail","cloth"],["mead","ale","honey"]],
+	"quartermaster":[["mead","ale","honey"]]}
 # What a workshop needs only for every second batch, and what it does not
 # need any more. Miners eat whatever there is.
-const SPARED:={"mine":["rations",""],"coalpit":["rations",""],"goldpit":["rations",""],"granitepit":["rations",""],"foundry":["bellows","coal"]}
-const WITHOUT:={"pan":["sluices","fish"]}
+const SPARED:={"mine":["rations",""],"coalpit":["rations",""],"goldpit":["rations",""],"granitepit":["rations",""],"foundry":["bellows","coal"],
+	"ranch":["hay","grain"],"stable":["hay","grain"],"smith":["hammers","iron"],
+	"swordsmith":["forge","iron"],"armourer":["forge","iron"]}
+const WITHOUT:={"pan":["sluices","fish"],"orchard":["grafting","water"],"olive":["grafting","water"]}
 # One piece more: [the discovery, in every how many batches].
-const MORE:={"kiln":["kilns",1]}
+const MORE:={"kiln":["kilns",1],"farm":["manure",4],"oven":["sourdough",3]}
 const LEARNED:=.75
+# How far garrisons see beyond the border, how much further away they join an
+# attack, and what a march takes on war paths.
+const BEYOND:=[3,6]
+const TRAIN:=7
+const SWIFT:=.8
 
 static func on(s:Dictionary) -> bool:
 	return s.has("research")
@@ -161,13 +191,14 @@ static func loads(s:Dictionary) -> int:
 	return 3+s.research.made.size()
 
 # Parchment and the good that belongs to the subject by turns.
-static func load_at(id:String,index:int) -> String:
-	return PAGES[id]["with"] if index%2 else PARCHMENT
+# Whoever makes paper needs no parchment.
+static func load_at(s:Dictionary,id:String,index:int) -> String:
+	return PAGES[id]["with"] if index%2 or has(s,"paper") else PARCHMENT
 
 static func bill(s:Dictionary,id:String) -> Dictionary:
 	var result:={}
 	for i in loads(s):
-		var good:=load_at(id,i)
+		var good:=load_at(s,id,i)
 		result[good]=result.get(good,0)+1
 	return result
 
@@ -198,7 +229,7 @@ static func remaining(s:Dictionary) -> Dictionary:
 	var result:={}
 	if not id:return result
 	for i in range(paid(s,id),loads(s)):
-		var good:=load_at(id,i)
+		var good:=load_at(s,id,i)
 		result[good]=result.get(good,0)+1
 	return result
 
@@ -212,7 +243,7 @@ static func batch(town,cell:int) -> Dictionary:
 	var s:Dictionary=town.s
 	var id:=subject(s)
 	if not id or paid(s,id)>floori(done(s,id)*loads(s)):return {}
-	var good:=load_at(id,paid(s,id))
+	var good:=load_at(s,id,paid(s,id))
 	return {} if town.amount(cell,good) else {good:1}
 
 static func work(town,cell:int,b:Dictionary) -> void:
@@ -223,7 +254,7 @@ static func work(town,cell:int,b:Dictionary) -> void:
 	if not s.research.begun.has(id):s.research.begun[id]={"share":0.,"paid":0}
 	var now:Dictionary=s.research.begun[id]
 	if now.paid<=floori(now.share*loads(s)):
-		var good:=load_at(id,now.paid)
+		var good:=load_at(s,id,now.paid)
 		if not town.available(cell,good):
 			if not now.paid:tidy(s,id)
 			return
@@ -240,6 +271,14 @@ static func work(town,cell:int,b:Dictionary) -> void:
 static func tidy(s:Dictionary,id:String) -> void:
 	s.research.begun.erase(id)
 	if not s.research.begun:s.research.erase("begun")
+
+# Marches that set out on war paths keep their pace to the end.
+static func hasten(s:Dictionary,path:Dictionary) -> Dictionary:
+	if has(s,"warpaths"):path.swift=true
+	return path
+
+static func hastened(s:Dictionary,path:Dictionary) -> bool:
+	return not path.has("swift") or is_same(path.swift,true) and has(s,"warpaths")
 
 static func learn(town,id:String) -> void:
 	var s:Dictionary=town.s
@@ -307,7 +346,9 @@ static func spread(s:Dictionary,kind:String) -> int:
 
 # [the good of the recipe, what may stand in for it], or nothing.
 static func instead(s:Dictionary,kind:String) -> Array:
-	return INSTEAD[kind].slice(1) if INSTEAD.has(kind) and has(s,INSTEAD[kind][0]) else []
+	for swap in INSTEAD.get(kind,[]):
+		if has(s,swap[0]):return swap.slice(1)
+	return []
 
 # What a batch takes when nothing is spared or swapped.
 static func recipe(s:Dictionary,kind:String) -> Dictionary:
@@ -345,7 +386,7 @@ static func salvage(s:Dictionary,b:Dictionary) -> Dictionary:
 # ---- Saved islands -------------------------------------------------------
 
 static func site(s:Dictionary,b:Dictionary) -> bool:
-	if b.has("instead") and (not is_same(b.instead,true) or not b.ready or not INSTEAD.has(b.kind) or not has(s,INSTEAD[b.kind][0])):return false
+	if b.has("instead") and (not is_same(b.instead,true) or not b.ready or not instead(s,b.kind)):return false
 	if b.has("spared") and (not is_same(b.spared,true) or not b.ready or not SPARED.has(b.kind) or not has(s,SPARED[b.kind][0])):return false
 	return not b.has("deep") or is_same(b.deep,true) and b.ready and b.kind in MINES and has(s,"galleries")
 

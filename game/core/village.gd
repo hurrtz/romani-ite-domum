@@ -366,7 +366,7 @@ func claimable(change_cell := -1, staff := 0) -> Dictionary:
 		var number:=on_watch(cell,change_cell,staff)
 		if number == 0:
 			continue
-		for n in G.within(cell,Garrison.radius(s.sites[cell].kind,number)):
+		for n in G.within(cell,Garrison.holds(s,cell,number)):
 			if s.land.has(n):
 				land[n] = true
 	for cell in Allies.villages(s):

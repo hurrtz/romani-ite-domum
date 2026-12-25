@@ -18,6 +18,7 @@ const ROUND_TICKS := 24
 const TITLES := {"search":"Carrier", "offer":"Envoy", "battle":"Expedition", "caravan":"Caravan", "games":"Games team"}
 const MATCHES := ["battle","games"]
 const Terrain := preload("terrain.gd")
+const Research := preload("research.gd")
 const STAGES := {"packing":"Gathering supplies", "out":"Outbound", "meet":"At the landmark", "enter":"Moving in", "help":"Helping a neighbour", "back":"Coming home", "delivery":"Carrying the chest to the Hall"}
 
 # A funded party is committed. Allow its guards to come down from the
@@ -37,7 +38,7 @@ static func status(m:Dictionary) -> String:
 	return "Assembling at gate" if m.has("rally") else STAGES[m.stage]
 
 static func travel(path:Dictionary,back:bool) -> int:
-	return roundi(TILE_TICKS*Waytimes.length(path,path.route,back))
+	return roundi(TILE_TICKS*Waytimes.length(path,path.route,back)*(Research.SWIFT if path.has("swift") else 1.))
 
 static func duration(m:Dictionary) -> int:
 	var longest:=0
@@ -273,10 +274,11 @@ static func campaign(town,cell:int,size:int,selected:Array) -> String:
 	for post in companies:
 		if companies[post].size()>pool.share[post]:return "Some of the guards have to stay at their post"
 		var trail:=halt(pool.paths[post])
-		columns[post]={"post":post,"route":trail,"grades":Waytimes.profile(s,trail),"crew":companies[post]}
+		columns[post]=Research.hasten(s,{"post":post,"route":trail,"grades":Waytimes.profile(s,trail),"crew":companies[post]})
 	var lead:Dictionary=columns.values().front()
 	s.mission={"cell":cell,"post":lead.post,"choice":"battle","crew":crew,"route":lead.route,
 		"grades":lead.grades,"yard":lead.route.back(),"stage":"packing","elapsed":0,"rounds":[],"result":""}
+	Research.hasten(s,s.mission)
 	if columns.size()>1:s.mission.columns=columns
 	return ""
 
@@ -578,7 +580,7 @@ static func valid_columns(s:Dictionary,m:Dictionary) -> bool:
 		if not path.get("route") is Array or path.route.size()<2 or path.route.size()>MAX_WALK+1:return false
 		if path.route.front()!=post or not arrives(m,path.route) or not path.has("grades"):return false
 		if m.stage=="packing" and members[post].size()>force_size(s,post,m.cell):return false
-		if not passage(s,path) or not Waytimes.valid(s,path,path.route):return false
+		if not passage(s,path) or not Waytimes.valid(s,path,path.route) or path.has("swift")!=m.has("swift") or not Research.hastened(s,path):return false
 		if post==m.post and (path.route!=m.get("route") or path.grades!=m.get("grades")):return false
 	return true
 
@@ -651,7 +653,7 @@ static func valid(s: Dictionary) -> bool:
 		if not m.rally is int or m.rally<0 or m.rally>=assembly_ticks(s,m) or m.rally>s.tick:return false
 	if not m.get("route") is Array or m.route.size()<2 or m.route.front()!=m.post or not arrives(m,m.route):
 		return false
-	if not passage(s,m) or not Waytimes.valid(s,m,m.route):return false
+	if not passage(s,m) or not Waytimes.valid(s,m,m.route) or not Research.hastened(s,m):return false
 	if m.stage in ["out","back"] and m.elapsed >= duration(m):
 		return false
 	if not m.get("rounds") is Array or m.rounds.size()>5 or m.rounds.any(func(r): return not r is bool):

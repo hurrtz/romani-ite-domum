@@ -12,6 +12,30 @@ const DIG := 26/60.
 const PLANT := 20/60.
 const WATER := 20/60.
 
+# How long a stump rests before it puts out shoots (research.gd).
+const REST := 1600
+
+static func sprout(s:Dictionary,plot:int) -> void:
+	s.stumps.erase(plot)
+	s.regrowth[plot] = s.tick
+	s.land[plot] = "tree"
+	Wildlife.sprout(s,plot)
+
+# Coppicing: around a working hut the stumps grow into young trees again,
+# wherever a forester could plant one. Without the hut the ground stays open.
+static func coppice(town) -> void:
+	var s:Dictionary=town.s
+	if s.tick%50 or not s.stumps:return
+	var quality:=quality(town)
+	var ripe:=[]
+	for hut in s.sites:
+		var b:Dictionary=s.sites[hut]
+		if b.kind!="lodge" or not b.ready or b.closing or b.paused:continue
+		for n in s.stumps:
+			if s.tick-s.stumps[n]>=REST and G.hops(hut,n)<=Trails.span(s,"lodge") and town.territory.has(n) and n not in ripe and quality.call(n)>=0:ripe.append(n)
+	for n in ripe:sprout(s,n)
+	if ripe:town.refresh_land()
+
 # Every point a forester could walk to within reach, with its walk.
 static func paths(s: Dictionary, cell: int) -> Dictionary:
 	var area:=Trails.reach(s,cell,Trails.OUT)
@@ -109,12 +133,9 @@ static func work(town, cell: int, b: Dictionary) -> void:
 		# The point may have been taken while the forester walked
 		# (nofForester.cpp:84-97): then nothing is planted.
 		if s.land.get(plot)=="" and not G.occupied(s,plot) and not s.roads.has(plot) and not s.landmarks.has(plot):
-			s.stumps.erase(plot)
-			s.regrowth[plot] = s.tick
 			b.output += 1
 			s.planted = s.get("planted",0)+1
-			s.land[plot] = "tree"
-			Wildlife.sprout(s,plot)
+			sprout(s,plot)
 			town.refresh_land()
 	if b.progress+.0001>=ends.back():
 		b.erase("tending")

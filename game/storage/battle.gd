@@ -109,7 +109,7 @@ static func march(players:Array,t:Dictionary,m,away:Dictionary) -> bool:
 	var used:={}
 	for post in m.columns:
 		var column=m.columns[post]
-		if not post is int or not column is Dictionary or column.size()!=4 or column.get("post")!=post:return false
+		if not post is int or not column is Dictionary or column.size()!=4+int(column.has("swift")) or column.get("post")!=post or not Invasion.Research.hastened(t,column):return false
 		if not column.get("crew") is Array or not column.crew or not column.get("route") is Array:return false
 		var route:Array=column.route
 		if route.size()<2 or route.size()>Party.MAX_WALK+1 or route[0]!=post:return false

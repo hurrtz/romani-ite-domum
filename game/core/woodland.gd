@@ -63,8 +63,9 @@ static func finish(town, b: Dictionary) -> void:
 	if phase(b.harvest,b.progress) >= Phase.FALL:
 		var cell:int=b.harvest.tree
 		s.land[cell]=""
-		# A dated clearing is just a trace for the view. It owns
-		# nothing on the ground, consumes no space and never sprouts.
+		# A dated clearing is just a trace for the view. It owns nothing
+		# on the ground and takes no space. Only coppicing brings shoots
+		# (forester.gd).
 		s.stumps[cell]=s.tick
 		Wildlife.forget(s,cell)
 		town.refresh_land()

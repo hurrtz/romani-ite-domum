@@ -14,6 +14,7 @@ const Pen = preload("brush.gd")
 const Breeze = preload("breeze.gd")
 const Showers = preload("showers.gd")
 const Litter = preload("litter.gd")
+const Watch = preload("watch.gd")
 
 var sim
 # The other towns on the same land.
@@ -182,6 +183,10 @@ func lamps(town, padded: Rect2) -> void:
 	for r in town.sections.flags:
 		if r%4==2 and padded.has_point(Lens.pos(r)) and (town==sim or sim.sees(r)):
 			glow(Lens.ground(sim.s,r)+Pen.SCONCE,22,night*.46)
+	for cell in town.s.sites:
+		var p:Vector2=Lens.pos(cell)
+		if town.s.sites[cell].has("beds") and padded.has_point(p) and (town==sim or sim.sees(cell)) and Watch.signalling(town.s,cell):
+			glow(Watch.beside(town.s,cell,Watch.BASKET)-Vector2(0,24),52,night*(.72+.05*sin(seconds*9.+cell)))
 
 func _draw() -> void:
 	if not sim:

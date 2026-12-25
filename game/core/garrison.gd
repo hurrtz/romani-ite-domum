@@ -7,6 +7,7 @@ const Trails = preload("trails.gd")
 const Command = preload("command.gd")
 const Clash = preload("clash.gd")
 const Research = preload("research.gd")
+const Ground = preload("terrain.gd")
 # The five Settlers II ranks. Its names suit the Romans alone, so each people
 # has its own five for the same steps (owner's decision 2026-12-22).
 const RANKS := [
@@ -24,6 +25,8 @@ const COINS := {"picket":1,"post":2,"fort":4,"citadel":6}
 const LESSON := 100
 const LESSON_MORE := 300
 const RECRUIT_SECONDS := 22.0
+# How near the mountain has to be for a hill fort.
+const HILLS := 1
 # Settlers II: the headquarters opens with 46 privates beside its 52
 # helpers (RttR normal start, buildings/nobHQ.cpp:237). Owner's decision
 # 2026-12-22.
@@ -101,6 +104,12 @@ static func radius(kind: String, people: int) -> int:
 	if people < 1:
 		return 0
 	return Book.GARRISONS[kind].reach
+
+# The same for a place on the map. Hill forts beside a mountain reach one
+# point further (research.gd).
+static func holds(s: Dictionary, cell: int, people: int, kind: String = "") -> int:
+	var reach := radius(kind if kind else s.sites[cell].kind,people)
+	return reach+int(reach>0 and Research.has(s,"hillforts") and G.within(cell,HILLS).any(func(n):return Ground.MOUNTAIN in Ground.around(s,n)))
 
 static func origins(m:Dictionary) -> Dictionary:
 	if m.has("columns"):return m.columns

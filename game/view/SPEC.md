@@ -85,7 +85,7 @@ Draw discovered locations, people and party movement at their actual coordinates
 
 **Decision · 2026-12-22** (replaces two groups that rock against each other in the doorway). [Duels](duels.gd) are fought on open ground. **Decision · 2026-12-24.** An army halts two steps before a village and fights there, [up to two pairs at once](fray.gd); before an enemy building it fights around the flag. The others stand by and face the fight. Nobody jumps: everyone walks to the next opponent, in at the captured gate and home again ([check](fray_test.gd)). A spark marks a blow on shield or blade, a red one a hit, each with its own sound at that moment. The party arrives at its places in the line and leaves from them. [Whoever falls](fallen.gd) goes down from the reel of the last blow, stays there, turns into bones and is gone, all from the saved record and the clock ([check](fallen_test.gd)). In the battle for the two Halls the race panel shows the duel, as neither island has the place.
 
-Decorative grass and rubble leave their plots available. Workable outcrops are large, layered groups of granite. Seeded wildflowers, ferns, mushrooms and seed heads change with the season. Reeds favour the coast. New roads, sites and wheat plots replace low plants.
+Decorative grass and rubble leave their plots available. Workable outcrops are large, layered groups of granite. Seeded wildflowers, ferns, mushrooms and seed heads change with the season. Reeds favour the coast. New roads, sites and wheat plots replace low plants, and none grow on the ground a farm may plough next, so nothing pops up when a field is cleared.
 
 Snow settles and thaws over the winter. Match the covering on the ground, tree crowns, rocks and roofs. Keep characters, doors, flags and lamps visible. Scattered snow comes off a falling tree with the leaves. Art follows the clock without a seasonal penalty to production or movement.
 
@@ -215,6 +215,8 @@ On the water, keep the raised stern, lanterns and overlapping strakes legible ag
 **Decision · 2026-12-20.** Show only routes the island can use. The border, the paper chart and the plan share the same six sides. Turning the camera preserves the entrance the player chose. Test a new home facing each of the [six bearings in every community](facade_test.gd), then check [the real trips](walkway_test.gd) from the flag to the sill.
 
 ## Several towns
+
+**Decision · 2026-12-25.** What the last discoveries change can be seen. With signal fires an iron basket burns [before each garrison](watch.gd) that has somebody in it, by night with a glow. After a cattle raid two calves lie beside the walls until they are led away. Both keep to the side away from the flag, further out at a fortress. With crossbows a [bolt](fray.gd) flies from the top of the walls to the breast of the first attacker. Rivers' farms draw [paddies](husbandry.gd) with standing water between low banks where a field lies beside water or swamp. [Check the garrisons](outworks_test.gd).
 
 **Decision · 2026-12-24.** Draw all towns of a battle in [one picture sorted by depth](life.gd). Each keeps [its own memory of motion](cast.gd), and nature, animals and weather are there once. An island with one town looks exactly as before.
 

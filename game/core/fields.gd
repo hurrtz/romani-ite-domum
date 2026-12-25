@@ -7,6 +7,7 @@ extends RefCounted
 const G=preload("grid.gd")
 const Trails=preload("trails.gd")
 const Waytimes=preload("waytimes.gd")
+const Research=preload("research.gd")
 
 # Three times 1,100 GF of waiting and 16 GF of growing, then ripe for
 # 3,000-3,999 GF, then withering for 20 GF (noGrainfield.cpp:17-19,86-120).
@@ -46,7 +47,7 @@ static func ripe(s:Dictionary,cell:int) -> bool:
 
 static func count(town,cell:int) -> int:
 	var n:=0
-	for ring in Trails.rings(cell,Trails.REACH.farm):
+	for ring in Trails.rings(cell,Trails.span(town.s,"farm")):
 		for p in ring:
 			if town.s.land.get(p)=="field":n+=1
 	return n
@@ -54,7 +55,7 @@ static func count(town,cell:int) -> int:
 # Points in reach where grain grows or could be sown now.
 static func room(town,cell:int) -> int:
 	var n:=0
-	for ring in Trails.rings(cell,Trails.REACH.farm):
+	for ring in Trails.rings(cell,Trails.span(town.s,"farm")):
 		for p in ring:
 			if town.s.land.get(p)=="field" or sowable(town,p):n+=1
 	return n
@@ -74,7 +75,7 @@ static func sowable(town,n:int) -> bool:
 	# points of a large building may border a field (nofFarmer.cpp:78-85).
 	for d in G.FAN:
 		if s.sites.has(n+d) or s.land.get(n+d)=="field":return false
-	return Trails.vital(s,town.veins,n)
+	return Trails.vital(s,town.veins,n) or Research.has(s,"paddies") and not town.veins.has(n) and Trails.Terrain.wet(s,n)
 
 # Harvesting a ripe field is preferred to sowing (nofFarmer.cpp:144-157).
 static func quality(town) -> Callable:
@@ -122,7 +123,7 @@ static func work(town,cell:int,b:Dictionary) -> void:
 			job.grain=true
 			town.refresh_land()
 	if b.progress+.0001>=times(job).back():
-		if job.get("grain",false):town.deposit(b,{"grain":1})
+		if job.get("grain",false):town.deposit(b,Research.yields(s,b,{"grain":1}))
 		b.erase("farming")
 		b.progress=0.
 		Trails.rest(s,b)
@@ -161,7 +162,7 @@ static func valid(s:Dictionary) -> bool:
 		var job:Dictionary=b.farming
 		if not job.get("trail") is Array or job.trail.size()<3 or job.trail.front()!=cell or job.trail[1]!=cell+b.facing:return false
 		if not job.get("sow") is bool or not job.get("done") is bool:return false
-		if job.trail.size()-1>Trails.OUT or G.hops(cell,job.trail.back())>Trails.REACH.farm:return false
+		if job.trail.size()-1>Trails.OUT or G.hops(cell,job.trail.back())>Trails.span(s,"farm"):return false
 		if claims.has(job.trail.back()):return false
 		for i in range(1,job.trail.size()):
 			if not s.land.has(job.trail[i]) or job.trail[i]-job.trail[i-1] not in G.STEPS:return false

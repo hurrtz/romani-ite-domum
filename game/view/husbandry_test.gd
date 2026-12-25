@@ -18,7 +18,7 @@ func run() -> void:
 	var sim = game.sim
 	var barn: int = sim.of_kind("farm")
 	# The farm draws no stand-in beds: its crops are the real fields.
-	assert(Farm.plots(sim)[barn].is_empty())
+	assert(barn in Farm.plots(sim))
 	Shift.staff(sim,barn)
 	Shift.staff(sim,sim.of_kind("quarry"))
 	game.act("watch/"+str(barn))

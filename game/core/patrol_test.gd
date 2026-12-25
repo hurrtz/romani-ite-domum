@@ -50,7 +50,9 @@ func sample() -> void:
 	# Settlers II: the geologist keeps his trade and hammer in the Hall.
 	assert(p.trade=="Geologist" and p.tool=="chisel" and s.equipment.chisel==tools-1 and not s.has("patrols"))
 	var signs:=Patrol.signs(s)
-	assert(signs.size()==Patrol.SIGNS,str(signs.size()))
+	assert(s.signs.size()==Patrol.SIGNS and signs.size()>Patrol.SIGNS/2)
+	# A sapling of the forester takes the place of a sign.
+	for cell in s.signs:assert(signs.has(cell) or s.land[cell]=="tree")
 	var first:=Patrol.SEARCH
 	var found:=0
 	for cell in signs:

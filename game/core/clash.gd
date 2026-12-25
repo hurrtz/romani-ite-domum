@@ -53,21 +53,22 @@ static func chance(ours:int,theirs:int,odds:=EVEN) -> float:
 		total+=term
 	return minf(total,1.)
 
-static func wound(seed:int,now:int,g:Dictionary,left:int) -> void:
+static func wound(s:Dictionary,now:int,g:Dictionary,left:int) -> void:
 	g.hurt=HEALTH[g.rank]-left
-	if g.hurt:g.mend=now+rest(seed,now,g)
+	if g.hurt:g.mend=now+rest(s,now,g)
 	else:
 		g.erase("hurt")
 		g.erase("mend")
 
-static func rest(seed:int,now:int,g:Dictionary) -> int:
-	return Trails.ticks(MEND+posmod(hash([seed,now,g.id]),MEND_MORE))
+# A field surgeon has them well in half the time (research.gd).
+static func rest(s:Dictionary,now:int,g:Dictionary) -> int:
+	return Trails.ticks((MEND+posmod(hash([s.seed,now,g.id]),MEND_MORE))/(2 if Research.has(s,"surgeon") else 1))
 
 # Only those at home and out of the fight get better.
 static func heal(s:Dictionary,g:Dictionary) -> void:
 	if g.path or g.has("away") or g.has("outside") or s.tick<g.mend:return
 	g.hurt-=1
-	g.mend=s.tick+rest(s.seed,s.tick,g)
+	g.mend=s.tick+rest(s,s.tick,g)
 	if g.hurt<=0:
 		g.erase("hurt")
 		g.erase("mend")

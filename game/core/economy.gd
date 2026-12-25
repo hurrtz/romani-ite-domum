@@ -1030,6 +1030,7 @@ func advance() -> void:
 		Research.advance(self)
 		if Research.has(s,"reserve"):Wildlife.tend(self)
 		if Research.has(s,"season"):Fishery.refill(self)
+		if Research.has(s,"coppice"):Forester.coppice(self)
 	if s.has("burns"):Fire.advance(self)
 	if not s.has("home"):
 		Woodland.grow(s)

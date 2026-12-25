@@ -82,7 +82,8 @@ func column(on,c:int,x:float) -> String:
 		var step:=depth(id)*STEP
 		var row:=area(x+step,TOP+n*ROW,W-10-step,38)
 		var ink:Color=on.LOW if how<=State.WAITS else on.INK
-		for other in Research.PAGES[id].get("after",[]):
+		# What another subject has to offer first stands in the words below.
+		for other in Research.PAGES[id].get("after",[]).filter(func(one):return one in ids):
 			var from:=area(x+depth(other)*STEP+6,TOP+ids.find(other)*ROW+38,2,0).position
 			on.draw_rect(Rect2(from,Vector2(2,row.get_center().y-from.y+1)),ink)
 			on.draw_rect(Rect2(from.x,row.get_center().y-1,row.position.x-from.x,2),ink)
@@ -138,7 +139,7 @@ func goods(on,id:String,how:State,y:float) -> void:
 	var bill:=Research.bill(s,id)
 	var here:=academy()
 	var used:={}
-	for i in Research.paid(s,id):used[Research.load_at(id,i)]=used.get(Research.load_at(id,i),0)+1
+	for i in Research.paid(s,id):used[Research.load_at(s,id,i)]=used.get(Research.load_at(s,id,i),0)+1
 	var x:=32.
 	for good in bill:
 		on.good(good,at(x,y))

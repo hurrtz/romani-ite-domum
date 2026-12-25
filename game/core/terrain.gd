@@ -275,6 +275,20 @@ static func meadow(s:Dictionary,cell:int) -> bool:
 		if kind(s,face(cell,i))!=MEADOW:return false
 	return true
 
+# Wet ground with a dry side to walk on: beside swamp or water, and nothing
+# but meadow otherwise. Paddies lie here (research.gd). With more than two
+# triangles of water they would float.
+static func wet(s:Dictionary,cell:int) -> bool:
+	var dry:=0
+	var sea:=0
+	for i in 6:
+		match kind(s,face(cell,i)):
+			MEADOW:dry+=1
+			WATER:sea+=1
+			SWAMP:pass
+			_:return false
+	return dry>0 and dry<6 and sea<3
+
 # Meadow down to the waterline, but nothing else beside it.
 static func green(s:Dictionary,cell:int) -> bool:
 	for i in 6:
