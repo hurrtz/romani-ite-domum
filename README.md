@@ -1,6 +1,6 @@
 # Romani ite domum
 
-A private, offline settlement game for macOS. Choose one of five communities. Lead an island economy of 69 building types per people and 45 goods, watch carriers deliver each load and explore the coast.
+An offline settlement game for macOS. Choose one of five communities. Lead an island economy of 69 building types per people and 45 goods, watch carriers deliver each load and explore the coast.
 
 ## Play
 
@@ -79,4 +79,14 @@ For background work during a playtest, use `scripts/test` or `scripts/engine --h
 | `scripts/profile window` | Sample 180 frames after warm-up in nine scenes, including all five landscapes, at the fitted window size. Omit `window` to use 1440 × 900. |
 | `scripts/engine --headless --script res://tests/timing.gd` | Measure regular and dispatch ticks and hash the final state of an expanded village. |
 
-[Pixel art](artwork/SPEC.md) and [sound](game/audio/SPEC.md) include their generators. Playback and normal builds use the committed assets. No publishing or external hosting is configured.
+[Pixel art](artwork/SPEC.md) and [sound](game/audio/SPEC.md) include their generators. Playback and normal builds use the committed assets. The source lives at [github.com/hurrtz/romani-ite-domum](https://github.com/hurrtz/romani-ite-domum). There are no hosted builds.
+
+## Credits and licence
+
+The rules owe a great deal to [Return To The Roots](https://github.com/Return-To-The-Roots/s25client), the open source remake of The Settlers II, by its [contributors](https://github.com/Return-To-The-Roots/s25client/graphs/contributors). Its source showed how roads, carriers, building sites, garrisons, ships and many other things work, and gave many of the figures. Comments in the code and the design notes name the files each rule follows. Thank you!
+
+This game is written from scratch in GDScript and JavaScript. It contains no files of The Settlers II and none of Return To The Roots, and has no connection to the owners of The Settlers.
+
+- **Code and documentation:** Copyright (C) 2026 Tobias Winkler. Free software under the [GNU General Public License](LICENSE), version 2 or, at your option, any later version, like Return To The Roots. It comes without any warranty.
+- **Pictures, sounds and music:** Copyright (C) 2026 Tobias Winkler, all rights reserved. They are not covered by the GPL.
+- **Fonts:** [Cinzel](game/interface/fonts/Cinzel-OFL.txt) by Natanael Gama and [Alegreya Sans](game/interface/fonts/AlegreyaSans-OFL.txt) by Juan Pablo del Peral, both under the SIL Open Font License.
