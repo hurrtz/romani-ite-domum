@@ -4,8 +4,9 @@ extends RefCounted
 # buildings/nobMilitary.cpp). An army walks to one building. Everybody in
 # there comes out to fight, man against man, and whoever is beaten is dead.
 # With nobody left inside, the attackers move in and the border follows
-# them. The founding Hall is the town: once an enemy soldier is inside, all
-# of it burns (owner, 2026-12-24).
+# them, and what stands behind it is theirs (charter.gd). The founding Hall is
+# the town: once an enemy soldier is inside, the town has fallen, and the Hall
+# with all it holds belongs to the enemy (owner, 2026-12-26).
 const Party=preload("expedition.gd")
 const Research=preload("research.gd")
 const Skirmish=preload("skirmish.gd")
@@ -40,6 +41,8 @@ const AID:=14
 const Artifacts:=preload("artifacts.gd")
 # What stands in the yard of a garrison after a cattle raid (research.gd).
 const CATTLE:=2
+# So many stay in a Hall they have taken, as in a fortress.
+const KEEPERS:="citadel"
 
 static func name_of(s:Dictionary) -> String:
 	return Frontier.Peoples.NAMES[s.culture]+" "+str(s.get("seat",0)) if s.has("seat") else "Your town"
@@ -48,7 +51,7 @@ static func name_of(s:Dictionary) -> String:
 static func valid_target(enemy,cell:int) -> bool:
 	if enemy.s.has("lost"):return false
 	var b:Dictionary=enemy.s.sites.get(cell,{})
-	return cell==G.home(enemy.s) or (b.has("beds") and b.ready and not b.closing and b.has("secured"))
+	return G.hall(enemy.s,cell) or (b.has("beds") and b.ready and not b.closing and b.has("secured"))
 
 static func target(players:Array,cell:int):
 	for t in players:
@@ -165,13 +168,13 @@ static func raid(town,players:Array) -> void:
 		if other==town:continue
 		for n in other.s.sites:
 			if not town.sees(n) or not valid_target(other,n):continue
-			var open:bool=n==G.home(other.s) and defence(other,n).is_empty()
+			var open:bool=G.hall(other.s,n) and defence(other,n).is_empty()
 			targets.append([0 if open else 1+posmod(hash([s.seed,s.tick,s.seat,n]),1000),n,other])
 	targets.sort_custom(func(a,b):return a[0]<b[0])
 	for offer in targets.slice(0,6):
 		var troops:=pool(town,offer[2],offer[1])
 		if not troops.ids:continue
-		var wave:bool=offer[1]==G.home(offer[2].s) and troops.ids.size()*WAVE>=defence(offer[2],offer[1]).size()
+		var wave:bool=G.hall(offer[2].s,offer[1]) and troops.ids.size()*WAVE>=defence(offer[2],offer[1]).size()
 		if not wave and chance(town,troops.ids,offer[2],offer[1])<[.1,.3,.6][s.level]:continue
 		send(town,offer[2],offer[1],troops.ids.size())
 		return
@@ -214,7 +217,8 @@ static func tick(world,town,players:Array) -> void:
 static func alarm(players:Array) -> void:
 	for t in players:
 		for m in t.s.get("marches",[]):
-			if m.has("fight") and target(players,m.cell)==null:give_up(t,m)
+			var enemy=target(players,m.cell)
+			if m.has("fight") and (enemy==null or enemy==t or not valid_target(enemy,m.cell)):give_up(t,m)
 	dismiss(players)
 	var cells:={}
 	for t in players:
@@ -383,41 +387,50 @@ static func stranded(town,g:Dictionary,at:int) -> void:
 	if g.path.size()<2:Clash.slay(town,g)
 
 static func take(world,town,enemy,m:Dictionary,players:Array) -> void:
-	if m.cell==G.home(enemy.s):
-		turn_back(town,m)
-		Downfall.fall(world,enemy,players)
-		enemy.notice("Watch",m.cell,"%s has taken your Hall. The town burns."%name_of(town.s),"lost")
-		town.notice("Watch",m.cell,"The Hall of %s has fallen, and the town burns."%name_of(enemy.s),"won" if world==town and players.size()==1 else "victory")
-		if town!=world and enemy!=world:world.notice("Watch",m.cell,"%s has fallen to %s."%[name_of(enemy.s),name_of(town.s)],"won" if players.size()==1 else "border")
+	if m.cell!=G.home(enemy.s):
+		capture(town,enemy,m,players)
 		return
-	capture(town,enemy,m,players)
+	Downfall.fall(world,enemy,players,town)
+	move_in(town,m,town.Research.quarters(town.s,KEEPERS))
+	enemy.notice("Watch",m.cell,"%s has taken your Hall and everything in it. Your people flee."%name_of(town.s),"lost")
+	town.notice("Watch",m.cell,"The Hall of %s is yours, with everything in it. Its people flee."%name_of(enemy.s),"won" if world==town and players.size()==1 else "victory")
+	if town!=world and enemy!=world:world.notice("Watch",m.cell,"%s has fallen to %s."%[name_of(enemy.s),name_of(town.s)],"won" if players.size()==1 else "border")
 
-# The first of them is inside. As many follow as there are beds, and the
+# The first of them is inside. As many follow as there is room, and the
 # others go home (nobMilitary.cpp:1075, 1216).
-static func capture(town,enemy,m:Dictionary,players:Array) -> void:
+static func move_in(town,m:Dictionary,room:int) -> void:
 	var s:Dictionary=town.s
-	var cell:int=m.cell
-	var kind:String=enemy.s.sites[cell].kind
-	var held:Dictionary=enemy.territory
-	var b:Dictionary=enemy.cede(cell)
-	if not b:
-		turn_back(town,m)
-		return
-	town.occupy(cell,b)
-	if Research.has(s,"raid"):s.sites[cell].stock.cattle=CATTLE
-	var inside:Array=m.crew.slice(0,town.Research.quarters(s,kind))
+	var inside:Array=m.crew.slice(0,room)
 	for id in inside:
 		var g:Dictionary=s.guards[id]
-		g.erase("stand")
-		g.erase("away")
-		g.station=cell
-		g.arrived=s.tick
-	Watch.settle(Watch.roster(s,cell))
+		for field in ["stand","away","arrived","outside"]:g.erase(field)
+		g.station=m.cell
+		if s.sites[m.cell].has("beds"):g.arrived=s.tick
+	if s.sites[m.cell].has("beds"):Watch.settle(Watch.roster(s,m.cell))
 	m.crew=m.crew.slice(inside.size())
 	muster(m)
 	if m.crew:turn_back(town,m)
 	else:s.marches.erase(m)
 	town.reindex()
-	Frontier.reconcile(players,[enemy,held])
+
+# A garrison, or a Hall that is not the founding one of its town.
+static func capture(town,enemy,m:Dictionary,players:Array) -> void:
+	var s:Dictionary=town.s
+	var cell:int=m.cell
+	var kind:String=enemy.s.sites[cell].kind
+	var held:Dictionary=enemy.territory
+	var cells:Array=enemy.tenants(cell)
+	if not cells:
+		enemy.fall(cell)
+		turn_back(town,m)
+		return
+	var passed:Dictionary=enemy.cede(cells)
+	for n in passed:town.occupy(n,passed[n])
+	if kind!="hall":
+		s.sites[cell].secured=true
+		if Research.has(s,"raid"):s.sites[cell].stock.cattle=CATTLE
+	move_in(town,m,town.Research.quarters(s,KEEPERS if kind=="hall" else kind))
 	enemy.notice("Watch",cell,"%s has taken your %s. The border has moved."%[name_of(s),town.Book.NAMES[kind].to_lower()],"defeat")
-	town.notice("Watch",cell,"Your soldiers have taken the %s of %s%s."%[town.Book.NAMES[kind].to_lower(),name_of(enemy.s)," and two cattle" if s.sites[cell].stock.has("cattle") else ""],"victory")
+	town.notice("Watch",cell,"Your soldiers have taken the %s of %s%s."%[town.Book.NAMES[kind].to_lower(),name_of(enemy.s)," and two cattle" if s.sites[cell].stock.has("cattle") and Research.has(s,"raid") and kind!="hall" else ""],"victory")
+	if cells.size()>1:town.won(cells.slice(1))
+	Frontier.reconcile(players,[enemy,held])

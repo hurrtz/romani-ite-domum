@@ -11,6 +11,8 @@ import {Ink,add,sub,mul,mix,unit,local} from './carriers/ink.mjs'
 import {headgear} from './carriers/costume.mjs'
 import {dress} from './carriers/wardrobe.mjs'
 import {dye} from './carriers/dyes.mjs'
+import {snowed} from './snow.mjs'
+import {last} from './exhausted.mjs'
 
 const bone=dye('d9cba6',.6,[.16,.42,.62,.83]),hollow=0x2a201c,EDGE=0x33281f
 const VARIANTS=3
@@ -34,8 +36,8 @@ function long(r,a,b,thick,knob=thick*1.55){
   for(const p of [a,b])r.ball(p,knob,knob,knob,bone)
 }
 
-function skeleton(n,id,v,mirrored,dx){
-  const q=lain[v],p=drawn(11,pose(v),mirrored,dx),r=new Ink()
+function skeleton(id,q,k,mirrored,dx){
+  const p=drawn(id,k,mirrored,dx),r=new Ink()
   r.buried=true
   r.edge=EDGE
   const chest=local(p.base,p.Rs),pelvis=local(p.hips,p.Rp),m=mirrored?-1:1
@@ -145,7 +147,7 @@ function girdle(r,p,d){
     last=next
   }
   r.take()
-  r.ball(at(0,-.4,4.6),1.8,1.7,1.2,old(d.buckle??d.brass??d.helm,.2))
+  r.ball(at(0,-.4,4.6),1.8,1.7,1.2,old(d.buckle??d.brass??d.helm??d.leather,.2))
 }
 
 // Blades of grass that have grown up between the bones.
@@ -173,7 +175,7 @@ function remains(s,n,v,mirrored){
   const tilt=[[.1,-.06],[-.12,.03],[.05,.11]][v]
   board(s,n,...[add(c,[v*2,-.4,-v]),add(u,[0,tilt[0],0]),add(down,[0,tilt[1],0])].map(turn),{aged:rust,sunk:true,gap:v})
   s.pivot=[own[0]+cx,own[1]]
-  const {ink,p,skull:place}=skeleton(n,id,v,mirrored,-cx)
+  const {ink,p,skull:place}=skeleton(11,lain[v],k,mirrored,-cx)
   rag(ink,p,d,v)
   girdle(ink,p,d)
   const gear={...d,helm:old(d.helm,.3),brass:old(d.brass??d.helm,.25),scarf:old(d.scarf??d.cloth,.35),plume:old(d.plume,.45),crest:old(d.crest,.45),trim:old(d.trim,.3)}
@@ -194,41 +196,32 @@ function remains(s,n,v,mirrored){
   for(const [x,y] of [[[-58,8],[-33,6],[4,-7]],[[-66,4],[-28,5],[-14,-8]],[[-71,2],[-40,8],[-4,-3]]][v])tuft(s,m*x,y)
 }
 
-// A little snow on what lies there, as a picture of its own that the game lays over it: along the upper edges, in
-// patches on what is flat, and a drift here and there along the lower edge.
-const SNOW=[0xcfdde9,0xe4edf3,0xf8fbfd]
-function snowed(s,draw){
-  draw()
-  const {w,h,stride,data}=s,row=y=>(s.y+y)*stride+1+s.x*4
-  const solid=new Uint8Array(w*h),dark=new Uint8Array(w*h)
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-    const o=row(y)+x*4
-    solid[y*w+x]=data[o+3]===255?1:0
-    dark[y*w+x]=data[o]+data[o+1]+data[o+2]<190?1:0
-  }
-  for(let y=0;y<h;y++)data.fill(0,row(y),row(y)+w*4)
-  const grid=Array.from({length:40*30},()=>rnd(0,100)/100)
-  const noise=(x,y)=>{
-    const u=x/6,v=y/4,i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,at=(p,q)=>grid[(j+q)*40+i+p]
-    return (at(0,0)*(1-a)+at(1,0)*a)*(1-b)+(at(0,1)*(1-a)+at(1,1)*a)*b
-  }
-  const own=s.pivot
-  s.pivot=[0,0]
-  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
-    const k=y*w+x
-    if(!solid[k])continue
-    const n=noise(x,y)
-    let top=1
-    while(top<4&&solid[k-top*w])top++
-    if(n>.4&&top<=1+2.6*(n-.4)/.4&&top<4)s.dot(x,y,SNOW[top===1?2:1])
-    else if(n>.55&&!solid[k+w])s.dot(x,y,SNOW[0])
-    else if(n>.74&&!dark[k])s.dot(x,y,SNOW[n>.8?2:1])
-  }
+// Somebody of a town that has fallen lies where they have collapsed (exhausted.mjs): on the side, without a weapon.
+const sunk=[
+  {L:{hand:[52,1.8,3],el:[.5,.3,-1]},R:{hand:[38,1.8,20],el:[-.3,.4,1]},knees:[[.4,.1,1],[.3,.15,1]]},
+  {head:[[.6,.25,.75],[-.3,.75,.6]],skull:[45,4.4,3],L:{hand:[44,1.8,-15],el:[.3,.3,-1]},R:{hand:[34,1.8,19],el:[-.3,.4,1]},knees:[[.3,.1,1],[.5,.1,1]]},
+  {head:[[.8,.2,-.5],[.3,.5,.8]],L:{hand:[55,1.8,-7],el:[.6,.3,-1]},R:{hand:[45,1.8,19],el:[-.1,.4,1]},knees:[[.4,.1,1],[.3,.1,-1]],loose:true}
+]
+function lost(s,n,v,mirrored){
+  const q=sunk[v],m=mirrored?-1:1,own=s.pivot,cx=Math.round(last.hips[0])*m,id=[13,17,12][v]
+  const k={hips:[14,3,0],pelvis:[[.97,.01,-.18],[.1,.8,.6]],chest:[[.96,.03,-.24],[.14,.9,.4]],head:q.head??[[.93,.08,-.34],[.1,.5,.86]],
+    legs:{L:{ankle:[-9,2.2,5],knee:q.knees[0],foot:[[1,.2,.15],[-.2,.5,.8]]},R:{ankle:[-13,2.2,12],knee:q.knees[1],foot:[[1,.2,.1],[-.1,.6,.8]]}},
+    arms:{L:q.L,R:q.R}}
+  s.flip=1
+  const bones=joints(11,k).p
+  if(q.skull)bones.headC=bones.neck
+  shadow(s,bones,m,.62)
+  s.pivot=[own[0]+cx,own[1]]
+  const {ink,p}=skeleton(11,q,k,mirrored,-cx),d=dress(n,id)
+  rag(ink,p,d,v)
+  if(d.girdle||d.leather)girdle(ink,p,d)
+  ink.stamp(s,null)
   s.pivot=own
+  for(const [x,y] of [[[30,8],[2,7]],[[52,6],[16,-7]],[[38,9],[-10,-3]]][v])tuft(s,m*x,y)
 }
 
-const watch=[18,11,20,19],bones=banks.length*VARIANTS*2
-const stage=new Stage(108,72,10,(2*bones+banks.length*watch.length*2)/10,[54,58])
+const watch=[18,11,20,19],bones=banks.length*VARIANTS*2,shrouds=banks.length*watch.length*2
+const stage=new Stage(108,72,10,(4*bones+shrouds)/10,[54,58])
 stage.folk=true
 for(let n=0;n<banks.length;n++){
   for(let v=0;v<VARIANTS;v++)for(let dir=0;dir<2;dir++){
@@ -239,6 +232,11 @@ for(let n=0;n<banks.length;n++){
     stage.fine(draw)
     stage.frame(bones+i)
     stage.fine(()=>snowed(stage,draw))
+    const plain=()=>{reseed(6121+n*31+v);lost(stage,n,v,!!dir)}
+    stage.frame(2*bones+shrouds+i)
+    stage.fine(plain)
+    stage.frame(3*bones+shrouds+i)
+    stage.fine(()=>snowed(stage,plain))
   }
   for(const [row,id] of watch.entries())for(let dir=0;dir<2;dir++){
     stage.frame(2*bones+(n*watch.length+row)*2+dir)
@@ -246,5 +244,6 @@ for(let n=0;n<banks.length;n++){
   }
 }
 stage.save('remains')
-// Behind the bones lies the snow on them, and behind that the snow on those who have just fallen.
-appendFileSync('game/art/remains_atlas.gd','\nconst VARIANTS := '+VARIANTS+'\nconst SNOW := '+bones+'\nconst SHROUD := '+2*bones+'\n')
+// Behind the bones lies the snow on them, and behind that the snow on those who have just fallen. Then come the bones
+// of townsfolk, again with the snow on them.
+appendFileSync('game/art/remains_atlas.gd','\nconst VARIANTS := '+VARIANTS+'\nconst SNOW := '+bones+'\nconst SHROUD := '+2*bones+'\nconst LOST := '+(2*bones+shrouds)+'\n')

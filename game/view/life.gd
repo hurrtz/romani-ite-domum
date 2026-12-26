@@ -212,15 +212,15 @@ func prepare_art() -> void:
 	for cell in piers:
 		if model.s.sites[cell].kind=="yard":
 			Pen.Frames.prepare(Fleet.BUILD,Fleet.bearing(culture,piers[cell].axis))
-	for site in model.s.sites.values():
+	for cell in model.s.sites:
+		var site:Dictionary=model.s.sites[cell]
 		var kind: String = site.kind
 		if kind in Workshop.Book.HOMES:
 			var seats=Workshop.Porches.PEOPLE
 			Pen.Frames.texture(seats,culture*seats.PER_BANK)
 		if Workshop.Craft.YARDS.has(kind):
-			var sheet=Workshop.Craft.SECOND[kind][0] if Workshop.Craft.second(model.s,site) else Workshop.Craft.YARDS[kind]
-			if kind=="barracks":sheet=Workshop.Craft.training(site)
-			Pen.Frames.texture(sheet,Workshop.Craft.source(kind,culture,0))
+			var made:=Workshop.Craft.picture(model.s,cell,kind,0.,Workshop.Craft.second(model.s,site))
+			Pen.Frames.texture(made[0],made[1])
 		if not site.ready:
 			Pen.Frames.texture(Brigade.PEOPLE,culture*Brigade.PEOPLE.PER_BANK)
 			Pen.Frames.texture(Construction.WORKERS,culture*Construction.WORKERS.PER_BANK)
@@ -485,7 +485,8 @@ func collect(objects: Array, jobs: Dictionary, own: bool) -> void:
 			if fire.has("facing"):stand(objects,p,"fire",cell,fire,true)
 			else:objects.append([p.y,"fire",p,cell])
 	for cell in model.s.sites:
-		if model.s.sites[cell].closing:continue
+		# A Hall in the hands of the enemy is drawn with the town that holds it.
+		if model.s.sites[cell].closing or model.s.sites[cell].has("taken"):continue
 		var p := Lens.pos(cell)
 		if visible_area.has_point(p) or (G.hall(model.s,cell) and visible_area.grow(150.).has_point(p)):
 			var site: Dictionary = model.s.sites[cell]

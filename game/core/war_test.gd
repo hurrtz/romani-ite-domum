@@ -130,6 +130,7 @@ func conquest() -> void:
 		if G.hops(n,there)<G.hops(n,enemy.s.home)-2 and enemy.can_build(n,"well",false)=="":house=n
 	assert(house>=0 and enemy.build(house,"well",false)=="")
 	enemy.s.sites[house].ready=true
+	var facing:int=enemy.s.sites[house].facing
 	enemy.reindex()
 	town.update_borders()
 	copy(town)
@@ -162,7 +163,9 @@ func conquest() -> void:
 	assert(Watch.living(enemy.s).size()==foes-1 and town.s.graves.size()==fallen)
 	assert(Watch.roster(town.s,there).size()+Watch.roster(town.s,here).size()==6-(men-Watch.living(town.s).size()))
 	assert(town.territory.has(there) and town.s.markers.has(town.front(there)) and not enemy.s.roads.has(town.front(there)))
-	assert(enemy.s.burns.has(house) and not enemy.territory.has(house))
+	# The house behind it is ours now, unless border stones stand there.
+	assert(not enemy.s.sites.has(house) and not enemy.territory.has(house))
+	assert(town.s.sites.has(house)!=enemy.s.get("burns",{}).has(house) and town.s.sites.has(house)==town.gains(house,house+facing))
 	assert(town.s.guards.any(func(g):return g.get("wins",0)>0) and town.s.annals.beaten>=1)
 	settled(town)
 	twin=copy(town)
@@ -287,10 +290,12 @@ func hall() -> void:
 			copy(town)
 		if strays and not town.s.has("marches"):break
 	assert(not town.rivals and not town.s.foes and town.s.defeated.size()==1 and town.winner()=="You won")
-	assert(strays>3 and town.s.burns.has(home) and town.s.burns[home].kind=="hall")
+	assert(strays>3 and town.s.landings==[home] and not town.s.get("burns",{}).has(home))
 	assert(not town.s.guards.any(func(g):return g.has("away") or g.has("outside")))
 	assert(town.notices.any(func(n):return n.event=="won"))
-	for i in 800:town.advance()
+	for i in 1500:
+		town.advance()
+		if not town.s.has("strays"):break
 	assert(not town.s.has("burns") and not town.s.has("strays"))
 	copy(town)
 

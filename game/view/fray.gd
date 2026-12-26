@@ -144,7 +144,7 @@ func scene(on,objects:Array,f:Dictionary,now:float,busy:={}) -> void:
 			walk.origin=g.get("origin",who.s.culture)
 			walk.face=Guard.identity(who.s,g)
 			walk.door=gate if side>0 or f.entering else Vector2.INF
-			if f.home:swing(on,f.post,walk.at,gate)
+			if f.home:swing(on,f.home,f.post,walk.at,gate)
 			if side<0 and f.fight.has("shot") and f.fight.shot[0]==id and now-f.fight.shot[1]<FLY:
 				objects.append([walk.at.y+30,"show",walk.at,bolt.bind(on,gate-Vector2(0,WALL),walk.at-Vector2(0,CHEST),(now-f.fight.shot[1])/FLY)])
 			if walk.at!=target:
@@ -221,9 +221,9 @@ func retire(on,objects:Array,now:float,busy:Dictionary) -> void:
 func outdoors(s:Dictionary,g:Dictionary) -> bool:
 	return g.has("outside") or last.has(Vector3i(OURS,seat(s),g.id))
 
-static func swing(on,post:int,at:Vector2,gate:Vector2) -> void:
+static func swing(on,home:Dictionary,post:int,at:Vector2,gate:Vector2) -> void:
 	var near:=1.-smoothstep(12.,34.,at.distance_to(gate))
-	if near>0.:Doors.open_gate(on,post,near)
+	if near>0.:Doors.open_gate(on,post,near,home)
 
 static func role(face:int) -> int:
 	return Pen.WATCH[face%Pen.WATCH.size()]
@@ -267,8 +267,13 @@ static func fighter(on,p:Vector2,one:Dictionary,plan:Dictionary,age:float,side:i
 static func graves(on,objects:Array,now:float) -> void:
 	var town=on.model
 	var s:Dictionary=town.s
-	for body in s.get("graves",[]):
-		var p:=stand(body.cell,body.at,body.side)
+	# A town keeps the record of its own people who perish.
+	var bodies:Array=s.get("graves",[]).duplicate()
+	if s.get("mode")=="battle":
+		for other in town.rivals:bodies.append_array(other.s.get("graves",[]))
+	for body in bodies:
+		# Whoever dropped lies where they stood, and not on the ground of a duel.
+		var p:=place(body.cell,body.at) if body.has("trade") else stand(body.cell,body.at,body.side)
 		if not on.visible_area.has_point(p) or not town.sees(body.cell):continue
 		# Somebody has built there since.
 		var cell:=G.pick(G.project(G.offset(body.cell)+G.lattice(body.at)))
@@ -276,20 +281,37 @@ static func graves(on,objects:Array,now:float) -> void:
 		objects.append([p.y-4,"show",p,Fallen.draw.bind(on,p,body,now)])
 		# The grass stands up again after a while.
 		var left:float=1.-(now-body.since)/RECOVER
-		if left>0.:objects.append([p.y-9,"show",p,Duels.trodden.bind(on,place(body.cell,body.at),left,body.since)])
+		if left>0. and not body.has("trade"):objects.append([p.y-9,"show",p,Duels.trodden.bind(on,place(body.cell,body.at),left,body.since)])
 
-# The people of a fallen town run off and are seen no more.
+# The people of a fallen town come out of its doors one after the other and
+# run, until they can only walk, and then they drop (graves).
 static func strays(on,objects:Array,now:float) -> void:
 	for one in on.model.s.get("strays",[]):
+		if now<one.since:continue
 		var u:=Downfall.along(one,now)
 		var pose:=March.sample(one.path,u)
+		if u<1.:pose.origin+=leave(on,one,pose.origin,u)
 		if not on.visible_area.has_point(pose.origin) or not on.model.sees(Lens.pick(pose.origin)):continue
 		objects.append([pose.origin.y+2,"show",pose.origin,runaway.bind(on,one,pose,u)])
 
+# The first steps of somebody who was indoors lead from the door to the flag.
+# Where the house burns already, they come from under its eaves.
+static func leave(on,one:Dictionary,at:Vector2,u:float) -> Vector2:
+	var cell:int=one.path[0]
+	var s:Dictionary=on.model.s
+	var home:={}
+	for t in [on.model]+(on.model.rivals if s.get("mode")=="battle" else []):
+		if t.s.sites.has(cell):home=t.s
+	if not home and not s.get("burns",{}).has(cell):return Vector2.ZERO
+	var flag:=Lens.pos(one.path[1])-Lens.pos(cell)
+	var sill:=Doors.entry(home,cell) if home else flag*.375
+	var aside:=sill*clampf(1.-u/(1.-March.CURVE),0.,1.)
+	if home:swing(on,home,cell,at+aside,Lens.pos(cell)+sill)
+	return aside
+
 static func runaway(on,one:Dictionary,pose:Transform2D,u:float) -> void:
 	var p:=pose.origin
-	var look:int=role(one.who.id) if one.who.has("rank") else Errands.figure(one.who)
-	var left:float=clampf((one.path.size()-1-u)/1.5,0.,1.)
+	var look:=Fallen.look(one.who)
 	Pen.Frames.small(on,p.round())
-	Pen.Frames.draw(on,Pen.sheet(one.origin,look),Pen.body(look,Pen.Face.of(pose.x),Pen.Pose.WALK,Way.beat(one.path,u,false,Way.cycle(look))),p,1.,Color(1,1,1,left))
+	Pen.Frames.draw(on,Pen.sheet(one.origin,look),Pen.body(look,Pen.Face.of(pose.x),Pen.Pose.WALK,Way.beat(one.path,u,false,Way.cycle(look))),p)
 	Pen.Frames.full(on)

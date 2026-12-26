@@ -47,7 +47,7 @@ func refresh(player,paths) -> void:
 		var s:Dictionary=town.s
 		var name:={"culture":s.culture,"seat":s.seat}
 		for cell in s.sites:
-			if player.sees(cell) and not s.sites[cell].closing:known_sites[cell]=look(town,cell)
+			if player.sees(cell) and not s.sites[cell].closing and not s.sites[cell].has("taken"):known_sites[cell]=look(town,cell)
 		for cell in town.sections.flags:
 			if player.sees(cell):known_flags[cell]=name
 		for cell in s.roads:

@@ -43,6 +43,8 @@ func rows(on) -> Array:
 	list.append([134.,picture])
 	var words:=Facts.status(sim,cell)
 	if words:list.append([on.height_of(words,WIDTH,16)+6.,func(o,y):o.lines(words,at(0,0).x,at(0,y+16).y,WIDTH,16,o.INK if Facts.well(sim,cell) else o.WARN,0.,o.C)])
+	var past:=Facts.heritage(sim,cell)
+	if past:list.append([on.height_of(past,WIDTH,15)+4.,func(o,y):o.lines(past,at(0,0).x,at(0,y+15).y,WIDTH,15,o.DIM,0.,o.C)])
 	var slow:=Facts.hardship(sim,cell)
 	if slow:list.append([22.,func(o,y):o.centered(slow,area(0,y,WIDTH,20),16,o.WARN,o.normal)])
 	if Facts.built(sim,b)>=0.:list.append([18.,func(o,y):o.gauge(area(24,y+2,WIDTH-48,10),Facts.built(sim,b),o.GOOD)])
@@ -80,7 +82,7 @@ func picture(on,y:float) -> void:
 	var b:=building()
 	on.field(area(0,y,WIDTH,128))
 	if b.get("ruined",false):on.draw_texture_rect(Ruin,area(90,y+26,109,77),false)
-	else:on.portrait(b.kind,sim.s.culture,at(WIDTH*.5,y+64),Color.WHITE if b.ready else Color(1,1,1,.55))
+	else:on.portrait(b.kind,b.get("origin",sim.s.culture),at(WIDTH*.5,y+64),Color.WHITE if b.ready else Color(1,1,1,.55))
 	var rate:=Facts.rate(sim,b)
 	if rate>=0:
 		on.write("%d %%"%rate,at(9,0).x,at(0,y+21).y,17,on.INK,on.heavy)

@@ -335,7 +335,7 @@ static func source_point(town, cell: int, id: String) -> Vector2:
 		var path:Array=town.Granite.path(town,cell)
 		if path:return Lens.pos(path[-1])
 	if b.ready and SPOTS.get(b.kind,{}).has(id):
-		var n:int=town.s.culture
+		var n:=Places.walls(town.s,cell)
 		return Lens.pos(cell)+(Places.pivot(b.kind,n,Lens.side(b.facing))+SPOTS[b.kind][id]*Places.Way.FOLK_SIZE)*Places.axis(b.kind,n,Lens.side(b.facing))
 	if b.ready and b.kind in Anchors.BENCHES:
 		var bench:Dictionary=Anchors.BENCHES[b.kind]
@@ -345,16 +345,16 @@ static func source_point(town, cell: int, id: String) -> Vector2:
 		if b.kind=="apiary" and id=="honey" and u>.65:
 			tool=bench.ceramic
 		if b.kind=="butcher" and id in ["slice","chop"] and u>.14:tool.x+=12
-		return Lens.pos(cell)+(Places.pivot(b.kind,town.s.culture,Lens.side(b.facing))+tool)*side
+		return Lens.pos(cell)+(Places.pivot(b.kind,Places.walls(town.s,cell),Lens.side(b.facing))+tool)*side
 	if b.ready and (b.kind in ["well","oven","barracks"]):
 		var side:=Vector2(1 if absi(Lens.side(b.facing))==1 else -1,1)
 		var pin:Vector2
 		match b.kind:
 			"barracks":
 				var spots:={"straw":RangeWork.BUTT,"bow":RangeWork.RELEASE}
-				pin=Places.pivot("barracks",town.s.culture,Lens.side(b.facing))+spots.get(id,RangeWork.IMPACT)*Places.Way.FOLK_SIZE
-			"well":pin=Anchors.TROUGHS[town.s.culture]
-			_:pin=Anchors.OVENS[town.s.culture]
+				pin=Places.pivot("barracks",Places.walls(town.s,cell),Lens.side(b.facing))+spots.get(id,RangeWork.IMPACT)*Places.Way.FOLK_SIZE
+			"well":pin=Anchors.TROUGHS[Places.walls(town.s,cell)]
+			_:pin=Anchors.OVENS[Places.walls(town.s,cell)]
 		return Lens.pos(cell)+pin*side
 	return Lens.pos(cell)
 
@@ -399,7 +399,7 @@ func nearby(town, focus: int, center: Vector2, zoom: float, size: Vector2) -> Di
 		if at>tick and at<=s.tick and town.of_kind(kind)>=0:
 			var berth:int=town.of_kind(kind)
 			events.append(["sail",source_point(town,berth,"sail"),berth,2])
-	if tick>=0 and crossed(tick,s.tick,Calendar.FIRST_BELL,Calendar.BELL_PERIOD):
+	if tick>=0 and not s.sites[G.HOME].has("ruined") and crossed(tick,s.tick,Calendar.FIRST_BELL,Calendar.BELL_PERIOD):
 		events.append(["belfry",Lens.pos(G.HOME)+Approach.seat(s.culture,"hall",Lens.side(s.sites[G.HOME].facing))+Anchors.BELLS[s.culture],G.HOME,2])
 	visit(s,events)
 	clashes(town,events)

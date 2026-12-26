@@ -19,7 +19,7 @@ static func route(s:Dictionary,cell:int,t:float,span:float) -> Dictionary:
 	var f:=Craft.source("barracks",0,t/span)
 	if f<Sheet.LEAVING:return {}
 	var facing:int=Lens.side(s.sites[cell].facing)
-	var mark:=Craft.station("barracks",s.culture,facing,ROLE,Sheet.LEAVING-1,s.sites[cell])
+	var mark:=Craft.station("barracks",Craft.walls(s,cell),facing,ROLE,Sheet.LEAVING-1,s.sites[cell])
 	var path:=Way.yard(s,cell,mark)
 	var left:=(span-INSIDE-t)*Rounds.PACE
 	var length:=Way.span(path)
@@ -48,4 +48,4 @@ static func _draw(on,cell:int,pose:Dictionary) -> void:
 	var p:Vector2=pose.point
 	on.staff.mark(cell,ROLE,p)
 	Pen.shade(on,p,1.6)
-	Pen.person(on,on.model.s.culture,ROLE,pose.dir,Pen.Pose.WALK if pose.walking else Pen.Pose.GREET,pose.frame,p)
+	Pen.person(on,Craft.walls(on.model.s,cell),ROLE,pose.dir,Pen.Pose.WALK if pose.walking else Pen.Pose.GREET,pose.frame,p)

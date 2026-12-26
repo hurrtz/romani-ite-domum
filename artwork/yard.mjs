@@ -1,6 +1,7 @@
 import {appendFileSync} from 'node:fs'
 import {Stage,worker,grip,complexion,poses} from './stage.mjs'
 import {banks as suffixes,cultures,staged} from './identity.mjs'
+import {packSeparate} from './atlas.mjs'
 import {kinds,sheets} from './carriers/wardrobe.mjs'
 
 export const ink=0x342333,wood=0x6a2f2c,oak=0xa95532,sun=0xe99648,light=0xffdb86
@@ -63,7 +64,8 @@ export function beam(s,x,y,w,h){
   rivet(s,x+2,y-h+3)
 }
 
-export function sheet(name,frames,draw,paused=null,regional=false,headroom=0){
+// `fitted` is a yard whose work reaches into the building: it is drawn once more for each house in other hands.
+export function sheet(name,frames,draw,paused=null,regional=false,headroom=0,fitted=false){
   // Idle is row zero's first frame. The timing comes from the recipe.
   const stage=banks=>new Stage(128,72+headroom,16,frames*banks/16,[64,53+headroom])
   const s=stage(cultures)
@@ -85,6 +87,23 @@ export function sheet(name,frames,draw,paused=null,regional=false,headroom=0){
   s.save(name,suffixes)
   footprints(name,cast)
   grounds(name,s,frames*cultures)
+  if(fitted){
+    // First the builders of the house, then whoever works there now, without the builders themselves.
+    const pairs=suffixes.flatMap((_,n)=>suffixes.flatMap((_,who)=>who===n?[]:[[n,who]])),spots=[]
+    packSeparate(i=>{
+      const part=stage(1),n=staged(...pairs[i])
+      Object.assign(part,{trade:s.trade,cast(){},joinery:regional||!paused?n:0})
+      for(let f=0;f<frames;f++){
+        part.frame(f)
+        draw(part,n,f,(f-1)/(frames-2))
+        spots.push(part.stands?.[f])
+      }
+      // The atlas counts in fine pixels.
+      part.pivot=part.pivot.map(v=>2*v)
+      return part
+    },name+'_guests',2,pairs.map(p=>'_'+p.join('')))
+    grounds(name+'_guests',{w:s.w,stands:spots},frames*pairs.length)
+  }
   if(!paused)return
   // The resident can leave while the work remains. Record the same
   // frame without a crew. Separate banks only where the mechanism

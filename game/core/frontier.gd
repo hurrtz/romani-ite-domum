@@ -119,9 +119,9 @@ static func strongholds(town) -> Dictionary:
 
 # RttR world/TerritoryRegion.cpp: a point belongs to the nearest manned
 # military building of all players, whoever built first. At equal distance
-# it stays with the one who has it. Everything on land that changes hands
-# is lost with it (GameWorld.cpp:416-444). earlier holds the land of a town
-# that has already given up a building in this step.
+# it stays with the one who has it. What stands on land that changes hands
+# goes over to the new owner (charter.gd, forfeit). earlier holds the land of
+# a town that has already given up a building in this step.
 static func reconcile(players:Array,earlier:=[]) -> void:
 	var posts:=players.map(strongholds)
 	var world=players.front()
@@ -171,13 +171,13 @@ static func divide(players:Array,posts:Array,earlier:Array) -> void:
 		var held:Dictionary=earlier[1] if earlier and is_same(earlier[0],town) else town.territory
 		if town.territory!=claims[i]:town.set_claim(claims[i])
 		moved.append(held)
-	# Everybody knows the new border before the first house burns.
+	# Everybody knows the new border before the first house changes hands.
 	for i in players.size():
 		var town=players[i]
 		if town.s.has("lost"):continue
 		for n in moved[i]:
 			if town.territory.has(n):continue
-			town.forfeit(moved[i])
+			town.forfeit(moved[i],players)
 			town.clear_ruins()
 			break
 
@@ -190,7 +190,9 @@ static func visit(players:Array) -> void:
 		town.counted=town.revision
 		fresh=true
 		var taken:={}
-		for group in [town.footprints,town.s.sites,town.s.get("burns",{}),town.entrances]:
+		# Of a town whose Hall was taken only the fires are left.
+		var gone:bool=town.s.sites[G.home(town.s)].has("taken")
+		for group in [town.s.get("burns",{})] if gone else [town.footprints,town.s.sites,town.s.get("burns",{}),town.entrances]:
 			for n in group:taken[n]=true
 		for n in town.s.landmarks:
 			if town.Landmarks.blocks(town.s,n):taken[n]=true

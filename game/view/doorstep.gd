@@ -20,15 +20,15 @@ static func role(kind:String) -> int:
 
 # Inside the house, behind the closed door: waiting there for room at
 # the flag, or not yet through the door.
-static func indoors(s:Dictionary,b:Dictionary,motion:Dictionary) -> bool:
-	return Step.from_door(s,b.kind) and motion.walk<=0.
+static func indoors(s:Dictionary,cell:int,motion:Dictionary) -> bool:
+	return Step.from_door(s,cell) and motion.walk<=0.
 
 static func job(town,cell:int,alpha:float) -> Dictionary:
 	var b:Dictionary=town.s.sites[cell]
 	# A paused workshop still brings out what it has finished.
 	var motion:=Step.motion(town.s,cell,alpha,Lens.turn)
 	motion.role=role(b.kind)
-	motion.visible=not indoors(town.s,b,motion)
+	motion.visible=not indoors(town.s,cell,motion)
 	return motion
 
 static func collect(on,objects:Array,cell:int) -> void:

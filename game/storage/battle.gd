@@ -63,10 +63,14 @@ static func towns(s:Dictionary) -> Array:
 		for n in t.get("held",t.get("domain",{})):
 			if owned.has(n) or not s.land.has(n):return []
 			owned[n]=true
+		for n in t.sites:
+			if t.sites[n].has("cleared") or t.sites[n].has("ruined")!=(t.has("lost") and n==G.home(t)):return []
+			if t.sites[n].has("taken") and (not is_same(t.sites[n].taken,true) or not t.sites[n].has("ruined") or t.sites.size()+t.roads.size()>1):return []
+		# Where a Hall was taken, somebody else has built on by now.
+		if t.sites[G.home(t)].has("taken"):continue
 		for n in t.sites.keys()+t.roads.keys():
 			if cells.has(n):return []
 			cells[n]=true
-			if t.sites.has(n) and (t.sites[n].has("cleared") or t.sites[n].has("ruined")!=(t.has("lost") and n==G.home(t))):return []
 	return players
 
 const Invasion=preload("../core/invasion.gd")

@@ -230,7 +230,7 @@ func founding_homes(shore: bool) -> void:
 
 # Installed districts explicitly include their entrance flags. Player orders
 # get only the connections in the chosen preview.
-func put(cell: int, kind: String, ready: bool, district := true, facing := Entrances.AUTO) -> void:
+func put(cell: int, kind: String, ready: bool, district := true, facing := Entrances.AUTO, people := true) -> void:
 	if facing==Entrances.AUTO:facing=Entrances.district(s,cell)
 	if district and s.roads.has(cell+facing):s.markers[cell+facing]=true
 	if ready:s.earth[cell]=Relief.flat()
@@ -258,7 +258,7 @@ func put(cell: int, kind: String, ready: bool, district := true, facing := Entra
 		s.sites[cell].meals.fill(0)
 	if kind in Book.GARRISONS:
 		Garrison.prepare(s,s.sites[cell])
-	if s.has("people"):
+	if s.has("people") and people:
 		Residents.settle(s,cell)
 	if kind in Warehouses.KINDS and ready:Warehouses.register(s)
 
@@ -275,7 +275,7 @@ func reindex() -> void:
 	for cell in s.sites:
 		var b:Dictionary=s.sites[cell]
 		if b.kind in Book.CIVIC:
-			for shop in Book.CIVIC[b.kind].shops:patrons[shop]=cell
+			for shop in Book.CIVIC[b.kind].shops:patrons.get_or_add(shop,[]).append(cell)
 	sections = Sections.new(s)
 	assert(sections.complete)
 	for key in s.fortified.keys():
@@ -293,6 +293,7 @@ func reindex() -> void:
 	set_claim(coverage())
 	Climate.refresh(self)
 	Posts.stray(self)
+	if Research.on(s):Research.review(s)
 
 func set_claim(claim:Dictionary) -> void:
 	territory=claim

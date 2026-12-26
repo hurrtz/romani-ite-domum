@@ -31,6 +31,7 @@ func draw(on) -> void:
 	if houses:
 		for n in sim.s.sites:
 			var b:Dictionary=sim.s.sites[n]
+			if b.has("taken"):continue
 			var p:=Map.pos(sheet,n,extent()).round()
 			var big:bool=G.hub(sim.s,n)
 			var half:=Vector2(3,3) if big else Vector2(2,2)

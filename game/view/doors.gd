@@ -32,9 +32,9 @@ static func entry(s: Dictionary, cell: int) -> Vector2:
 static func landing(s: Dictionary, cell: int) -> Vector2:
 	return Approach.landing(s,cell,Lens.turn)
 
-static func open_gate(on, cell: int, level: float) -> void:
+# s is the town the building belongs to, the one that is drawn if not given.
+static func open_gate(on, cell: int, level: float, s:Dictionary=on.model.s) -> void:
 	if level<=0.:return
-	var s: Dictionary=on.model.s
 	var b: Dictionary=s.sites.get(cell,{})
 	if b.is_empty() or not b.ready or not list(Pen.style(s,b),b.kind): return
 	var key:=Vector2i(cell,place(Pen.style(s,b),b.kind).z)
@@ -126,7 +126,7 @@ static func visit(sim, cell: int, alpha: float, _door: Vector3i) -> float:
 	elif sim.Assignments.ready(b):
 		var step:float=0. if b.paused or not sim.connected(cell) else alpha
 		if b.has("errand"):
-			if Step.from_door(sim.s,b.kind) and not Step.waiting(b):
+			if Step.from_door(sim.s,cell) and not Step.waiting(b):
 				var motion:=Step.motion(sim.s,cell,alpha,Lens.turn)
 				level=ajar(motion.door)
 				if motion.heading>0. and not motion.down:level*=swing(motion.walk*b.errand.span)

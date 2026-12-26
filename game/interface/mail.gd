@@ -28,7 +28,7 @@ func draw(on) -> void:
 		game.read(entry)
 		on.field(area(0,0,320,150))
 		var b:Dictionary=game.sim.s.sites.get(entry.cell,{})
-		if b:on.thumb(b.kind,game.sim.s.culture,at(160,38))
+		if b:on.thumb(b.kind,b.get("origin",game.sim.s.culture),at(160,38))
 		else:on.mark(MARKS[entry.topic],at(160,38))
 		on.lines(entry.message,at(16,0).x,at(0,86).y,288,17,on.INK,21.,on.C)
 		on.write(moment(game.sim,entry.tick),at(10,0).x,at(0,18).y,13,on.DIM)

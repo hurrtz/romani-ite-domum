@@ -118,8 +118,8 @@ const OTHERS := [Vector2(-74,9),Vector2(-60,6)]
 static func flock(on, cell: int, p: Vector2) -> void:
 	var sim = on.model
 	var b: Dictionary = sim.s.sites[cell]
-	var way := Workshop.Craft.axis("fold",sim.s.culture,Lens.side(b.facing))
-	var base := p+Workshop.Craft.pivot("fold",sim.s.culture,Lens.side(b.facing))*way
+	var way := Workshop.Craft.axis("fold",Pen.style(sim.s,b),Lens.side(b.facing))
+	var base := p+Workshop.Craft.pivot("fold",Pen.style(sim.s,b),Lens.side(b.facing))*way
 	var left := way.x<0.
 	Pen.Frames.small(on,base)
 	graze(on,Row.BROWN,Row.BROWN_LIFT,cell+6.,base+OTHERS[1]*way,.62,left)

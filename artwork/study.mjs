@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs'
 import {sheet,mix,sin} from './yard.mjs'
 import {rgba} from './source.mjs'
-import {shores,wearer} from './identity.mjs'
+import {shores,wearer,walls} from './identity.mjs'
 import {within} from './bathfire.mjs'
 import {wrap,smooth,keys,person,rod} from './gestures.mjs'
 
@@ -23,8 +23,8 @@ const reeds=[[0x4a3218,0x8a6428,0xb98d40,0xd9b765,0xf0dca0],[0x4a3218,0x8a6428,0
 const spot=(desk,[x,y])=>[(x-desk.foot[0])/SIZE/2,(y-desk.foot[1])/SIZE/2]
 
 export function scholar(s,n,f){
-  // The desk belongs to the people, not to the row their things come from.
-  const who=wearer(n),{desk}=homes[who],side=desk.left?1:-1,sat=desk.sit
+  // The desk belongs to the house, and the pen to whoever writes there.
+  const who=wearer(n),home=walls(),{desk}=homes[home],side=desk.left?1:-1,sat=desk.sit
   const lines=(row,u)=>spot(desk,[0,1].map(i=>desk.start[i]+desk.line[i]*u+desk.row[i]*row))
   const well=desk.ink?spot(desk,desk.ink):null
   // The point of the pen and the hand that holds it, above and behind it.
@@ -73,7 +73,7 @@ export function scholar(s,n,f){
     const way=[mix(-3.6,-4.6,turn)*side,mix(3.4,-1.2,turn)]
     rod(s,[near[0]-.32*way[0],near[1]-.32*way[1]],[near[0]+way[0],near[1]+way[1]],2,reeds[who])
   })
-  cover(s,who)
+  cover(s,home)
 }
 
 // What stands before the scholar in the picture of the building hides them:
@@ -89,7 +89,7 @@ function cover(s,n){
 }
 
 if(process.argv[1]===new URL(import.meta.url).pathname){
-  sheet('studying',FRAMES,scholar)
+  sheet('studying',FRAMES,scholar,null,false,0,true)
   const {appendFileSync}=await import('node:fs')
   appendFileSync('game/art/studying_atlas.gd','\n# The first pictures write, the others only think.\nconst WORK := '+WORK+'\nconst RISE := '+RISE+'\nconst PONDER := '+PONDER+'\n')
 }

@@ -23,7 +23,7 @@ func size(_on) -> Vector2:
 
 func draw(on) -> void:
 	var b:Dictionary=sim.s.sites[subject()]
-	on.thumb(b.kind,sim.s.culture,at(112,28))
+	on.thumb(b.kind,b.get("origin",sim.s.culture),at(112,28))
 	on.centered(Book.NAMES[b.kind],area(0,58,224,22),17)
 	var bare:bool=not b.ready and sim.Blueprint.grading(b)
 	on.lines("Its goods go back to a store." if bare else "Everything inside will burn.",at(0,0).x,at(0,96).y,224,15,on.DIM,0.,on.C)

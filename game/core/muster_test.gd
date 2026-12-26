@@ -175,7 +175,7 @@ func mead() -> void:
 		var b:=shop(sim,"pantry",{"meat":3,"bread":3,"honey":3})
 		var cell:int=sim.s.sites.find_key(b)
 		assert(sim.missing(cell).is_empty()==(made!=[]))
-		assert(Research.instead(sim.s,"barracks")==(["ale","honey"] if made else []) and Research.instead(sim.s,"quartermaster")==Research.instead(sim.s,"barracks"))
+		assert(Research.swaps(sim.s,"barracks")==([["ale","honey"]] if made else []) and Research.swaps(sim.s,"quartermaster")==Research.swaps(sim.s,"barracks"))
 		if not made:continue
 		assert(Shift.until(sim,func():return b.output>=3,3000) and b.has("instead") and b.stock.honey==2 and valid(sim.s))
 

@@ -66,16 +66,16 @@ static func store(on, b: Dictionary, p: Vector2) -> void:
 # scout and the glass share the reflection of the building below them.
 const EYE := [Vector2(16.5,-76),Vector2(13.5,-70.5),Vector2(15,-75),Vector2(17,-57.5),Vector2(17,-77)]
 static func observe(on,cell:int,b:Dictionary,p:Vector2) -> void:
-	var n:int=on.model.s.culture
+	var walls:=Pen.style(on.model.s,b)
 	var side:=Lens.side(b.facing)
-	var axis:=Pen.direction(n,b.kind,side)
+	var axis:=Pen.direction(walls,b.kind,side)
 	var t:float=on.elapsed+cell*.71
 	var tilt:=sin(t*1.1)*.28-.08
 	var reach:=cos(t*.74)
-	var eye:Vector2=EYE[n]+Vector2(reach*1.5,sin(t*2.)*.55)
+	var eye:Vector2=EYE[walls]+Vector2(reach*1.5,sin(t*2.)*.55)
 	var who:=15
 	var pose:=Pen.body(who,Pen.Face.RIGHT,Pen.Pose.IDLE,int(t*5)%8)
-	var body=Pen.PEOPLE[n]
+	var body=Pen.PEOPLE[on.model.s.culture]
 	var crown:float=(Pen.Frames.bounds(body,pose).position.y-body.PIVOT.y)/body.DENSITY
 	var foot:=eye+Vector2(-2,(-crown-5)*Pen.Frames.size(on,body))
 	on.staff.place(who,p+foot*axis)

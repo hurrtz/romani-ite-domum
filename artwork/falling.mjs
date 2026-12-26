@@ -6,7 +6,7 @@ import {request,key} from './folk.mjs'
 import {poseFor} from './carriers/road.mjs'
 import {poses,wearer,staged} from './identity.mjs'
 import {add,sub,mul,unit} from './carriers/ink.mjs'
-import {paint} from './carriers/costume.mjs'
+import {guards} from './carriers/wardrobe.mjs'
 import {seen,board,kits,outline} from './battlekit.mjs'
 
 const TALL=Math.sqrt(.75),SCALE=3.5
@@ -22,12 +22,12 @@ const axes=(up,front)=>{
 const into=(m,p)=>m.map(a=>dot(a,p))
 const out=(m,[x,y,z])=>add(mul(m[0],x),add(mul(m[1],y),mul(m[2],z)))
 
-// How long and broad somebody is, measured on a pose they have in a duel.
+// How long and broad somebody is, measured on a pose they have in a duel, or on the way if they never fight.
 const bodies=new Map()
 function body(id){
   if(!bodies.has(id)){
     const gesture={lean:1,dip:9,nod:1,near:[-3,-7],far:[2,-12],raised:true,sit:false,playing:true,boots:[[-8,0,0],[5,-1,0]],side:true}
-    const {n,...asked}=request(wearer(staged(0)),id,0,poses.stir,3,gesture)
+    const {n,...asked}=guards.includes(id)?request(wearer(staged(0)),id,0,poses.stir,3,gesture):request(0,id,0,poses.walk,0)
     const p=poseFor(id,key(asked)),g=k=>placed(p[k]),ways=k=>p[k].map(a=>unit(placed(a)))
     const Rp=ways('Rp'),Rs=ways('Rs'),Rh=ways('Rh'),at=(s,k)=>placed(p[s][k])
     const span=(a,b)=>(size(sub(at('L',a),at('L',b)))+size(sub(at('R',a),at('R',b))))/2

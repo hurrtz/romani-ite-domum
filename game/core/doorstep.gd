@@ -25,15 +25,16 @@ static func outdoors(kind:String) -> bool:
 	return Trails.REST_GF.has(kind)
 
 # Someone whose place of work is inside or away comes out of the door.
-static func from_door(s:Dictionary,kind:String) -> bool:
-	return outdoors(kind) or kind=="yard" or Places.hidden(kind,s.culture)
+static func from_door(s:Dictionary,cell:int) -> bool:
+	var kind:String=s.sites[cell].kind
+	return outdoors(kind) or kind=="yard" or Places.hidden(kind,Places.walls(s,cell))
 
 # Where the porter stands at the bench: with the finished good at the
 # end of the work, else where the next piece begins.
 static func post(s:Dictionary,cell:int,end:bool,turn:=0) -> Vector2:
 	var b:Dictionary=s.sites[cell]
 	var kind:String=b.kind
-	if from_door(s,kind):return Way.entry(s,cell,turn)
+	if from_door(s,cell):return Way.entry(s,cell,turn)
 	var phase:float=Batches.DONE[kind] if end else Batches.opening(kind,b.get("turned",0))
 	return Places.stand(kind,Places.job(kind,seat(kind)),seat(kind),s,cell,phase,turn)
 
@@ -43,7 +44,7 @@ static func route(s:Dictionary,cell:int,end:bool,turn:=0) -> PackedVector2Array:
 	var side:=G.side(s.sites[cell].facing,turn)
 	var from:=post(s,cell,end,turn)
 	var path:=PackedVector2Array([home+from])
-	if not from_door(s,s.sites[cell].kind):
+	if not from_door(s,cell):
 		path=Way.through(home,side,Way.landing(s,cell,turn),from)
 		path.reverse()
 		# A bench on the flag's own side needs no detour by the gate.
@@ -177,7 +178,7 @@ static func motion(s:Dictionary,cell:int,alpha:float,turn:=0) -> Dictionary:
 	var toward:=(Way.along(path,minf(1.,u+.03))-Way.along(path,maxf(0.,u-.03)))*heading
 	return {"pos":Way.along(path,u),"toward":toward,"path":path,"walk":u,"down":down,"heading":heading,
 		"walking":at>0. and at<e.span,"good":e.good,"order":e.get("order",-1),
-		"door":Way.span(path)*u if from_door(s,b.kind) else INF}
+		"door":Way.span(path)*u if from_door(s,cell) else INF}
 
 static func valid(s:Dictionary,cell:int) -> bool:
 	var b:Dictionary=s.sites[cell]

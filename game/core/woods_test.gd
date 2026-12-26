@@ -145,7 +145,7 @@ func canal() -> void:
 	assert(most[0]==Sea.MAX_LINKS and most[1]>most[0]+1 and most[1]<=Research.FERRY,str(most))
 
 func turf() -> void:
-	assert(Research.lean("fort","turf")=={"board":3} and Research.lean("post","turf")=={"board":2} and Research.lean("citadel","turf")==Book.COST.citadel)
+	assert(Research.lean("fort",["turf"])=={"board":3} and Research.lean("post",["turf"])=={"board":2} and Research.lean("citadel",["turf"])==Book.COST.citadel)
 	var sim=town(["turf"])
 	var s:Dictionary=sim.s
 	var cell:=-1

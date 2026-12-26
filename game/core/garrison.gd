@@ -63,7 +63,7 @@ static func living(s: Dictionary) -> Array:
 # One volunteer per allied community. Keep their face on the return trip
 # even if the barracks adds a different recruit before the envoy gets home.
 static func identity(s: Dictionary, g: Dictionary) -> int:
-	if g.get("origin",s.culture) == s.culture:
+	if g.has("resident") or g.get("origin",s.culture) == s.culture:
 		return g.get("resident",g.id)
 	return posmod(s.seed+g.origin*17+g.get("levy",0)*41,144)
 

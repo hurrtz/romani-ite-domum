@@ -47,23 +47,14 @@ func objective(players:Array) -> int:
 func think(players:Array) -> void:
 	if s.tick%INTERVAL[s.level]!=s.seat*11:return
 	ToolOrders.restock(self)
-	# If expansion changed the road network, reconnect the surviving outposts.
-	for cell in s.sites:
-		if cell==s.home or connected(cell) or s.sites[cell].closing:continue
-		var gate:=front(cell)
-		var clear:=Entrances.ground(self)
-		var goals:={}
-		for n in sections.flags:
-			if linked.has(n):goals[n]=true
-		var line:=G.path(gate,-1,clear,goals,false,{},null,s)
-		if line and not lay_road(line):return
+	if reconnect():return
 	Steward.keep(self)
 	Planner.study(self)
 	var busy:=0
 	var posts:=0
 	var camps:=0
 	for b in s.sites.values():
-		if not b.ready:busy+=1
+		if not b.ready and b.kind not in Book.CIVIC:busy+=1
 		if b.kind in Book.GARRISONS:
 			posts+=1
 			if not b.ready:camps+=1
@@ -82,7 +73,7 @@ func think(players:Array) -> void:
 	if advance and posts*3<houses and expand(target,needs):return
 	for kind in needs.slice(0,3):
 		# Save up for a dear one instead of building the cheap ones first.
-		if not affordable(kind) or attempt(kind,target):return
+		if not Planner.affordable(self,kind) or attempt(kind,target):return
 	if advance and expand(target,needs):return
 	# Catapults come last, with six posts and fifty stones (RttR
 	# ai/aijh/BuildingPlanner.cpp:361), and never two close together.
@@ -91,9 +82,23 @@ func think(players:Array) -> void:
 	for fort in forts:
 		if sees(fort) and not s.sites.keys().any(func(n):return s.sites[n].kind=="catapult" and G.hops(n,fort)<=Catapult.REACH) and attempt("catapult",fort):return
 
-func affordable(kind:String) -> bool:
-	var price:=Research.price(s,kind)
-	return price.keys().all(func(good):return reserve(good)>=price[good])
+# If expansion changed the road network, reconnect the surviving outposts,
+# and lay a road to whatever the army has taken. Where none leads, look again
+# some other time. A Hall that was taken has roads of its own to join.
+const SEARCHES:=3
+func reconnect() -> bool:
+	var ours:=G.connected(s.roads,sections.walking,[s.home])
+	var loose:Array=s.sites.keys().filter(func(cell):return cell!=s.home and not s.sites[cell].closing and not (ours.has(front(cell)) or connected(cell) and not G.hall(s,cell)))
+	if not loose:return false
+	var clear:=Entrances.ground(self)
+	var goals:={}
+	for n in sections.flags:
+		if ours.has(n):goals[n]=true
+	var first:int=s.tick/INTERVAL[s.level]
+	for i in mini(SEARCHES,loose.size()):
+		var line:=G.path(front(loose[(first+i)%loose.size()]),-1,clear,goals,false,{},null,s)
+		if line and not lay_road(line):return true
+	return false
 
 # Towards the ore that is lacking, otherwise towards the enemy.
 func expand(target:int,needs:Array) -> bool:
@@ -130,7 +135,7 @@ func quarter(kind:String) -> int:
 # Spend real construction goods and let normal crews deliver and build.
 # Bound the costly entrance searches, rotating retries around obstructions.
 func attempt(kind:String,target:int) -> bool:
-	if not affordable(kind):return false
+	if not Planner.affordable(self,kind):return false
 	var military:bool=kind in Book.GARRISONS or kind=="lookout"
 	var focus:int=target if military or kind=="catapult" else quarter(kind)
 	var scores:={}

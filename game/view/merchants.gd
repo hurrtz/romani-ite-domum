@@ -27,7 +27,7 @@ static func tethered(town,b:Dictionary) -> bool:
 
 static func hitch(on,base:Vector2,b:Dictionary) -> void:
 	if not tethered(on.model,b):return
-	var n:int=on.model.s.culture
+	var n:=Pen.style(on.model.s,b)
 	var flip:=Craft.axis("market",n,Lens.side(b.facing)).x<0
 	if flip:Pen.reflect(on,base)
 	var corner:=base+Craft.pivot("market",n)
@@ -50,7 +50,7 @@ static func payment(on,corner:Vector2,number:int) -> void:
 static func shelves(on,base:Vector2,b:Dictionary,ratio:float) -> void:
 	# The stock is bundled behind the closed blind. Once the seller
 	# reopens it the counter stays clear until the next delivery.
-	var n:int=on.model.s.culture
+	var n:=Pen.style(on.model.s,b)
 	var flip:=Craft.axis("market",n,Lens.side(b.facing)).x<0
 	var corner:=base+Craft.pivot("market",n)
 	var edge:float=corner.y+Craft.YARDS.market.BLIND[Craft.source("market",0,ratio)]

@@ -6,6 +6,8 @@ extends RefCounted
 const DUEL:=preload("../art/duel_atlas.gd")
 const Duel:=preload("../core/duel.gd")
 const REMAINS:=preload("../art/remains_atlas.gd")
+const COLLAPSE:=preload("../art/collapse_atlas.gd")
+const Errands:=preload("errands.gd")
 const Pen:=preload("brush.gd")
 const Frames:=Pen.Frames
 # The fall is one clip with the blow in it. Of its pictures he is no longer up
@@ -17,6 +19,10 @@ const LYING:=(FRAMES/float(DUEL.RATE.fall)-DUEL.HIT)*Duel.SECOND
 # How long a body takes to turn into bones, and the bones to go.
 const CHANGE:=60.
 const PASSING:=60.
+# Somebody exhausted (artwork/exhausted.mjs) lies still after this many ticks, and
+# throws the shadow of a thing that lies in the last pictures.
+const SPENT:=(COLLAPSE.COUNT-1)/float(COLLAPSE.RATE)*Duel.SECOND
+const SUNK:=COLLAPSE.COUNT-5
 # How high somebody lying there is, and what is left of them.
 const HEIGHT:=3.
 const LOW:=1.4
@@ -44,9 +50,38 @@ static func presence(body:Dictionary,now:float) -> Vector2:
 	var left:float=smoothstep(0.,1.,(body.gone-now)/PASSING)
 	return Vector2(1.-smoothstep(.5,1.,turn),smoothstep(0.,.5,turn))*left
 
+# The figure of somebody without a weapon, by what they did in their town.
+static func look(who:Dictionary) -> int:
+	return Pen.WATCH[who.id%Pen.WATCH.size()] if who.trade==Errands.Residents.Trades.WATCH else Errands.figure(who)
+
+static func spent(origin:int,who:Dictionary,side:int,frame:int) -> int:
+	var one:=look(who)
+	var row:int=one if one<Pen.RESIDENTS else one-Pen.RESIDENTS+COLLAPSE.PLAIN
+	return origin*COLLAPSE.PER_BANK+(row*2+int(side<0))*COLLAPSE.COLUMNS+frame
+
+# Whoever ran until they dropped sinks down where they stood.
+static func drop(on,p:Vector2,body:Dictionary,now:float) -> void:
+	var age:float=now-body.since
+	var who:={"id":body.face,"trade":body.trade}
+	var frame:=clampi(floori(age/Duel.SECOND*COLLAPSE.RATE+.001),0,COLLAPSE.COUNT-1)
+	var index:=spent(body.origin,who,body.side,frame)
+	if frame<SUNK:
+		Frames.draw(on,COLLAPSE,index,p)
+		return
+	var seen:=presence(body,now)
+	var snow:float=on.frost*clampf((age-SPENT)/CHANGE,0.,1.) if "frost" in on else 0.
+	var left:int=REMAINS.LOST+(body.origin*REMAINS.VARIANTS+body.face%REMAINS.VARIANTS)*2+int(body.side<0)
+	if seen.y>0.:lie(on,REMAINS,left,p,seen.y,LOW)
+	if seen.y>0. and snow>0.:lie(on,REMAINS,left+REMAINS.SNOW,p,seen.y*snow,0.)
+	if seen.x>0.:lie(on,COLLAPSE,index,p,seen.x,HEIGHT)
+	if seen.x>0. and snow>0.:lie(on,COLLAPSE,spent(body.origin,who,body.side,COLLAPSE.COUNT),p,seen.x*snow,0.)
+
 # p is where the soldier stood in the duel, the point of Duels.figure.
 static func draw(on,p:Vector2,body:Dictionary,now:float) -> void:
 	if now>=body.gone:return
+	if body.has("trade"):
+		drop(on,p,body,now)
+		return
 	var age:float=now-body.since
 	var frame:=clip_frame(age)
 	if frame<DOWN:

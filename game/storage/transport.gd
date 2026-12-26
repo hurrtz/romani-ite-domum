@@ -33,7 +33,7 @@ static func receipt(s: Dictionary, info) -> bool:
 		for mark in ["lift","berth"]:
 			if item.has(mark) and (not item[mark] is int or item[mark]<0 or item[mark]>=Relay.FlagStore.PLACES):return false
 		if seen.has(item.order):return false
-		if not Book.GOODS.has(item.get("good")) and not Equipment.valid_delivery(item.get("good"),item.get("from"),item.get("to")):
+		if not Book.GOODS.has(item.get("good")) and not Equipment.valid_load(item.get("good"),item.get("from"),item.get("to")):
 			return false
 		if not (Book.NAMES.has(item.get("from")) or Atlas.ally(item.get("from"))) or not Book.NAMES.has(item.get("to")):
 			return false
@@ -94,7 +94,7 @@ static func valid(s: Dictionary) -> bool:
 			# Set down by the people of an allied village.
 			var village=s.get("landmarks",{}).get(q.from)
 			if not village is Dictionary or not village.has("facing") or not is_same(q.aboard,true) or not Book.GOODS.has(q.good):return false
-		elif not Book.GOODS.has(q.good) and not Equipment.valid_delivery(q.good,s.sites[q.from].kind,s.sites[q.to].kind):
+		elif not Book.GOODS.has(q.good) and not (Equipment.valid_load(q.good,s.sites[q.from].kind,s.sites[q.to].kind) if is_same(q.aboard,true) else Equipment.valid_delivery(q.good,s.sites[q.from].kind,s.sites[q.to].kind)):
 			return false
 		if not q.path is Array or not q.cursor is int or q.cursor < 0 or q.cursor+1 >= q.path.size():
 			return false

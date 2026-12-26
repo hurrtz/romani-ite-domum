@@ -366,6 +366,7 @@ static func advance(town) -> void:
 		if p.path.is_empty() or s.tick<=p.since:
 			continue
 		p.position=distance(s,p,1.0)
+		if p.has("perish") and p.position>=p.path.size()-1:town.Clash.drop(s,p.path,s.culture,p.id,p.trade)
 		if p.phase=="back" and p.position>=Field.Way.JOIN:
 			p.erase("outing")
 			p.erase("stride")

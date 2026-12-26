@@ -116,4 +116,4 @@ function bakery(s,n,f){
   if(f<PEEL)kneading(s,n,f);else baker(s,n,f)
 }
 
-sheet('baking',COUNT,bakery)
+sheet('baking',COUNT,bakery,null,false,0,true)

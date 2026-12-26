@@ -48,7 +48,7 @@ func _init() -> void:
 			twin=copy(twin)
 	assert(met and town.s.lost and twin.s.lost and twin.s.tick==town.s.tick)
 	assert(town.rivals[0].s.guards==twin.rivals[0].s.guards and town.s.graves==twin.s.graves)
-	assert(town.winner()=="Your Hall fell" and town.s.burns.has(G.HOME) and town.s.sites[G.HOME].ruined)
+	assert(town.winner()=="Your Hall fell" and town.s.sites[G.HOME].ruined and town.s.sites[G.HOME].taken and enemy.s.landings==[G.HOME])
 	assert(copy(town).s.lost)
 	print("PASS autonomous construction, expansion, production, attacks, replay and defeat at ",town.s.tick)
 	quit()

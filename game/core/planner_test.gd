@@ -94,6 +94,29 @@ func school(rival) -> void:
 	s.sites[s.home].stock.harness=1
 	assert(Planner.workshops(town,"saddles")==[] and Planner.aim(town)=="saddles")
 
+# A landmark comes late, with goods to spare, and after the workshops that
+# make what it is built from.
+func proud(rival) -> void:
+	var town=copy(rival)
+	var s:Dictionary=town.s
+	var kind:String=Planner.PRIDE[s.culture]
+	var stock:Dictionary=s.sites[s.home].stock
+	for good in Town.Book.COST[kind]:stock[good]=40
+	s.tick=Planner.PROUD[s.level]*Planner.Research.MINUTE-1
+	assert(Planner.pride(town)==[])
+	s.tick+=1
+	assert(Planner.pride(town)==[kind] and kind in Planner.lacking(town,3))
+	stock.stone-=town.reserve("stone")-Town.Book.COST[kind].stone
+	assert(Planner.pride(town)==[],"The last stones are for garrisons")
+	for culture in Planner.PRIDE.size():
+		var landmark:String=Planner.PRIDE[culture]
+		assert(Town.Book.CIVIC[landmark].shore==culture)
+		assert(Town.Book.COST[landmark].keys().all(func(good):return good in ["board","stone"] or Planner.maker(good)!=""))
+	s.culture=3
+	for good in Town.Book.COST.granaries:stock[good]=40
+	stock.pot=0
+	assert(Planner.pride(town)==["claypit","potter"],str(Planner.pride(town)))
+
 func streets(rival) -> void:
 	Steward.plant(rival)
 	for index in rival.sections.lines.size():

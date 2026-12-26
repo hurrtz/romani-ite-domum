@@ -9,12 +9,16 @@ export const cultures=KIN.length
 export const kin=n=>KIN[n]
 
 // A scene is drawn with the things of kin(n) and the people of n. staged()
-// opens it for one community and returns the row for its things.
-let guest=null
-export function staged(n){
-  guest=KIN[n]===n?null:n
+// opens it for one community and returns the row for its things. In a house
+// taken from n, others work: `who`.
+let guest=null,house=0
+export function staged(n,who=n){
+  house=n
+  guest=KIN[n]===who?null:who
   return KIN[n]
 }
+// Whose walls the scene stands at.
+export const walls=()=>house
 export const wearer=n=>guest??n
 // Suffixes of building pictures (<kind>-<shore>.png), of sheet banks and
 // of the people atlases, by community.

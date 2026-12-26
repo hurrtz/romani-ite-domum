@@ -3,6 +3,8 @@ extends RefCounted
 const Book=preload("catalog.gd")
 const Topics:=["Town","Land","Council","Watch"]
 const Limit:=64
+# No save holds a longer message than this.
+const Longest:=192
 const Period:=60
 enum Use { WORK, GOODS, ROAD, CREW, FULL, PAUSED, FIELD }
 const Reasons:=["Working","Supplies","No road","Staffing","Flag full","Paused","Field work"]
@@ -10,7 +12,7 @@ const Reasons:=["Working","Supplies","No road","Staffing","Flag full","Paused","
 static func record(s:Dictionary,topic:String,cell:int,message:String) -> void:
 	assert(topic in Topics and s.land.has(cell))
 	if not s.has("reports"):s.reports=[]
-	s.reports.push_front({"topic":topic,"cell":cell,"message":message,"tick":s.tick})
+	s.reports.push_front({"topic":topic,"cell":cell,"message":message.left(Longest),"tick":s.tick})
 	if s.reports.size()>Limit:s.reports.pop_back()
 
 # Take one observation per game second. The production clock also
@@ -51,7 +53,7 @@ static func valid(s:Dictionary) -> bool:
 			if not entry is Dictionary or entry.get("topic") not in Topics:return false
 			if not entry.get("cell") is int or not s.land.has(entry.cell):return false
 			if not entry.get("tick") is int or entry.tick<0 or entry.tick>last:return false
-			if not entry.get("message") is String or entry.message.length()>192:return false
+			if not entry.get("message") is String or entry.message.length()>Longest:return false
 			last=entry.tick
 	for b in s.sites.values():
 		if not b.has("activity"):continue

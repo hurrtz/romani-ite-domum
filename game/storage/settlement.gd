@@ -220,9 +220,9 @@ static func crews(s: Dictionary, assigned: Dictionary,legacy:=false) -> bool:
 static func guards(s: Dictionary, assigned: Dictionary) -> bool:
 	for g in s.guards:
 		if g.has("dead"):continue
-		if g.get("origin",s.culture)!=s.culture:
-			if g.has("resident"): return false
-			continue
+		# A volunteer of an allied village is nobody of this town. Recruits of
+		# a captured drill hall are.
+		if g.get("origin",s.culture)!=s.culture and not g.has("resident"):continue
 		var id=g.get("resident")
 		if not id is int or not s.people.has(id) or assigned.has(id): return false
 		if s.people[id].phase!="watch" or s.people[id].seat!=g.id: return false

@@ -7,6 +7,7 @@ const G = preload("../core/grid.gd")
 const Sea=preload("../core/waterways.gd")
 const Book = preload("../core/catalog.gd")
 const Warehouses=preload("../core/warehouses.gd")
+const Peoples=preload("../core/communities.gd")
 
 # All save versions use these base fields. Read them before graph
 # construction, landmark placement or any processing that assumes a type.
@@ -22,6 +23,8 @@ static func stock(goods: Variant, maker:="") -> bool:
 static func site(s: Dictionary, cell: int, b: Variant) -> bool:
 	if not b is Dictionary or not Book.NAMES.has(b.get("kind")):
 		return false
+	# Taken from other people, whose look it keeps (charter.gd, occupy).
+	if b.has("origin") and (not b.origin is int or b.origin not in range(Peoples.NAMES.size()) or b.origin==s.get("culture") or b.get("ready")!=true):return false
 	if (b.kind=="hall")!=G.hall(s,cell) or not stock(b.get("stock"),b.kind if b.get("ready")==true else ""):
 		return false
 	if not b.get("progress") is float or not is_finite(b.progress) or b.progress<0:
@@ -137,14 +140,11 @@ static func base(s: Variant) -> bool:
 			roots[hall]=true
 	if not s.sites.has(G.home(s)):
 		return false
-	var monuments:={}
 	for cell in s.sites:
 		if not cell is int or s.land.get(cell)!="" or not site(s,cell,s.sites[cell]):
 			return false
 		var kind:String=s.sites[cell].kind
-		if kind in Book.CIVIC:
-			if Book.CIVIC[kind].shore!=s.get("culture") or monuments.has(kind):return false
-			monuments[kind]=true
+		if kind in Book.CIVIC and Book.CIVIC[kind].shore!=s.sites[cell].get("origin",s.get("culture")):return false
 	# Every finished storehouse is a warehouse, and nothing else.
 	var stores:=Warehouses.stores(s)
 	if stores!=s.get("stores",[]) or (s.has("stores") and not stores):return false

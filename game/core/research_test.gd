@@ -270,7 +270,7 @@ func saddles() -> void:
 	assert(most==[2,3],str(most))
 
 func building() -> void:
-	assert(Research.lean("citadel","concrete").stone==Book.COST.citadel.stone-roundi(Book.COST.citadel.stone/3.) and Research.lean("mill","concrete")==Book.COST.mill)
+	assert(Research.lean("citadel",["concrete"]).stone==Book.COST.citadel.stone-roundi(Book.COST.citadel.stone/3.) and Research.lean("mill",["concrete"])==Book.COST.mill)
 	var spans:=[]
 	for made in [[],["concrete","crane"]]:
 		var sim=town(made)
@@ -282,7 +282,7 @@ func building() -> void:
 				break
 		assert(sim.build(cell,"farm")=="")
 		var b:Dictionary=s.sites[cell]
-		assert(Book.cost(b)==(Research.lean("farm","concrete") if made else Book.COST.farm) and sim.needs(b)==Book.cost(b) and valid(s))
+		assert(Book.cost(b)==(Research.lean("farm",["concrete"]) if made else Book.COST.farm) and sim.needs(b)==Book.cost(b) and valid(s))
 		assert(Shift.until(sim,func():return not sim.Blueprint.grading(b) and sim.missing(cell).is_empty() and sim.Assignments.ready(b),9000))
 		var from:int=s.tick
 		assert(Shift.until(sim,func():return b.ready,3000))

@@ -793,7 +793,7 @@ func world_click(cell: int) -> void:
 	if road_draft:
 		var why:=road_click(cell)
 		if why:tell(why)
-	elif s.sites.has(cell):
+	elif s.sites.has(cell) and not s.sites[cell].has("taken"):
 		hud.open("house/%d"%cell,near)
 	elif watching:pass
 	elif Sim.Invasion.target(town.rivals,cell):

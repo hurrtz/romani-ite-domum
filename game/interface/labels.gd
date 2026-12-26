@@ -21,6 +21,7 @@ static func draw(on,busy:bool) -> void:
 	for cell in town.s.sites:
 		if not town.sees(cell):continue
 		var b:Dictionary=town.s.sites[cell]
+		if b.has("taken"):continue
 		var p:Vector2=on.spot(cell)
 		if not view.has_point(p):continue
 		var words:String=Book.NAMES[b.kind]

@@ -7,6 +7,7 @@ const Lens=preload("lens.gd")
 const Research=preload("../core/research.gd")
 const Pen=preload("brush.gd")
 const SCENE=preload("../art/studying_atlas.gd")
+const Craft=preload("craft.gd")
 
 const PLACES=Pen.Measurements.DESKS
 const ROLE:=5
@@ -24,7 +25,7 @@ static func spent(s:Dictionary,fraction:float,pace:float) -> float:
 	return (Research.done(s,id)+fraction*pace/Research.ticks(s))*Research.loads(s)
 
 static func busy(town,cell:int,b:Dictionary) -> bool:
-	return Research.subject(town.s)!="" and not b.paused and town.connected(cell) and Research.batch(town,cell).is_empty()
+	return Research.lesson(town.s,cell)!="" and not b.paused and town.connected(cell) and Research.batch(town,cell).is_empty()
 
 static func frame(on,cell:int,b:Dictionary) -> int:
 	var town=on.model
@@ -51,5 +52,6 @@ static func keep(on,cell:int,p:Vector2) -> void:
 	on.staff.place(ROLE,p+PLACES[walls]*Pen.direction(walls,b.kind,side))
 	var flip:=Pen.reflected(walls,b.kind,side)
 	if flip:Pen.reflect(on,p)
-	Pen.Frames.draw(on,SCENE,walls*SCENE.PER_BANK+frame(on,cell,b),p+PLACES[walls])
+	var sheet=Craft.GUESTS.academy if walls!=s.culture else SCENE
+	Pen.Frames.draw(on,sheet,Craft.row(walls,s.culture)*sheet.PER_BANK+frame(on,cell,b),p+PLACES[walls])
 	if flip:Pen.Frames.transform(on,Vector2.ZERO)

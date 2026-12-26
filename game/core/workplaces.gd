@@ -196,6 +196,11 @@ const SHAFTS:=["mine","coalpit","goldpit","granitepit"]
 static func hidden(kind:String,nation:int) -> bool:
 	return kind in SHAFTS and nation in [0,4]
 
+# Everything about a workplace is laid out for the walls beside it, and those
+# are the ones of whoever has built them. A house taken from others keeps them.
+static func walls(s:Dictionary,cell:int) -> int:
+	return s.sites.get(cell,{}).get("origin",s.culture)
+
 # `phase` is the share of the batch done so far.
 static func waiting(kind:String,role:int,place:int,s:Dictionary,cell:int,phase:=0.,turn:=0) -> Vector2:
 	return stand(kind,role,place,s,cell,Batches.sheet(kind,phase,Batches.long(s.sites.get(cell,{}))),turn)
@@ -204,32 +209,31 @@ static func waiting(kind:String,role:int,place:int,s:Dictionary,cell:int,phase:=
 static func stand(kind:String,role:int,place:int,s:Dictionary,cell:int,phase:=0.,turn:=0) -> Vector2:
 	if kind in Berths.JOBS and s.sites.has(cell):
 		return Berths.survey(s,turn).docks[cell].places[place]-G.pos(cell,turn)
-	if hidden(kind,s.culture) and s.sites.has(cell):return Way.entry(s,cell,turn)
+	var nation:=walls(s,cell)
+	if hidden(kind,nation) and s.sites.has(cell):return Way.entry(s,cell,turn)
 	if kind in YARDS:
 		var side:=G.side(s.sites.get(cell,{}).get("facing",0),turn)
 		var index:=maxi(1,source(kind,0,phase))
 		if kind=="barracks" and role==TRAINEE and index>=YARDS.barracks.LEAVING:
 			index=YARDS.barracks.LEAVING-1
 			if side:
-				var mark:=station(kind,s.culture,side,role,index,s.sites[cell])
+				var mark:=station(kind,nation,side,role,index,s.sites[cell])
 				var route:=Way.through(G.pos(cell,turn),side,Way.entry(s,cell,turn),mark)
 				var left:=((1.-phase)*Garrison.RECRUIT_SECONDS-INSIDE)*WALK
 				return Way.along(route,left/Way.span(route))-G.pos(cell,turn)
-		return station(kind,s.culture,side,role,index,s.sites.get(cell,{}))
+		return station(kind,nation,side,role,index,s.sites.get(cell,{}))
 	return Vector2(34,17) if place else Vector2(-40,11)
 
 # The keeper of a bathhouse stands before its furnace.
 static func furnace(s:Dictionary,cell:int,turn:=0) -> Vector2:
-	var b:Dictionary=s.sites[cell]
-	var walls:int=b.get("origin",s.culture)
-	var spot:Dictionary=Way.Measurements.BATHS[walls]
-	return spot.way[spot.rest]*Way.direction(walls,"bath",G.side(b.facing,turn))
+	var nation:=walls(s,cell)
+	var spot:Dictionary=Way.Measurements.BATHS[nation]
+	return spot.way[spot.rest]*Way.direction(nation,"bath",G.side(s.sites[cell].facing,turn))
 
 # A scholar writes at the desk of the house.
 static func desk(s:Dictionary,cell:int,turn:=0) -> Vector2:
-	var b:Dictionary=s.sites[cell]
-	var walls:int=b.get("origin",s.culture)
-	return Way.Measurements.DESKS[walls]*Way.direction(walls,"academy",G.side(b.facing,turn))
+	var nation:=walls(s,cell)
+	return Way.Measurements.DESKS[nation]*Way.direction(nation,"academy",G.side(s.sites[cell].facing,turn))
 
 # Start a new batch at the opposite end of the bench only after
 # walking there. The last and first working poses define both marks.

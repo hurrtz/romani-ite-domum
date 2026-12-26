@@ -31,6 +31,14 @@ const SCHOOL:=[27,20,10]
 const IDLE:=["paving","canal","clinker","settlers","stockfish","marks","galleries","sluices","caravan",
 	"granary","grafting","mead"]
 
+# The landmark each people sets up once a town stands on its feet: the one of
+# its two that helps what it makes. From so many real minutes on, and only
+# with this much wood and stone left over. The rest of its price comes from
+# the workshops when they get to it.
+const PRIDE:=["forum","suncourt","tidehall","granaries","stonecircle"]
+const PROUD:=[45,35,25]
+const SPARE:=4
+
 const WOOD:=["lodge","forester","saw"]
 const STOCK:=16
 const EQUIPMENT:=["sword","buckler","mail","helm","boots","ale"]
@@ -84,8 +92,33 @@ static func lacking(town,posts:int) -> Array:
 		for kind in late:
 			if kind not in list:list.append(kind)
 			rank[kind]=-400. if kind==Research.KIND else 5.+late.find(kind)*.1
+	var raise:=pride(town)
+	for kind in raise:
+		if kind not in list:
+			list.append(kind)
+			rank[kind]=8.+raise.find(kind)*.1
 	list.sort_custom(func(a,b):return rank[a]<rank[b])
 	return list
+
+# → the landmark once it can be paid, before that the workshops for its goods.
+static func pride(town) -> Array:
+	var s:Dictionary=town.s
+	var kind:String=PRIDE[s.culture]
+	if s.tick<PROUD[s.level]*Research.MINUTE or town.count(kind,false):return []
+	var price:Dictionary=Research.price(s,kind)
+	var shops:=[]
+	for good in price:
+		if town.reserve(good)<price[good]:lack(town,good,shops,[])
+	if shops:return shops
+	return [kind] if affordable(town,kind,SPARE) else []
+
+# Whether a site can be paid from what is in store, a landmark also with what
+# the town makes itself.
+static func affordable(town,kind:String,spare:=0) -> bool:
+	var price:Dictionary=Research.price(town.s,kind)
+	return price.keys().all(func(good):
+		if good not in ["board","stone"] and kind in Book.CIVIC and town.count(maker(good)):return true
+		return town.reserve(good)>=price[good]+(spare if good in ["board","stone"] else 0))
 
 # The workplaces that no bathhouse will reach, planned ones included.
 static func exposed(town) -> Array:
@@ -110,7 +143,7 @@ static func aim(town) -> String:
 	if Climate.coming(s)==Climate.Air.COLD:list.append("furs")
 	if Climate.coming(s) and town.count(Climate.KIND):list.append("hypocaust")
 	list.append_array(Research.column(s.culture,Research.OWN))
-	for c in Research.OWN:list.append_array(Research.column(s.culture,c))
+	for c in Research.columns(s).filter(func(c):return c!=Research.OWN):list.append_array(Research.column(s.culture,c))
 	var steps:=[]
 	for id in list:
 		if id in s.research.made or id in IDLE:continue

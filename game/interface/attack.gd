@@ -75,7 +75,7 @@ func draw(on) -> void:
 		var near:=helpers(number).size()
 		on.field(area(0,0,WIDTH,82))
 		on.thumb(b.kind,b.get("origin",enemy().s.culture),at(60,42))
-		on.write("Founding Hall" if b.kind=="hall" else Book.NAMES[b.kind],at(122,0).x,at(0,36).y,16,on.INK,on.heavy)
+		on.write("Founding Hall" if cell==sim.G.home(enemy().s) else "Hall" if b.kind=="hall" else Book.NAMES[b.kind],at(122,0).x,at(0,36).y,16,on.INK,on.heavy)
 		on.write("%d inside"%inside if inside else "Nobody inside",at(122,0).x,at(0,56).y,15,on.DIM)
 		if near:on.write("%d would help"%near,at(122,0).x,at(0,74).y,15,on.DIM)
 		y=90.

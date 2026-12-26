@@ -93,6 +93,11 @@ static func lay(s:Dictionary,flag:int,at:Vector2,since:int,side:int,origin:int,f
 	s.graves.append({"cell":flag,"at":at,"side":side,"origin":origin,"face":face,"since":since,
 		"bones":bones,"gone":bones+Trails.ticks(BONES+rng.randi_range(0,BONES_MORE-1))})
 
+# Somebody without a home has dropped from exhaustion at the end of this way.
+static func drop(s:Dictionary,path:Array,origin:int,id:int,trade:String) -> void:
+	lay(s,path[-1],Vector2.ZERO,s.tick,1 if path[-1]%G.SIDE>=path[-2]%G.SIDE else -1,origin,id)
+	s.graves[-1].trade=trade
+
 static func clear(s:Dictionary) -> void:
 	for i in range(s.graves.size()-1,-1,-1):
 		if s.tick>=s.graves[i].gone:s.graves.remove_at(i)
@@ -163,7 +168,9 @@ static func sound(s:Dictionary,g:Dictionary) -> bool:
 static func valid(s:Dictionary) -> bool:
 	if not s.get("graves",[]) is Array:return false
 	for body in s.get("graves",[]):
-		if not body is Dictionary or body.size()!=8 or not s.land.has(body.get("cell")):return false
+		if not body is Dictionary or body.size()!=8+int(body.has("trade")) or not s.land.has(body.get("cell")):return false
+		# Somebody of a town that has fallen, and what they did there.
+		if body.has("trade") and not body.trade is String:return false
 		if not body.get("at") is Vector2 or not body.at.is_finite() or body.at.length()>3.:return false
 		for field in ["side","origin","face","since","bones","gone"]:
 			if not body.get(field) is int:return false

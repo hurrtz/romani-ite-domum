@@ -15,6 +15,9 @@ const PANEL:=152.
 const NUMBERS:=["First","Second","Third","Fourth","Fifth","Sixth","Seventh","Eighth","Ninth","Tenth"]
 enum State {SHUT,WAITS,OPEN,NOW,MADE}
 var picked:=""
+# Which people's branch stands in the last column. The town's own at first; a
+# captured academy teaches that of its builders.
+var branch:=Research.OWN
 
 func town():
 	return Invasion.target(sim.rivals,cell) if cell>=0 else sim
@@ -28,9 +31,14 @@ func gone() -> bool:
 func title() -> String:
 	return Invasion.name_of(town().s) if foreign() else "Research"
 
-# Only the subjects somebody has worked on.
+# The branches of single peoples this town can look into.
+func branches() -> Array:
+	return Research.columns(town().s).filter(func(c):return c>=Research.OWN)
+
+# What everybody shares, and one people's branch.
 func columns() -> Array:
-	return range(Research.COLUMNS).filter(func(c):return Research.column(town().s.culture,c).size()>0)
+	if branch not in branches():branch=Research.OWN
+	return range(Research.OWN)+[branch]
 
 func size(_on) -> Vector2:
 	return Vector2(maxf(LEAST,columns().size()*W-10),TOP+Research.BRANCH*ROW+16+PANEL)
@@ -65,6 +73,7 @@ func heading(c:int,ids:Array) -> String:
 	var s:Dictionary=town().s
 	var open:=mini(Research.opened(s,c),ids.size())
 	if open:return "%d of %d discovered"%[ids.filter(func(id):return id in s.research.made).size(),ids.size()]
+	if c>=Research.FOREIGN:return "No academy left"
 	return "Opens with a gate" if c==Research.OWN else "Opens in chapter "+Atlas.ROMAN[c]
 
 # → the option under the pointer.
@@ -73,7 +82,11 @@ func column(on,c:int,x:float) -> String:
 	var ids:=Research.column(s.culture,c)
 	var shut:=Research.opened(s,c)==0
 	var hot:=""
-	if c==Research.OWN:on.field(area(x-6,-4,W+2,TOP+8+Research.BRANCH*ROW))
+	if c>=Research.OWN:
+		on.field(area(x-6,-4,W+2,TOP+8+Research.BRANCH*ROW))
+		if branches().size()>1:
+			on.small_button(area(x,23,20,20),"left",".branch/-1","The branch of another people")
+			on.small_button(area(x+W-30,23,20,20),"right",".branch/1","The branch of another people")
 	on.centered(Research.title(s.culture,c),area(x,0,W-10,24),17,on.LOW if shut else on.INK,on.display)
 	on.centered(heading(c,ids),area(x,22,W-10,20),14,on.LOW if shut else on.DIM)
 	for n in ids.size():
@@ -114,7 +127,7 @@ func panel(on,id:String) -> void:
 	var low:float=on.lines(page.deed,at(16,0).x,at(0,y+54).y,wide,16,on.INK)-box.position.y
 	on.write(ties(id,how),at(16,0).x,at(0,low).y,15,on.DIM)
 	if how!=State.MADE:goods(on,id,how,y+110)
-	on.write(outlook(how),at(16,0).x,at(0,y+141).y,15,on.WARN if warns(how) else on.DIM)
+	on.write(outlook(how,id),at(16,0).x,at(0,y+141).y,15,on.WARN if warns(how) else on.DIM)
 
 func rank(id:String,how:State) -> String:
 	var made:Array=town().s.research.made
@@ -129,7 +142,7 @@ func ties(id:String,how:State) -> String:
 	var words:=[]
 	if how!=State.MADE and Research.PAGES[id].has("after"):words.append("Needs %s."%names(Research.PAGES[id].after))
 	var next:=[]
-	for ids in Research.tree(town().s.culture):next.append_array(ids.filter(func(other):return id in Research.PAGES[other].get("after",[])))
+	for c in Research.columns(town().s):next.append_array(Research.column(town().s.culture,c).filter(func(other):return id in Research.PAGES[other].get("after",[])))
 	if next:words.append("Leads to %s."%names(next))
 	return " ".join(words)
 
@@ -151,7 +164,17 @@ func goods(on,id:String,how:State,y:float) -> void:
 		x+=108.
 
 func academy() -> int:
-	return town().of_kind(Research.KIND)
+	return school(Research.subject(town().s))
+
+# → an academy that teaches this, or any for a subject everybody knows.
+func school(id:String) -> int:
+	var s:Dictionary=town().s
+	var people:=Research.school(id) if id else -1
+	var doors:Array=s.sites.keys().filter(func(n):
+		var b:Dictionary=s.sites[n]
+		return b.kind==Research.KIND and not b.closing and (people in [-1,s.culture] or b.get("origin",s.culture)==people))
+	doors.sort()
+	return doors[0] if doors else -1
 
 func warns(how:State) -> bool:
 	return not foreign() and how>=State.OPEN and how!=State.MADE and academy()<0
@@ -160,12 +183,12 @@ static func minutes(ticks:float) -> int:
 	return maxi(1,ceili(ticks/Research.MINUTE))
 
 # Who studies and how long it takes.
-func outlook(how:State) -> String:
+func outlook(how:State,id:="") -> String:
 	var s:Dictionary=town().s
 	var all:=minutes(Research.ticks(s))
 	if foreign():return ""
 	if how==State.MADE:return "It holds on this island for good."
-	if how==State.SHUT:return "The campaign opens it, for every island after that."
+	if how==State.SHUT:return "Only an academy built by its people teaches it." if foreign_branch(id) else "The campaign opens it, for every island after that."
 	if warns(how):return "Nobody studies yet. Build an academy."
 	if how==State.WAITS:return "It takes %d minutes."%all
 	if how==State.OPEN:return "Click to begin. It takes %d minutes and %d loads."%[all,Research.loads(s)]
@@ -178,7 +201,14 @@ func scholar() -> String:
 	if here<0 or not sim.Assignments.ready(sim.s.sites[here]):return ""
 	return sim.Assignments.Residents.name_of(sim.s,sim.s.sites[here].crew[0])
 
+func foreign_branch(id:String) -> bool:
+	return id!="" and Research.school(id) not in [-1,town().s.culture]
+
 func act(words:Array) -> void:
+	if words[0]==".branch":
+		var list:=branches()
+		branch=list[posmod(list.find(branch)+int(words[1]),list.size())]
+		picked=""
 	if words[0]!=".study":return
 	picked=words[1]
 	if not foreign() and state(picked)==State.OPEN:game.act("study/"+picked)

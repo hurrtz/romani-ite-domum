@@ -11,7 +11,7 @@ static func open(on, b: Dictionary, p: Vector2, lead: int) -> void:
 		if not b.get("present",0)&(1<<i): continue
 		# Whoever is out with a finished good is drawn on that walk.
 		if b.has("errand") and i==Step.seat(b.kind):continue
-		if Craft.hidden(b.kind,on.model.s.culture):continue
+		if Craft.hidden(b.kind,Pen.style(on.model.s,b)):continue
 		var role: int = ROLES[b.kind][i-1] if i else lead
 		var person:Dictionary=on.model.s.people[b.crew[i]]
 		if person.has("return_step"):

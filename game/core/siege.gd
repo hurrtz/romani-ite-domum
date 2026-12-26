@@ -37,7 +37,7 @@ static func fallen(s:Dictionary) -> bool:
 # Nothing in a carrier's hands or already waiting on a flag was in the Hall
 # when it fell. The rest of the stores lies in the ruins, and the town burns.
 static func fall(loser) -> void:
-	preload("downfall.gd").burn(loser,loser)
+	preload("downfall.gd").burn(loser)
 	loser.relics=Party.Atlas.discover(loser)
 
 static func sides(town) -> Array:

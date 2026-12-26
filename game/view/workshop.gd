@@ -68,7 +68,7 @@ static func operate(on: Node2D, cell: int, base: Vector2) -> void:
 	if Craft.YARDS.has(kind):
 		var held:=0. if working else resting(sim,cell,b)
 		# The yard and what lies in it are as small as the people who work there.
-		Pen.Frames.small(on,base+Craft.hold(kind,sim.s.culture,Lens.side(b.facing))*Craft.axis(kind,sim.s.culture,Lens.side(b.facing)))
+		Pen.Frames.small(on,base+Craft.hold(kind,Pen.style(sim.s,b),Lens.side(b.facing))*Craft.axis(kind,Pen.style(sim.s,b),Lens.side(b.facing)))
 		if kind=="market":Merchants.hitch(on,base,b)
 		if Craft.dining(sim.s,b):held=1.
 		Craft.draw(on,kind,base,ratio,Lens.side(b.facing),held,Craft.second(sim.s,b))

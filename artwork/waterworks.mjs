@@ -139,4 +139,4 @@ function water(s,n,f){
   else draw()
 }
 
-sheet('drawing',COUNT,water,null,false,18)
+sheet('drawing',COUNT,water,null,false,18,true)

@@ -241,7 +241,7 @@ func fall(cell:int) -> void:
 	clear_ruins()
 
 # The town is counted again afterwards, once for all that go together.
-func demolish(cell:int) -> void:
+func demolish(cell:int,burns:=true) -> void:
 	var b:Dictionary=s.sites[cell]
 	Rowboats.remove(self,cell)
 	if b.kind in Book.GARRISONS:
@@ -259,9 +259,11 @@ func demolish(cell:int) -> void:
 	Granite.release(self,b,false)
 	b.closing = true
 	b.paused = true
-	if b.ready:Fire.ignite(s,cell,b.kind)
+	if b.ready and burns:Fire.ignite(s,cell,b.kind)
 	if b.kind==Harbours.KIND and b.ready:Harbours.close(self,cell)
-	if b.kind in Warehouses.KINDS:
+	if b.kind=="hall":s.landings.erase(cell)
+	if not s.get("landings",[0]):s.erase("landings")
+	if b.kind in Warehouses.KINDS or b.kind=="hall":
 		Warehouses.register(s)
 		Warehouses.vacate(self,cell)
 		Roadworks.unhook(self)
@@ -272,48 +274,81 @@ func raze(cell:int) -> void:
 	reindex()
 	Relay.Rerouting.refresh(self)
 
-# Enemy soldiers are inside. The building and its flag change hands, and the
-# roads there end (nobMilitary.cpp:1075-1130). → what the others receive.
-# If a Hall or a harbour shares the flag, the building burns instead.
-func cede(cell:int) -> Dictionary:
+# What goes over with a building: its walls and everything in it.
+func estate(cell:int) -> Dictionary:
 	var b:Dictionary=s.sites[cell]
-	var flag:=front(cell)
-	var shared:Array=s.sites.keys().filter(func(n):return n!=cell and front(n)==flag)
-	if shared.any(func(n):return G.hall(s,n) or s.sites[n].kind==Harbours.KIND):
-		fall(cell)
-		return {}
-	for n in shared:
-		if not s.sites[n].closing:raze(n)
-	var passed:={"kind":b.kind,"facing":b.facing,"coins":b.stock.get("coin",0),"origin":b.get("origin",s.culture)}
-	b.closing=true
-	Garrison.abandon(self,cell)
-	turn_away(cell)
-	var cuts:Dictionary=s.get("cuts",{}).duplicate()
-	cuts[flag]=true
-	closing=Roadworks.plan(self,cuts)
-	Roadworks.finish(self)
-	# Whoever stood in the door steps out to the flag.
-	for p in s.people.values()+s.mules:
-		if p.path and p.path.front()==cell and p.path.size()>2:
-			Residents.Withdrawal.shorten(p)
-			p.position=maxf(0.,p.position)
-	Residents.depart(s,b)
-	s.sites.erase(cell)
+	return {"kind":b.kind,"facing":b.facing,"stock":b.stock.duplicate(),"origin":b.get("origin",s.culture)}
+
+# Whatever opens onto the same flag changes hands with a garrison or a Hall.
+# Nothing does if that takes a Hall or a harbour along with a garrison.
+func tenants(cell:int) -> Array:
+	var others:Array=s.sites.keys().filter(func(n):return n!=cell and front(n)==front(cell))
+	if s.sites[cell].kind!="hall" and others.any(func(n):return G.hall(s,n) or s.sites[n].kind==Harbours.KIND):return []
+	for n in others:
+		if not s.sites[n].ready and not s.sites[n].closing:raze(n)
+	return [cell]+others.filter(func(n):return s.sites[n].ready and not s.sites[n].closing)
+
+# These buildings and their flags go over to somebody else as they stand
+# (owner, 2026-12-26). The roads there end. Whoever lived or worked in them
+# runs off: home as far as a road still leads there, otherwise across the
+# land until they drop. → what the others receive.
+func cede(cells:Array,cuts:={}) -> Dictionary:
+	var passed:={}
+	var ends:Dictionary=s.get("cuts",{}).duplicate()
+	ends.merge(cuts)
+	for cell in cells:
+		passed[cell]=estate(cell)
+		ends[front(cell)]=true
+		demolish(cell,false)
 	reindex()
+	closing=Roadworks.plan(self,ends)
+	Roadworks.finish(self)
+	# What came from there and is still on our roads goes on as the Hall's.
+	for q in s.freight.values():
+		if q.from in cells:
+			q.from=G.home(s)
+			q.path[0]=q.from
+	for cell in cells:
+		for id in s.sites[cell].get("family",[]).duplicate():
+			if s.people[id].phase!="idle":Residents.move_in(s,s.people[id],G.home(s))
+		Residents.depart(s,s.sites[cell])
+		s.sites.erase(cell)
+	reindex()
+	for p in s.people.values()+s.mules:
+		if p.phase!="back" or not cells.any(func(cell):return p.site==cell or cell in p.path):continue
+		p.erase("outing")
+		p.erase("stride")
+		Residents.Withdrawal.remember(p,sections.owner)
 	return passed
 
-# Our soldiers have taken a building. It keeps the look of its builders.
+# A building taken from others. It keeps the look of its builders, and
+# whatever lies in it is ours. Nobody works there before a road leads to it.
 func occupy(cell:int,b:Dictionary) -> void:
-	put(cell,b.kind,true,false,b.facing)
+	if b.kind=="hall":
+		if not s.has("landings"):s.landings=[]
+		s.landings.append(cell)
+	put(cell,b.kind,true,false,b.facing,false)
 	var site:Dictionary=s.sites[cell]
-	site.secured=true
+	site.stock=b.stock
 	if b.origin!=s.culture:site.origin=b.origin
-	if b.coins:site.stock.coin=b.coins
+	if b.kind=="hall":site.family=[]
 	s.roads[cell+b.facing]=true
 	s.markers[cell+b.facing]=true
+	# The tools in the chest and the donkeys in the stable of a founding Hall.
+	for kit in b.get("chest",{}):s.equipment[kit]+=b.chest[kit]
+	for tack in b.get("donkeys",[]):
+		PackTrains.add(s,cell)
+		s.team+=1
+		s.mules.back().tack=tack
+		if tack:s.rigged=s.get("rigged",0)+1
+
+# Whether a building of others falls to us: it and its flag stand on our
+# land, inside the border stones.
+func gains(cell:int,flag:int) -> bool:
+	return [cell,flag].all(func(n):return territory.has(n) and not border.has(n))
 
 # Settlers II: what stands on land that is lost, or that has become the
-# border, is destroyed: buildings, sites, flags and the roads across it. A
+# border, is lost: buildings, sites, flags and the roads across it. A
 # Hall and a manned garrison hold land of their own (RttR
 # world/GameWorld.cpp:416-444, 656-692).
 func forfeited(held:Dictionary,left:Dictionary) -> Dictionary:
@@ -335,21 +370,54 @@ func forfeited(held:Dictionary,left:Dictionary) -> Dictionary:
 	var streets:={}
 	for n in gone:
 		if s.roads.has(n) and not spared.has(n):streets[n]=true
-	return {"sites":sites,"roads":streets}
+	return {"sites":sites,"roads":streets,"spared":spared}
 
-func forfeit(held:Dictionary) -> int:
+# What is finished and stands on the land of somebody else now is theirs. The
+# rest burns.
+func forfeit(held:Dictionary,players:=[]) -> int:
 	var lost:=forfeited(held,territory)
-	for cell in lost.sites:demolish(cell)
-	if lost.sites:
+	var heirs:={}
+	for cell in lost.sites:
+		var flag:=front(cell)
+		for town in players:
+			if town!=self and s.sites[cell].ready and not lost.spared.has(flag) and town.gains(cell,flag):heirs[cell]=town
+		if not heirs.has(cell):demolish(cell)
+	if lost.sites.size()>heirs.size():
 		reindex()
 		Relay.Rerouting.refresh(self)
-	if lost.roads:
+	if heirs:
+		var passed:=cede(heirs.keys(),lost.roads)
+		for town in players:
+			var ours:=passed.keys().filter(func(cell):return heirs[cell]==town)
+			if not ours:continue
+			for cell in ours:town.occupy(cell,passed[cell])
+			town.reindex()
+			town.won(ours)
+	elif lost.roads:
 		var cuts:Dictionary=s.get("cuts",{}).duplicate()
 		cuts.merge(lost.roads)
 		closing=Roadworks.plan(self,cuts)
 		Roadworks.finish(self)
-	if lost.sites:notice("Watch",lost.sites[0],"You lost land, and %s burnt with it."%Book.numbered(lost.sites.size(),"building"),"defeat")
+	if lost.sites:
+		var burnt:int=lost.sites.size()-heirs.size()
+		var words:="%s burnt with it"%Book.numbered(burnt,"building") if burnt else ""
+		if heirs:words="%s went over to the enemy"%Book.numbered(heirs.size(),"building")+(", and %s burnt"%Book.numbered(burnt,"building") if burnt else "")
+		notice("Watch",lost.sites[0],"You lost land, and %s."%words if not heirs or not burnt else "You lost land. %s."%words,"defeat")
 	return lost.sites.size()
+
+# Buildings that fell to us with the land, the dearest ones by name.
+const NAMED:=4
+func won(cells:Array) -> void:
+	var tally:={}
+	for cell in cells:tally[s.sites[cell].kind]=tally.get(s.sites[cell].kind,0)+1
+	var worth:=func(kind):return Book.COST[kind].values().reduce(func(sum,n):return sum+n,0)
+	var kinds:=tally.keys()
+	kinds.sort_custom(func(a,b):return worth.call(a)>worth.call(b) if worth.call(a)!=worth.call(b) else a<b)
+	kinds=kinds.slice(0,NAMED)
+	var names:=kinds.map(func(kind):return Book.NAMES[kind].to_lower()+(" (%d)"%tally[kind] if tally[kind]>1 else ""))
+	var rest:int=cells.size()-kinds.reduce(func(sum,kind):return sum+tally[kind],0)
+	if rest:names.append("%d more"%rest)
+	notice("Watch",cells[0],"%s on the new land %s yours: %s. A road is all %s."%[Book.numbered(cells.size(),"building"),"is" if cells.size()==1 else "are",", ".join(names),"it needs" if cells.size()==1 else "they need"],"border")
 
 # What the player would lose besides the garrison itself.
 func toll(cell:int) -> Array:

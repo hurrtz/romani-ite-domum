@@ -228,17 +228,18 @@ func mixture(b:Dictionary) -> Dictionary:
 	if b.has("spared"):
 		usual=usual.duplicate()
 		usual.erase(Research.SPARED[b.kind][1])
-	var swap:=Research.instead(s,b.kind)
-	if not swap:return usual
-	var other:bool=b.has("instead") if b.progress>0. else b.stock.get(swap[1],0)>b.stock.get(swap[0],0)
-	return swapped(usual,swap) if other else usual
+	for swap in Research.swaps(s,b.kind):
+		var other:bool=swap[0] in b.get("instead",[]) if b.progress>0. else b.stock.get(swap[1],0)>b.stock.get(swap[0],0)
+		if other and usual.has(swap[0]):usual=swapped(usual,swap)
+	return usual
 
 # What was decided for the last batch, and its picture, stay until this one
 # begins.
 func take_up(cell:int,b:Dictionary) -> void:
 	if b.progress>0.:return
-	var swap:=Research.instead(s,b.kind)
-	if swap and needs(b).has(swap[1]):b.instead=true
+	var target:=needs(b)
+	var others:=Research.swaps(s,b.kind).filter(func(swap):return target.has(swap[1])).map(func(swap):return swap[0])
+	if others:b.instead=others
 	else:b.erase("instead")
 	if b.kind in Geology.MINES and not Geology.left(s,cell):b.deep=true
 	else:b.erase("deep")
@@ -280,9 +281,9 @@ func batch(cell: int) -> Dictionary:
 	var b: Dictionary = s.sites[cell]
 	if ordering(b):return ordering(b).batch(self,cell)
 	var target := needs(b)
-	var swap:=Research.instead(s,b.kind) if b.ready else []
-	if swap and target.has(swap[0]) and not amount(cell,swap[0]):
-		if not incoming(cell,swap[0]) and (incoming(cell,swap[1]) or source_for(cell,swap[0])<0 and source_for(cell,swap[1])>=0):return swapped(target,swap)
+	for swap in Research.swaps(s,b.kind) if b.ready else []:
+		if not target.has(swap[0]) or amount(cell,swap[0]) or incoming(cell,swap[0]):continue
+		if incoming(cell,swap[1]) or source_for(cell,swap[0])<0 and source_for(cell,swap[1])>=0:target=swapped(target,swap)
 	if not b.ready or not target or not Book.RECIPES.get(b.kind,{}).has("any") or amount(cell,target.keys()[0]):return target
 	for test in [func(food):return incoming(cell,food)>0,func(food):return source_for(cell,food)>=0,
 		func(food):return s.sites.values().any(func(site):return not site.paused and Book.makes(site.kind,food))]:
@@ -438,7 +439,7 @@ func expedite(queues:Array) -> void:
 			var cell:int=group[(first+k)%group.size()]
 			var b:Dictionary=s.sites[cell]
 			if b.ready and b.kind in Book.HOMES:continue
-			var target:int=(wanted(cell) if ordering(b) or Book.RECIPES.get(b.kind,{}).has("any") or Research.instead(s,b.kind) else needs(b)).get(good,0)
+			var target:int=(wanted(cell) if ordering(b) or Book.RECIPES.get(b.kind,{}).has("any") or Research.swaps(s,b.kind) else needs(b)).get(good,0)
 			if target<=0 or target<=input_count(cell,good)+incoming(cell,good):continue
 			var source:=source_for(cell,good)
 			if source<0:continue
@@ -459,7 +460,7 @@ func wanted(cell:int) -> Dictionary:
 	# Boards for the next boats or the next steps of a ship.
 	if ordering(b):return ordering(b).wanted(self,cell)
 	if b.kind=="yard" and b.ready and not b.has("skiff_for") and not on_skylark(b):return {"board":SHELF}
-	if b.ready and b.kind=="barracks" and Research.instead(s,b.kind):return batch(cell)
+	if b.ready and b.kind=="barracks" and Research.swaps(s,b.kind):return batch(cell)
 	if not b.ready or not Book.RECIPES.has(b.kind) or not target and not b.has("spared"):return target
 	if b.kind in Geology.MINES and Geology.left(s,cell)<=Book.RECIPES[b.kind].units:return batch(cell)
 	var any:bool=Book.RECIPES[b.kind].has("any")
@@ -467,8 +468,8 @@ func wanted(cell:int) -> Dictionary:
 	var usual:=Research.recipe(s,b.kind)
 	for good in usual:room[good]=LARDER if any else maxi(SHELF,2*usual[good])
 	# Two goods that do the same share the room of one.
-	var swap:=Research.instead(s,b.kind)
-	for good in swap:room[good]=SHELF/2
+	for swap in Research.swaps(s,b.kind):
+		for good in swap:room[good]=SHELF/2
 	return room
 
 # RttR noBuildingSite::calcDistributionPoints: what was ordered first is
@@ -793,10 +794,10 @@ func rate(kind: String) -> float:
 	for id in relics:
 		if id >= Landmarks.CULTURE:
 			bonus = maxf(bonus,Communities.bonus(id-Landmarks.CULTURE,kind))
-	if patrons.has(kind):
-		var site:int=patrons[kind]
-		var b:Dictionary=s.sites[site]
-		if b.ready and not b.paused and not b.closing and connected(site):bonus*=1.25
+	# One landmark is enough, whoever has built it.
+	if patrons.has(kind) and patrons[kind].any(func(cell):
+		var b:Dictionary=s.sites[cell]
+		return b.ready and not b.paused and not b.closing and connected(cell)):bonus*=1.25
 	return bonus * (1.0+served().boost*.01 if s.feast_until > s.tick else 1.0)
 
 # How fast a building gets on: the craft of its people, the feast, the
@@ -881,7 +882,8 @@ func work(cell: int) -> void:
 			b.progress = 0.0
 			b.output += 1
 			var hub:=Warehouses.lodge(self,cell,Warehouses.SOLDIER)
-			var guard:=Garrison.recruit(s,hub,route(cell,hub))
+			# Whoever built the drill hall trains soldiers of their own kind there.
+			var guard:=Garrison.recruit(s,hub,route(cell,hub),b.get("origin",-1))
 			guard.arm=b.get("weapon","sword")
 			Residents.watch(s,guard,b.crew.back())
 			Assignments.end_class(self,b)
@@ -1036,8 +1038,8 @@ func advance() -> void:
 		Woodland.grow(s)
 		Fields.advance(self)
 		Wildlife.advance(s)
-		if s.has("graves"):Clash.clear(s)
 		if s.has("strays"):Downfall.disperse(s)
+	if s.has("graves"):Clash.clear(s)
 	Residents.advance(self)
 	if s.has("patrols"):Patrol.advance(self)
 	PackTrains.advance(self)

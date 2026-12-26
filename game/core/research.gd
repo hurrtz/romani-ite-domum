@@ -10,6 +10,7 @@ const Book:=preload("catalog.gd")
 const Options:=preload("island_options.gd")
 const Plans:=preload("blueprints.gd")
 const G:=preload("grid.gd")
+const Peoples:=preload("communities.gd")
 
 const KIND:="academy"
 const MINES:=["mine","coalpit","granitepit","goldpit"]
@@ -17,6 +18,9 @@ const MINES:=["mine","coalpit","granitepit","goldpit"]
 const SUBJECTS:=["Roads and building","Woods and sea","Mountain and fire","Fields and water","The watch"]
 const OWN:=5
 const COLUMNS:=6
+# After them come the branches of the other peoples, each open while an
+# academy they built stands in this town (owner, 2026-12-26).
+const FOREIGN:=COLUMNS
 const BRANCH:=5
 # In the order in which the campaign opens them. Whatever a discovery needs
 # stands before it, in its own subject or an earlier one.
@@ -132,7 +136,25 @@ static func bring(town,open:=[]) -> void:
 # ---- The tree ------------------------------------------------------------
 
 static func column(culture:int,c:int) -> Array:
+	if c>=FOREIGN:return PEOPLES[c-FOREIGN]
 	return PEOPLES[culture] if c==OWN else SHARED[c]
+
+# The columns this town can look into: the tree of its people, and the branch
+# of every other people whose academy it holds or something of which it knows.
+static func columns(s:Dictionary) -> Array:
+	var list:=range(COLUMNS)
+	for people in PEOPLES.size():
+		if people!=s.culture and (taught(s,people) or PEOPLES[people].any(func(id):return id in s.research.made)):list.append(FOREIGN+people)
+	return list
+
+static func taught(s:Dictionary,people:int) -> bool:
+	return s.sites.values().any(func(b):return b.kind==KIND and b.ready and not b.closing and b.get("origin",s.culture)==people)
+
+# Whose branch a discovery belongs to, or -1 for all that every people knows.
+static func school(id:String) -> int:
+	for people in PEOPLES.size():
+		if id in PEOPLES[people]:return people
+	return -1
 
 static func tree(culture:int) -> Array:
 	return range(COLUMNS).map(func(c):return column(culture,c))
@@ -141,7 +163,8 @@ static func size(culture:int) -> int:
 	return tree(culture).reduce(func(sum,ids):return sum+ids.size(),0)
 
 static func title(culture:int,c:int) -> String:
-	return ["Aurelia’s own","The League’s own","The Clans’ own","The Rivers’ own","The Kindred’s own"][culture] if c==OWN else SUBJECTS[c]
+	if c>=FOREIGN:culture=c-FOREIGN
+	return ["Aurelia’s own","The League’s own","The Clans’ own","The Rivers’ own","The Kindred’s own"][culture] if c>=OWN else SUBJECTS[c]
 
 # How many options of its subject this chapter has opened so far: one with
 # the letter, one for each wish, all of them with the gate.
@@ -153,6 +176,7 @@ static func earned(town) -> int:
 	return mini(1+wishes,BRANCH)
 
 static func opened(s:Dictionary,c:int) -> int:
+	if c>=FOREIGN:return BRANCH if taught(s,c-FOREIGN) else 0
 	if not s.research.has("open"):return BRANCH
 	var n:int=s.research.open[c]
 	if s.has("campaign"):
@@ -164,7 +188,7 @@ static func counted(open:Array,culture:int) -> int:
 	return range(COLUMNS).reduce(func(sum,c):return sum+mini(open[c],column(culture,c).size()),0)
 
 static func offered(s:Dictionary,id:String) -> bool:
-	for c in COLUMNS:
+	for c in columns(s):
 		var place:=column(s.culture,c).find(id)
 		if place>=0:return place<opened(s,c)
 	return false
@@ -177,7 +201,7 @@ static func lacking(s:Dictionary,id:String) -> Array:
 
 static func choices(s:Dictionary) -> Array:
 	var list:=[]
-	for ids in tree(s.culture):list.append_array(ids.filter(func(id):return ready(s,id)))
+	for c in columns(s):list.append_array(column(s.culture,c).filter(func(id):return ready(s,id)))
 	return list
 
 # ---- One study at a time -------------------------------------------------
@@ -224,6 +248,18 @@ static func study(town,id:String) -> String:
 static func subject(s:Dictionary) -> String:
 	return s.research.get("study","") if on(s) else ""
 
+# What this academy works on. The branch of a people is only taught where they
+# taught it; everything else goes on in every academy of the town.
+static func lesson(s:Dictionary,cell:int) -> String:
+	var id:=subject(s)
+	if not id:return ""
+	var people:=school(id)
+	return id if people in [-1,s.culture] or s.sites[cell].get("origin",s.culture)==people else ""
+
+# Nobody goes on with what no academy here teaches any more.
+static func review(s:Dictionary) -> void:
+	if subject(s) and not offered(s,subject(s)):s.research.erase("study")
+
 static func remaining(s:Dictionary) -> Dictionary:
 	var id:=subject(s)
 	var result:={}
@@ -233,7 +269,8 @@ static func remaining(s:Dictionary) -> Dictionary:
 		result[good]=result.get(good,0)+1
 	return result
 
-static func wanted(town,_cell:int) -> Dictionary:
+static func wanted(town,cell:int) -> Dictionary:
+	if not lesson(town.s,cell):return {}
 	var left:=remaining(town.s)
 	for good in left:left[good]=mini(left[good],SHELF)
 	return left
@@ -241,14 +278,14 @@ static func wanted(town,_cell:int) -> Dictionary:
 # What the scholar is waiting for: nothing while there is a load in use.
 static func batch(town,cell:int) -> Dictionary:
 	var s:Dictionary=town.s
-	var id:=subject(s)
+	var id:=lesson(s,cell)
 	if not id or paid(s,id)>floori(done(s,id)*loads(s)):return {}
 	var good:=load_at(s,id,paid(s,id))
 	return {} if town.amount(cell,good) else {good:1}
 
 static func work(town,cell:int,b:Dictionary) -> void:
 	var s:Dictionary=town.s
-	var id:=subject(s)
+	var id:=lesson(s,cell)
 	if not id:return
 	if not s.research.has("begun"):s.research.begun={}
 	if not s.research.begun.has(id):s.research.begun[id]={"share":0.,"paid":0}
@@ -293,6 +330,7 @@ static func status(town,cell:int) -> String:
 	var s:Dictionary=town.s
 	var id:=subject(s)
 	if not id:return "Choose what to study" if choices(s) else "Nothing left to study"
+	if not lesson(s,cell):return "%s is taught in the academy of the %s"%[PAGES[id].name,Peoples.NAMES[school(id)]]
 	if town.missing(cell):
 		return "Parchment and goods on the road" if town.missing(cell,true).is_empty() else "Needs "+Book.GOODS[town.missing(cell).keys()[0]].to_lower()
 	return "Studies %s, %d%%"%[PAGES[id].name,floori(done(s,id)*100.)]
@@ -323,14 +361,14 @@ static func quarters(s:Dictionary,kind:String) -> int:
 	return Book.GARRISONS[kind].capacity+int(has(s,"walls"))
 
 # What a building costs this town now.
-static func price(s:Dictionary,kind:String) -> Dictionary:
-	for id in CHEAPER:
-		if has(s,id):return lean(kind,id)
-	return Book.COST[kind]
-
 const CHEAPER:=["concrete","brick","turf"]
-static func lean(kind:String,id:String) -> Dictionary:
-	var cost:Dictionary=Book.COST[kind]
+static func price(s:Dictionary,kind:String) -> Dictionary:
+	return lean(kind,CHEAPER.filter(func(id):return has(s,id)))
+
+static func lean(kind:String,known:Array) -> Dictionary:
+	return known.reduce(func(cost,id):return cheaper(cost,kind,id),Book.COST[kind])
+
+static func cheaper(cost:Dictionary,kind:String,id:String) -> Dictionary:
 	var less:=cost.duplicate()
 	match id:
 		"concrete" when cost.has("stone") and Plans.size_of(kind)>=Plans.Size.LARGE:less.stone-=roundi(cost.stone/3.)
@@ -344,11 +382,9 @@ static func lean(kind:String,id:String) -> Dictionary:
 static func spread(s:Dictionary,kind:String) -> int:
 	return SPREAD[kind][1] if SPREAD.has(kind) and has(s,SPREAD[kind][0]) else 0
 
-# [the good of the recipe, what may stand in for it], or nothing.
-static func instead(s:Dictionary,kind:String) -> Array:
-	for swap in INSTEAD.get(kind,[]):
-		if has(s,swap[0]):return swap.slice(1)
-	return []
+# Every [good of the recipe, what may stand in for it] this town knows.
+static func swaps(s:Dictionary,kind:String) -> Array:
+	return INSTEAD.get(kind,[]).filter(func(swap):return has(s,swap[0])).map(func(swap):return swap.slice(1))
 
 # What a batch takes when nothing is spared or swapped.
 static func recipe(s:Dictionary,kind:String) -> Dictionary:
@@ -386,21 +422,31 @@ static func salvage(s:Dictionary,b:Dictionary) -> Dictionary:
 # ---- Saved islands -------------------------------------------------------
 
 static func site(s:Dictionary,b:Dictionary) -> bool:
-	if b.has("instead") and (not is_same(b.instead,true) or not b.ready or not instead(s,b.kind)):return false
+	if b.has("instead"):
+		if not b.instead is Array or not b.instead or not b.ready:return false
+		var known:=swaps(s,b.kind).map(func(swap):return swap[0])
+		if b.instead.any(func(good):return good not in known or b.instead.count(good)>1):return false
 	if b.has("spared") and (not is_same(b.spared,true) or not b.ready or not SPARED.has(b.kind) or not has(s,SPARED[b.kind][0])):return false
 	return not b.has("deep") or is_same(b.deep,true) and b.ready and b.kind in MINES and has(s,"galleries")
+
+# A price from when the town knew some or all of what it knows now.
+static func bargain(s:Dictionary,b:Dictionary) -> bool:
+	if b.price==Book.COST[b.kind]:return false
+	for k in range(1,1<<CHEAPER.size()):
+		var known:=range(CHEAPER.size()).filter(func(i):return k&(1<<i)).map(func(i):return CHEAPER[i])
+		if known.all(func(id):return has(s,id)) and b.price==lean(b.kind,known):return true
+	return false
 
 static func valid(s:Dictionary) -> bool:
 	for b in s.sites.values():
 		if not site(s,b):return false
-		if b.has("price") and (b.price==Book.COST[b.kind] or not CHEAPER.any(func(id):return has(s,id) and b.price==lean(b.kind,id))):return false
+		if b.has("price") and not bargain(s,b):return false
 	if not on(s):return s.sites.values().all(func(b):return b.kind!=KIND)
 	var r=s.research
 	if not r is Dictionary or Options.pick(s.get("options",{}),"research") or not r.get("made") is Array:return false
 	for key in r:
 		if key not in ["made","open","study","begun","told"]:return false
-	var all:=[]
-	for ids in tree(s.culture):all.append_array(ids)
+	var all:=PAGES.keys()
 	for i in r.made.size():
 		var id=r.made[i]
 		if not id is String or id not in all or r.made.find(id)!=i:return false
@@ -417,4 +463,5 @@ static func valid(s:Dictionary) -> bool:
 			var page=r.begun[id]
 			if not id is String or id not in all or id in r.made or not page is Dictionary or page.size()!=2:return false
 			if not page.get("share") is float or page.share<0. or page.share>=1. or not page.get("paid") is int or page.paid<1 or page.paid>loads(s):return false
-	return s.sites.values().filter(func(b):return b.kind==KIND and not b.closing).size()<=1
+	# A town builds one academy. Any others it has taken.
+	return s.sites.values().filter(func(b):return b.kind==KIND and not b.ready and not b.closing).size()<=1

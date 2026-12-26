@@ -28,6 +28,12 @@ static func valid_delivery(good:Variant,src:Variant,dst:Variant) -> bool:
 	var kit:String=good.trim_prefix("kit/")
 	return LABELS.has(kit) and shop(kit)==src
 
+# On the road it also counts as the Hall's, once its smithy is in other hands
+# (charter.gd, cede).
+static func valid_load(good:Variant,src:Variant,dst:Variant) -> bool:
+	if not good is String:return false
+	return valid_delivery(good,src,dst) or src=="hall" and valid_delivery(good,shop(good.trim_prefix("kit/")),dst)
+
 # A tool may be on the bench, waiting beside the door or moving through
 # several flags. A booked load still counts as stock until the first lift.
 static func progress(s:Dictionary,kit:String) -> String:
